@@ -1,1 +1,623 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cadastro de Membros | Casa de Deus</title>
 
+<style>
+:root {
+  --navy: #10243D;
+  --navy2: #193653;
+  --gold: #D1B16B;
+  --gold-light: #E5CB91;
+  --white: #FFFFFF;
+  --bg: #F4F5F7;
+  --text: #263445;
+  --line: #DCE1E7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header {
+  background: var(--navy);
+  color: white;
+  padding: 24px 18px;
+  text-align: center;
+  border-bottom: 4px solid var(--gold);
+}
+
+header img {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  margin-bottom: 10px;
+}
+
+header h1 {
+  font-size: 22px;
+  margin: 5px 0;
+  letter-spacing: 1px;
+}
+
+header p {
+  margin: 6px 0 0;
+  color: var(--gold-light);
+  font-size: 13px;
+}
+
+.container {
+  width: min(950px, calc(100% - 28px));
+  margin: 28px auto;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.topbar h2 {
+  color: var(--navy);
+  margin: 0;
+  font-size: 23px;
+}
+
+.back {
+  display: inline-block;
+  text-decoration: none;
+  background: var(--navy);
+  color: white;
+  padding: 11px 16px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.card {
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  margin-bottom: 20px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.035);
+}
+
+.section-title {
+  color: var(--navy);
+  font-size: 17px;
+  font-weight: bold;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--gold);
+  margin: 0 0 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.field.full {
+  grid-column: 1 / -1;
+}
+
+label {
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--navy);
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font-size: 14px;
+  background: white;
+  color: var(--text);
+  outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(209,177,107,.15);
+}
+
+input[type="file"] {
+  padding: 9px;
+}
+
+.hint {
+  color: #77818D;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.ministry-item {
+  background: #F7F8FA;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.ministry-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.ministry-head strong {
+  color: var(--navy);
+  font-size: 14px;
+}
+
+.remove-btn {
+  border: 0;
+  background: #FCEAEA;
+  color: #A52C2C;
+  padding: 7px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.group-field {
+  margin-top: 13px;
+  display: none;
+}
+
+.add-btn {
+  border: 1px solid var(--gold);
+  background: white;
+  color: var(--navy);
+  font-weight: bold;
+  padding: 11px 15px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin-top: 5px;
+}
+
+.add-btn:hover {
+  background: #FBF7ED;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.save-btn {
+  background: var(--navy);
+  color: white;
+  border: 0;
+  padding: 14px 24px;
+  border-radius: 7px;
+  font-weight: bold;
+  cursor: pointer;
+  flex: 1;
+}
+
+.cancel-btn {
+  background: white;
+  color: var(--navy);
+  border: 1px solid var(--line);
+  padding: 14px 20px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.notice {
+  background: #FBF7ED;
+  border-left: 4px solid var(--gold);
+  padding: 13px;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
+footer {
+  text-align: center;
+  color: #7A8490;
+  font-size: 11px;
+  padding: 25px;
+}
+
+@media(max-width:600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .field.full {
+    grid-column: auto;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  .topbar {
+    align-items: flex-start;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="logoigreja.jpeg" alt="Logo Casa de Deus">
+  <h1>MINISTÉRIO CASA DE DEUS</h1>
+  <p>Área administrativa</p>
+</header>
+
+<main class="container">
+
+  <div class="topbar">
+    <h2>Cadastro de Membros</h2>
+    <a class="back" href="admin.html">← Voltar ao painel</a>
+  </div>
+
+  <div class="notice">
+    Preencha as informações do membro com atenção.
+    Os campos de participação ministerial permitem adicionar mais de um ministério.
+  </div>
+
+  <form id="memberForm">
+
+    <!-- DADOS PESSOAIS -->
+    <section class="card">
+      <h3 class="section-title">1. Dados pessoais</h3>
+
+      <div class="grid">
+
+        <div class="field full">
+          <label for="nome">Nome completo *</label>
+          <input id="nome" name="nome" type="text" required
+                 placeholder="Nome completo do membro">
+        </div>
+
+        <div class="field">
+          <label for="nascimento">Data de nascimento *</label>
+          <input id="nascimento" name="nascimento" type="date" required>
+        </div>
+
+        <div class="field">
+          <label for="telefone">Telefone / WhatsApp *</label>
+          <input id="telefone" name="telefone" type="tel" required
+                 placeholder="(85) 99999-9999">
+        </div>
+
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email"
+                 placeholder="email@exemplo.com">
+        </div>
+
+        <div class="field">
+          <label for="estadoCivil">Estado civil *</label>
+          <select id="estadoCivil" name="estadoCivil" required>
+            <option value="">Selecione</option>
+            <option>Solteiro(a)</option>
+            <option>Casado(a)</option>
+            <option>Divorciado(a)</option>
+            <option>Viúvo(a)</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="foto">Foto do membro</label>
+          <input id="foto" name="foto" type="file" accept="image/*">
+          <span class="hint">A foto será armazenada quando o sistema estiver conectado ao banco de dados.</span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ENDEREÇO -->
+    <section class="card">
+      <h3 class="section-title">2. Endereço</h3>
+
+      <div class="grid">
+
+        <div class="field">
+          <label for="rua">Rua / Avenida</label>
+          <input id="rua" name="rua" type="text">
+        </div>
+
+        <div class="field">
+          <label for="numero">Número</label>
+          <input id="numero" name="numero" type="text">
+        </div>
+
+        <div class="field">
+          <label for="complemento">Complemento</label>
+          <input id="complemento" name="complemento" type="text">
+        </div>
+
+        <div class="field">
+          <label for="bairro">Bairro</label>
+          <input id="bairro" name="bairro" type="text">
+        </div>
+
+        <div class="field">
+          <label for="cidade">Cidade</label>
+          <input id="cidade" name="cidade" type="text">
+        </div>
+
+        <div class="field">
+          <label for="estado">Estado</label>
+          <select id="estado" name="estado">
+            <option value="">Selecione</option>
+            <option>AC</option><option>AL</option>
+            <option>AP</option><option>AM</option>
+            <option>BA</option><option>CE</option>
+            <option>DF</option><option>ES</option>
+            <option>GO</option><option>MA</option>
+            <option>MT</option><option>MS</option>
+            <option>MG</option><option>PA</option>
+            <option>PB</option><option>PR</option>
+            <option>PE</option><option>PI</option>
+            <option>RJ</option><option>RN</option>
+            <option>RS</option><option>RO</option>
+            <option>RR</option><option>SC</option>
+            <option>SP</option><option>SE</option>
+            <option>TO</option>
+          </select>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- VIDA ECLESIÁSTICA -->
+    <section class="card">
+      <h3 class="section-title">3. Informações eclesiásticas</h3>
+
+      <div class="grid">
+
+        <div class="field">
+          <label for="entrada">Data de entrada na igreja *</label>
+          <input id="entrada" name="entrada" type="date" required>
+        </div>
+
+        <div class="field">
+          <label for="batismo">Data de batismo</label>
+          <input id="batismo" name="batismo" type="date">
+        </div>
+
+        <div class="field full">
+          <label for="origem">Igreja de origem</label>
+          <input id="origem" name="origem" type="text"
+                 placeholder="Se veio de outra igreja, informe qual">
+        </div>
+
+        <div class="field full">
+          <label for="cargo">Cargo que ocupa na igreja</label>
+          <select id="cargo" name="cargo">
+            <option value="">Selecione o cargo</option>
+            <option>Não ocupa cargo</option>
+            <option>Pastor</option>
+            <option>Pastora</option>
+            <option>Apóstolo</option>
+            <option>Profeta</option>
+            <option>Evangelista</option>
+            <option>Mestre</option>
+            <option>Presbítero</option>
+            <option>Diácono</option>
+            <option>Líder de Ministério</option>
+          </select>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- MINISTÉRIOS -->
+    <section class="card">
+      <h3 class="section-title">4. Participação ministerial</h3>
+
+      <p class="hint">
+        Adicione todos os ministérios dos quais o membro participa.
+        Se ele participar de um Pequeno Grupo, informe também o nome do grupo.
+      </p>
+
+      <div id="ministryList"></div>
+
+      <button type="button" class="add-btn" id="addMinistry">
+        + Adicionar ministério
+      </button>
+    </section>
+
+    <!-- ACESSO -->
+    <section class="card">
+      <h3 class="section-title">5. Acesso ao aplicativo</h3>
+
+      <div class="grid">
+
+        <div class="field full">
+          <label for="login">Login do membro</label>
+          <input id="login" name="login" type="tel"
+                 placeholder="Será utilizado o telefone cadastrado"
+                 readonly>
+          <span class="hint">O telefone será utilizado como identificador de acesso.</span>
+        </div>
+
+        <div class="field full">
+          <label for="senha">Senha provisória</label>
+          <input id="senha" name="senha" type="password"
+                 placeholder="Defina uma senha provisória" minlength="8">
+          <span class="hint">
+            A senha será configurada com segurança na integração com o Supabase.
+            Não será armazenada nesta página.
+          </span>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- CONTROLE -->
+    <section class="card">
+      <h3 class="section-title">6. Controle administrativo</h3>
+
+      <div class="grid">
+
+        <div class="field">
+          <label for="situacao">Situação do membro</label>
+          <select id="situacao" name="situacao">
+            <option value="Ativo">Ativo</option>
+            <option value="Inativo">Inativo</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Data do cadastro</label>
+          <input id="dataCadastro" type="text" readonly>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="actions">
+      <button type="submit" class="save-btn">
+        SALVAR CADASTRO
+      </button>
+
+      <button type="reset" class="cancel-btn">
+        LIMPAR FICHA
+      </button>
+    </div>
+
+  </form>
+
+</main>
+
+<footer>
+  MINISTÉRIO CASA DE DEUS<br>
+  Gestão e organização da igreja
+</footer>
+
+<script>
+const ministryOptions = [
+  "Pequeno Grupo",
+  "Ministério de Dança",
+  "Ministério de Louvor",
+  "Ministério de Mídia",
+  "Ministério de Acolhimento",
+  "Ministério do Staff"
+];
+
+const ministryList = document.getElementById("ministryList");
+const addMinistryButton = document.getElementById("addMinistry");
+
+function addMinistry() {
+  const item = document.createElement("div");
+  item.className = "ministry-item";
+
+  const options = ministryOptions.map(ministry =>
+    `<option value="${ministry}">${ministry}</option>`
+  ).join("");
+
+  item.innerHTML = `
+    <div class="ministry-head">
+      <strong>Participação ministerial</strong>
+      <button type="button" class="remove-btn">Remover</button>
+    </div>
+
+    <div class="field">
+      <label>Ministério</label>
+      <select class="ministry-select">
+        <option value="">Selecione o ministério</option>
+        ${options}
+      </select>
+    </div>
+
+    <div class="field group-field">
+      <label>Nome do Pequeno Grupo</label>
+      <input type="text" class="group-name"
+        placeholder="Informe o nome do Pequeno Grupo">
+      <span class="hint">
+        Futuramente esta opção será alimentada pelos grupos
+        cadastrados no painel administrativo.
+      </span>
+    </div>
+  `;
+
+  const select = item.querySelector(".ministry-select");
+  const groupField = item.querySelector(".group-field");
+
+  select.addEventListener("change", () => {
+    groupField.style.display =
+      select.value === "Pequeno Grupo" ? "block" : "none";
+  });
+
+  item.querySelector(".remove-btn").addEventListener("click", () => {
+    item.remove();
+  });
+
+  ministryList.appendChild(item);
+}
+
+addMinistryButton.addEventListener("click", addMinistry);
+
+// Primeiro campo ministerial
+addMinistry();
+
+// Telefone também será o login
+const telefone = document.getElementById("telefone");
+const login = document.getElementById("login");
+
+telefone.addEventListener("input", () => {
+  login.value = telefone.value;
+});
+
+// Data atual do cadastro
+document.getElementById("dataCadastro").value =
+  new Date().toLocaleDateString("pt-BR");
+
+// Aviso enquanto o banco ainda não está conectado
+document.getElementById("memberForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  alert(
+    "A ficha está funcionando visualmente, mas ainda não está conectada ao banco de dados. " +
+    "Nenhum cadastro foi salvo. A próxima etapa será integrar o sistema ao Supabase."
+  );
+});
+
+// Não manter senha preenchida após limpar a ficha
+document.getElementById("memberForm").addEventListener("reset", () => {
+  setTimeout(() => {
+    login.value = "";
+    document.getElementById("dataCadastro").value =
+      new Date().toLocaleDateString("pt-BR");
+    ministryList.innerHTML = "";
+    addMinistry();
+  }, 0);
+});
+</script>
+
+</body>
+</html>
+```
