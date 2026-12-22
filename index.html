@@ -1,558 +1,226 @@
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta name="theme-color" content="#111111">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="theme-color" content="#10243D">
+  <meta name="description" content="Ministério Casa de Deus. Que bom que você chegou à nossa casa! Há lugar para você aqui.">
 
-  <title>CAD CHURCH</title>
+  <title>Casa de Deus | Ministério</title>
 
-  <link rel="stylesheet" href="style.css">
+  <style>
+    :root {
+      --azul: #10243D;
+      --azul-claro: #193653;
+      --dourado: #D1B16B;
+      --dourado-claro: #E5CB91;
+      --branco: #FFFFFF;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Georgia, 'Times New Roman', serif;
+      background: var(--azul);
+      color: var(--branco);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    .entrada {
+      width: 100%;
+      max-width: 480px;
+      min-height: 650px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 35px 25px;
+      border: 1px solid rgba(209, 177, 107, 0.35);
+      border-radius: 22px;
+      background:
+        radial-gradient(
+          circle at top,
+          rgba(255,255,255,0.06),
+          transparent 60%
+        ),
+        var(--azul);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    }
+
+    .logo-container {
+      width: 230px;
+      height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 25px;
+    }
+
+    .logo {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .nome-igreja {
+      color: var(--dourado);
+      font-size: 30px;
+      letter-spacing: 2px;
+      line-height: 1.2;
+      margin-bottom: 20px;
+    }
+
+    .mensagem {
+      font-size: 20px;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .frase {
+      color: var(--dourado-claro);
+      font-size: 17px;
+      font-style: italic;
+      margin-bottom: 42px;
+    }
+
+    .botoes {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .botao {
+      width: 100%;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      border-radius: 10px;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      transition: 0.25s;
+    }
+
+    .botao-membro {
+      background: var(--dourado);
+      color: var(--azul);
+      border: 1px solid var(--dourado);
+    }
+
+    .botao-visitante {
+      background: transparent;
+      color: var(--branco);
+      border: 1px solid var(--dourado);
+    }
+
+    .botao:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .rodape {
+      margin-top: 45px;
+      color: rgba(255,255,255,0.55);
+      font-family: Arial, sans-serif;
+      font-size: 11px;
+      letter-spacing: 2px;
+    }
+
+    @media (max-width: 480px) {
+
+      body {
+        padding: 12px;
+      }
+
+      .entrada {
+        min-height: calc(100vh - 24px);
+        padding: 25px 20px;
+      }
+
+      .logo-container {
+        width: 205px;
+        height: 205px;
+      }
+
+      .nome-igreja {
+        font-size: 26px;
+      }
+
+      .mensagem {
+        font-size: 18px;
+      }
+
+    }
+
+  </style>
 </head>
 
 <body>
 
-<main class="app">
+  <main class="entrada">
 
-  <!-- ==================================================
-       TELA INICIAL
-  =================================================== -->
-  <section class="screen splash-screen" id="splash">
-
-    <div class="splash-content">
+    <div class="logo-container">
 
       <img
-        src="logo-cad-church.jpg"
-        alt="CAD CHURCH - Somos Casa de Deus"
-        class="splash-logo"
+        src="logoigreja.JPEG"
+        alt="Logo Ministério Casa de Deus"
+        class="logo"
       >
-
-      <p class="tagline">Somos Casa de Deus</p>
-
-      <div class="splash-actions">
-
-        <button
-          type="button"
-          class="btn btn-primary"
-          onclick="entrar()"
-        >
-          ENTRAR
-        </button>
-
-        <button
-          type="button"
-          class="btn btn-secondary"
-          onclick="primeiroAcesso()"
-        >
-          PRIMEIRO ACESSO
-        </button>
-
-      </div>
 
     </div>
 
-  </section>
+    <h1 class="nome-igreja">
+      CASA DE DEUS
+    </h1>
 
+    <p class="mensagem">
+      Que bom que você chegou à nossa casa!
+    </p>
 
-  <!-- ==================================================
-       PRIMEIRO ACESSO
-  =================================================== -->
-  <section class="screen" id="cadastro">
+    <p class="frase">
+      "Há lugar para você aqui."
+    </p>
 
-    <header class="app-header">
-
-      <button
-        type="button"
-        class="btn-back"
-        onclick="voltarSplash()"
-      >
-        ← Voltar
-      </button>
-
-      <h2>Primeiro Acesso</h2>
-
-      <div class="header-spacer"></div>
-
-    </header>
-
-    <div class="page-content">
-
-      <div class="intro-block">
-
-        <h3>Seja bem-vindo!</h3>
-
-        <p>
-          Cadastre seus dados para acessar o CAD CHURCH.
-        </p>
-
-      </div>
-
-      <form
-        onsubmit="salvarCadastro(event)"
-        class="form-container"
-      >
-
-        <div class="input-group">
-
-          <label for="cadNome">
-            Nome completo
-          </label>
-
-          <input
-            id="cadNome"
-            type="text"
-            autocomplete="name"
-            required
-            placeholder="Digite seu nome"
-          >
-
-        </div>
-
-
-        <div class="input-group">
-
-          <label for="cadTelefone">
-            Telefone
-          </label>
-
-          <input
-            id="cadTelefone"
-            type="tel"
-            autocomplete="tel"
-            placeholder="(00) 00000-0000"
-          >
-
-        </div>
-
-
-        <button
-          type="submit"
-          class="btn btn-primary"
-        >
-          CRIAR MEU ACESSO
-        </button>
-
-      </form>
-
-    </div>
-
-  </section>
-
-
-  <!-- ==================================================
-       HOME
-  =================================================== -->
-  <section class="screen" id="home">
-
-    <header class="app-header home-header">
-
-      <div class="user-greeting">
-
-        <small>
-          Bem-vindo(a) à nossa casa
-        </small>
-
-        <h1 id="nome">
-          Membro
-        </h1>
-
-      </div>
-
-      <div class="tag">
-        CAD CHURCH
-      </div>
-
-    </header>
-
-
-    <div class="page-content home-content">
-
-      <!-- ==================================================
-           TRILHO MINISTERIAL
-      =================================================== -->
+    <nav class="botoes">
 
       <a
-        href="trilho.html"
-        class="trilho-card"
+        href="membros.html"
+        class="botao botao-membro"
       >
-
-        <div class="trilho-top">
-
-          <div>
-
-            <span>
-              Seu Trilho Ministerial
-            </span>
-
-            <strong id="trilhoNivel">
-              VISITANTE
-            </strong>
-
-          </div>
-
-          <div
-            class="etiqueta"
-            id="trilhoCor"
-          >
-            AZUL
-          </div>
-
-        </div>
-
-
-        <div class="progress">
-
-          <span
-            id="progresso"
-            style="width: 0%;"
-          ></span>
-
-        </div>
-
-
-        <small id="progressoTexto">
-          Seu progresso aparecerá aqui conforme você avançar.
-        </small>
-
+        SOU MEMBRO
       </a>
-
-
-      <!-- ==================================================
-           ÁREA ADMINISTRATIVA
-      =================================================== -->
-
-      <section
-        class="admin-area hidden"
-        id="adminArea"
-      >
-
-        <div class="admin-header">
-
-          <span>👑</span>
-
-          <div>
-
-            <strong>
-              Painel Administrativo
-            </strong>
-
-            <small>
-              Área exclusiva do administrador
-            </small>
-
-          </div>
-
-        </div>
-
-
-        <div class="admin-grid">
-
-          <a
-            href="admin-membros.html"
-            class="btn-admin"
-          >
-
-            <span>👥</span>
-
-            <b>
-              Membros
-            </b>
-
-            <small>
-              Gerenciar membros da igreja
-            </small>
-
-          </a>
-
-
-          <a
-            href="admin-agenda.html"
-            class="btn-admin"
-          >
-
-            <span>📅</span>
-
-            <b>
-              Agenda
-            </b>
-
-            <small>
-              Criar e organizar eventos
-            </small>
-
-          </a>
-
-
-          <a
-            href="admin-financeiro.html"
-            class="btn-admin"
-          >
-
-            <span>💼</span>
-
-            <b>
-              Tesouraria
-            </b>
-
-            <small>
-              Acessar painel financeiro
-            </small>
-
-          </a>
-
-        </div>
-
-      </section>
-
-
-      <!-- ==================================================
-           ACESSO RÁPIDO
-      =================================================== -->
-
-      <h2 class="section-title">
-        Acesso rápido
-      </h2>
-
-
-      <div class="grid">
-
-
-        <!-- AGENDA -->
-
-        <a
-          href="agenda.html"
-          class="grid-card"
-        >
-
-          <span class="icon">
-            📅
-          </span>
-
-          <b>
-            Agenda
-          </b>
-
-          <small>
-            Programações
-          </small>
-
-        </a>
-
-
-        <!-- ORAÇÃO -->
-
-        <a
-          href="oracao.html"
-          class="grid-card"
-        >
-
-          <span class="icon">
-            🙏
-          </span>
-
-          <b>
-            Oração
-          </b>
-
-          <small>
-            Pedidos de oração
-          </small>
-
-        </a>
-
-
-        <!-- ESTUDOS -->
-
-        <a
-          href="estudos.html"
-          class="grid-card"
-        >
-
-          <span class="icon">
-            📖
-          </span>
-
-          <b>
-            Estudos
-          </b>
-
-          <small>
-            Estudos bíblicos
-          </small>
-
-        </a>
-
-
-        <!-- CONTRIBUIÇÕES -->
-
-        <a
-          href="contribuicoes.html"
-          class="grid-card"
-        >
-
-          <span class="icon">
-            💰
-          </span>
-
-          <b>
-            Contribuições
-          </b>
-
-          <small>
-            Dízimos e ofertas
-          </small>
-
-        </a>
-
-
-        <!-- CULTOS -->
-
-        <a
-          href="cultos.html"
-          class="grid-card"
-        >
-
-          <span class="icon">
-            ⛪
-          </span>
-
-          <b>
-            Cultos
-          </b>
-
-          <small>
-            Horários
-          </small>
-
-        </a>
-
-
-        <!-- AVISOS -->
-
-        <a
-          href="avisos.html"
-          class="grid-card"
-        >
-
-          <span class="icon">
-            📢
-          </span>
-
-          <b>
-            Avisos
-          </b>
-
-          <small>
-            Comunicados
-          </small>
-
-        </a>
-
-
-        <!-- MINISTÉRIOS -->
-
-        <a
-          href="ministerios.html"
-          class="grid-card"
-        >
-
-          <span class="icon">
-            👥
-          </span>
-
-          <b>
-            Ministérios
-          </b>
-
-          <small>
-            Serviço
-          </small>
-
-        </a>
-
-
-        <!-- TESOURARIA -->
-
-        <a
-          href="admin-financeiro.html"
-          class="grid-card"
-        >
-
-          <span class="icon">
-            💼
-          </span>
-
-          <b>
-            Tesouraria
-          </b>
-
-          <small>
-            Painel financeiro
-          </small>
-
-        </a>
-
-      </div>
-
-    </div>
-
-
-    <!-- ==================================================
-         MENU INFERIOR
-    =================================================== -->
-
-    <nav class="bottom-nav">
 
       <a
-        href="index.html"
-        class="active"
+        href="visitantes.html"
+        class="botao botao-visitante"
       >
-
-        <i>⌂</i>
-
-        <span>
-          Início
-        </span>
-
-      </a>
-
-
-      <a href="trilho.html">
-
-        <i>🏷️</i>
-
-        <span>
-          Trilho
-        </span>
-
-      </a>
-
-
-      <a href="perfil.html">
-
-        <i>👤</i>
-
-        <span>
-          Perfil
-        </span>
-
+        SOU VISITANTE
       </a>
 
     </nav>
 
-  </section>
+    <footer class="rodape">
+      MINISTÉRIO CASA DE DEUS
+    </footer>
 
-</main>
-
-
-<!-- ==================================================
-     JAVASCRIPT
-=================================================== -->
-
-<script src="app.js"></script>
+  </main>
 
 </body>
 </html>
+```
