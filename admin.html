@@ -1,1 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10243D">
+
+  <title>Administração | Casa de Deus</title>
+
+  <style>
+    :root {
+      --azul: #10243D;
+      --azul-claro: #193653;
+      --dourado: #D1B16B;
+      --branco: #FFFFFF;
+      --fundo: #F4F5F7;
+      --texto: #263445;
+      --cinza: #77818C;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--fundo);
+      color: var(--texto);
+      min-height: 100vh;
+    }
+
+    /* CABEÇALHO */
+
+    .header {
+      background: var(--azul);
+      color: var(--branco);
+      padding: 25px 20px;
+      border-bottom: 4px solid var(--dourado);
+    }
+
+    .header-content {
+      width: 100%;
+      max-width: 1100px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand img {
+      width: 65px;
+      height: 65px;
+      object-fit: contain;
+    }
+
+    .brand h1 {
+      font-family: Georgia, serif;
+      color: var(--dourado);
+      font-size: 22px;
+      letter-spacing: 1px;
+    }
+
+    .brand p {
+      font-size: 11px;
+      margin-top: 5px;
+      color: #D9E0E8;
+      letter-spacing: 1px;
+    }
+
+    .admin-label {
+      background: var(--azul-claro);
+      border: 1px solid var(--dourado);
+      color: var(--dourado);
+      padding: 9px 13px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    /* CONTEÚDO */
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 30px 20px 50px;
+    }
+
+    .welcome {
+      margin-bottom: 30px;
+    }
+
+    .welcome h2 {
+      color: var(--azul);
+      font-family: Georgia, serif;
+      font-size: 27px;
+      margin-bottom: 8px;
+    }
+
+    .welcome p {
+      color: var(--cinza);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* RESUMO */
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 35px;
+    }
+
+    .summary-card {
+      background: var(--branco);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #E2E6EA;
+      border-top: 4px solid var(--dourado);
+    }
+
+    .summary-card span {
+      font-size: 25px;
+    }
+
+    .summary-card h3 {
+      font-size: 13px;
+      color: var(--cinza);
+      margin-top: 12px;
+    }
+
+    .summary-card strong {
+      display: block;
+      color: var(--azul);
+      font-size: 24px;
+      margin-top: 7px;
+    }
+
+    /* MÓDULOS */
+
+    .section-title {
+      font-family: Georgia, serif;
+      font-size: 21px;
+      color: var(--azul);
+      margin-bottom: 18px;
+    }
+
+    .modules {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .module {
+      display: block;
+      text-decoration: none;
+      background: var(--branco);
+      padding: 23px 18px;
+      border-radius: 12px;
+      border: 1px solid #E2E6EA;
+      border-bottom: 3px solid var(--dourado);
+      transition: 0.2s;
+    }
+
+    .module:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(16,36,61,0.08);
+    }
+
+    .module .icon {
+      font-size: 29px;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .module h3 {
+      font-size: 16px;
+      color: var(--azul);
+      margin-bottom: 7px;
+    }
+
+    .module p {
+      color: var(--cinza);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    /* RODAPÉ */
+
+    .footer {
+      text-align: center;
+      padding: 25px 15px;
+      color: var(--cinza);
+      font-size: 11px;
+      border-top: 1px solid #E0E4E8;
+      margin-top: 45px;
+    }
+
+    .footer strong {
+      color: var(--azul);
+    }
+
+    /* CELULAR */
+
+    @media (max-width: 650px) {
+
+      .header-content {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .brand img {
+        width: 55px;
+        height: 55px;
+      }
+
+      .brand h1 {
+        font-size: 19px;
+      }
+
+      .summary {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-card {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .summary-card h3 {
+        margin-top: 0;
+      }
+
+      .summary-card strong {
+        margin-top: 4px;
+      }
+
+      .modules {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 11px;
+      }
+
+      .module {
+        padding: 18px 13px;
+      }
+
+      .welcome h2 {
+        font-size: 23px;
+      }
+
+    }
+
+    @media (max-width: 360px) {
+      .modules {
+        grid-template-columns: 1fr;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- CABEÇALHO -->
+
+  <header class="header">
+
+    <div class="header-content">
+
+      <div class="brand">
+
+        <img
+          src="logoigreja.jpeg"
+          alt="Logo Casa de Deus"
+        >
+
+        <div>
+          <h1>CASA DE DEUS</h1>
+          <p>MINISTÉRIO</p>
+        </div>
+
+      </div>
+
+      <div class="admin-label">
+        ÁREA ADMINISTRATIVA
+      </div>
+
+    </div>
+
+  </header>
+
+
+  <!-- CONTEÚDO PRINCIPAL -->
+
+  <main class="container">
+
+    <section class="welcome">
+
+      <h2>Painel Administrativo</h2>
+
+      <p>
+        Bem-vindo à área de gestão do Ministério Casa de Deus.
+        Aqui você encontrará as ferramentas para organizar
+        e administrar a vida da igreja.
+      </p>
+
+    </section>
+
+
+    <!-- RESUMO -->
+
+    <section class="summary">
+
+      <div class="summary-card">
+        <span>👥</span>
+        <div>
+          <h3>Membros cadastrados</h3>
+          <strong>--</strong>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <span>🙋</span>
+        <div>
+          <h3>Visitantes</h3>
+          <strong>--</strong>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <span>📅</span>
+        <div>
+          <h3>Próximos eventos</h3>
+          <strong>--</strong>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- MÓDULOS ADMINISTRATIVOS -->
+
+    <h2 class="section-title">
+      Gestão da igreja
+    </h2>
+
+    <section class="modules">
+
+      <a href="admin-membros.html" class="module">
+        <span class="icon">👥</span>
+        <h3>Membros</h3>
+        <p>Cadastrar, consultar e gerenciar membros.</p>
+      </a>
+
+      <a href="admin-visitantes.html" class="module">
+        <span class="icon">🙋</span>
+        <h3>Visitantes</h3>
+        <p>Consultar e organizar os cadastros de visitantes.</p>
+      </a>
+
+      <a href="admin-agenda.html" class="module">
+        <span class="icon">📅</span>
+        <h3>Agenda</h3>
+        <p>Organizar cultos, reuniões e eventos.</p>
+      </a>
+
+      <a href="admin-financeiro.html" class="module">
+        <span class="icon">💰</span>
+        <h3>Tesouraria</h3>
+        <p>Gestão de dízimos, ofertas e despesas.</p>
+      </a>
+
+      <a href="admin-ministerios.html" class="module">
+        <span class="icon">🤝</span>
+        <h3>Ministérios</h3>
+        <p>Organizar equipes e áreas de serviço.</p>
+      </a>
+
+      <a href="admin-avisos.html" class="module">
+        <span class="icon">📢</span>
+        <h3>Comunicados</h3>
+        <p>Publicar avisos para a comunidade.</p>
+      </a>
+
+      <a href="admin-estudos.html" class="module">
+        <span class="icon">📖</span>
+        <h3>Estudos</h3>
+        <p>Gerenciar conteúdos bíblicos.</p>
+      </a>
+
+      <a href="admin-oracao.html" class="module">
+        <span class="icon">🙏</span>
+        <h3>Pedidos de oração</h3>
+        <p>Consultar pedidos enviados pela igreja.</p>
+      </a>
+
+      <a href="index.html" class="module">
+        <span class="icon">🏠</span>
+        <h3>Voltar ao início</h3>
+        <p>Retornar à entrada do aplicativo.</p>
+      </a>
+
+    </section>
+
+  </main>
+
+
+  <!-- RODAPÉ -->
+
+  <footer class="footer">
+
+    <strong>MINISTÉRIO CASA DE DEUS</strong>
+
+    <p>Gestão e organização da igreja</p>
+
+  </footer>
+
+</body>
+</html>
 
