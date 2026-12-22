@@ -1,1 +1,881 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestão de Visitantes | Casa de Deus</title>
+
+<style>
+:root {
+  --navy: #10243D;
+  --navy2: #193653;
+  --gold: #D1B16B;
+  --gold-light: #E5CB91;
+  --white: #FFFFFF;
+  --bg: #F4F5F7;
+  --text: #263445;
+  --line: #DCE1E7;
+  --muted: #788493;
+  --green: #24734B;
+  --red: #A52C2C;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header {
+  background: var(--navy);
+  color: white;
+  text-align: center;
+  padding: 22px 16px;
+  border-bottom: 4px solid var(--gold);
+}
+
+header img {
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+  margin-bottom: 8px;
+}
+
+header h1 {
+  font-size: 21px;
+  margin: 4px 0;
+  letter-spacing: 1px;
+}
+
+header p {
+  color: var(--gold-light);
+  font-size: 13px;
+  margin: 6px 0 0;
+}
+
+.container {
+  width: min(1050px, calc(100% - 28px));
+  margin: 28px auto;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.topbar h2 {
+  color: var(--navy);
+  margin: 0;
+  font-size: 23px;
+}
+
+.back {
+  background: var(--navy);
+  color: white;
+  text-decoration: none;
+  padding: 11px 15px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 23px;
+  margin-bottom: 20px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.035);
+}
+
+.section-title {
+  color: var(--navy);
+  font-size: 17px;
+  margin: 0 0 19px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--gold);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.field.full { grid-column: 1 / -1; }
+
+label {
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: bold;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(209,177,107,.15);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 95px;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.primary-btn, .secondary-btn, .whatsapp-btn, .danger-btn {
+  border: 0;
+  border-radius: 7px;
+  padding: 12px 17px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 13px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.primary-btn {
+  background: var(--navy);
+  color: white;
+}
+
+.primary-btn:hover { background: var(--navy2); }
+
+.secondary-btn {
+  background: white;
+  color: var(--navy);
+  border: 1px solid var(--line);
+}
+
+.whatsapp-btn {
+  background: #24734B;
+  color: white;
+}
+
+.danger-btn {
+  background: #FCEAEA;
+  color: var(--red);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  background: var(--navy);
+  color: white;
+  padding: 18px;
+  border-radius: 10px;
+  border-bottom: 3px solid var(--gold);
+}
+
+.stat span {
+  display: block;
+  color: var(--gold-light);
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.stat strong {
+  font-size: 27px;
+}
+
+.search {
+  margin-bottom: 16px;
+}
+
+.visitor-list {
+  display: grid;
+  gap: 12px;
+}
+
+.visitor-item {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.visitor-item strong {
+  color: var(--navy);
+  display: block;
+  margin-bottom: 5px;
+}
+
+.visitor-item small {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.visitor-item .actions {
+  margin: 0;
+}
+
+.empty {
+  padding: 25px;
+  text-align: center;
+  color: var(--muted);
+  background: #F8F9FA;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #F5EDDA;
+  color: #725B28;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.detail-header h3 {
+  color: var(--navy);
+  margin: 0 0 6px;
+  font-size: 21px;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.info-box {
+  background: #F7F8FA;
+  border-radius: 8px;
+  padding: 13px;
+}
+
+.info-box span {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.info-box strong {
+  color: var(--navy);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.history-item {
+  border-left: 3px solid var(--gold);
+  background: #F8F9FA;
+  padding: 14px;
+  margin-bottom: 12px;
+  border-radius: 0 8px 8px 0;
+}
+
+.history-item strong {
+  color: var(--navy);
+  font-size: 13px;
+}
+
+.history-item p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 9px 0 0;
+  white-space: pre-wrap;
+}
+
+.history-item small {
+  display: block;
+  color: var(--muted);
+  margin-top: 7px;
+}
+
+.notice {
+  background: #FBF7ED;
+  border-left: 4px solid var(--gold);
+  padding: 13px;
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
+.hidden { display: none !important; }
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  padding: 25px;
+  font-size: 11px;
+}
+
+@media(max-width:600px) {
+  .grid, .info-grid { grid-template-columns: 1fr; }
+  .field.full { grid-column: auto; }
+  .card { padding: 17px; }
+  .stats { gap: 9px; }
+  .stat { padding: 14px; }
+  .visitor-item .actions { width: 100%; }
+  .visitor-item .actions button { flex: 1; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <img src="logoigreja.jpeg" alt="Logo Casa de Deus">
+  <h1>MINISTÉRIO CASA DE DEUS</h1>
+  <p>Área administrativa</p>
+</header>
+
+<main class="container">
+
+  <div class="topbar">
+    <h2>Gestão de Visitantes</h2>
+    <a class="back" href="admin.html">← Voltar ao painel</a>
+  </div>
+
+  <div class="notice">
+    Cadastre os visitantes, consulte suas informações e registre os contatos realizados pela equipe.
+    Cada visitante terá uma ficha individual com seu histórico de contatos.
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <span>Visitantes cadastrados</span>
+      <strong id="totalVisitors">0</strong>
+    </div>
+    <div class="stat">
+      <span>Contatos registrados</span>
+      <strong id="totalContacts">0</strong>
+    </div>
+  </div>
+
+  <!-- CADASTRO -->
+  <section class="card" id="registrationSection">
+    <h3 class="section-title">Cadastrar novo visitante</h3>
+
+    <form id="visitorForm">
+
+      <div class="grid">
+
+        <div class="field full">
+          <label for="visitorName">Nome completo *</label>
+          <input id="visitorName" required
+                 placeholder="Nome completo do visitante">
+        </div>
+
+        <div class="field">
+          <label for="visitorPhone">Telefone / WhatsApp *</label>
+          <input id="visitorPhone" type="tel" required
+                 placeholder="(85) 99999-9999">
+        </div>
+
+        <div class="field">
+          <label for="attendsChurch">Congrega em alguma igreja? *</label>
+          <select id="attendsChurch" required>
+            <option value="">Selecione</option>
+            <option value="Sim">Sim</option>
+            <option value="Não">Não</option>
+          </select>
+        </div>
+
+        <div class="field full hidden" id="churchNameField">
+          <label for="churchName">Nome da igreja</label>
+          <input id="churchName"
+                 placeholder="Informe o nome da igreja">
+        </div>
+
+        <div class="field">
+          <label for="street">Rua / Avenida</label>
+          <input id="street" placeholder="Nome da rua">
+        </div>
+
+        <div class="field">
+          <label for="number">Número</label>
+          <input id="number" placeholder="Número">
+        </div>
+
+        <div class="field">
+          <label for="complement">Complemento</label>
+          <input id="complement" placeholder="Casa, apartamento etc.">
+        </div>
+
+        <div class="field">
+          <label for="neighborhood">Bairro</label>
+          <input id="neighborhood" placeholder="Bairro">
+        </div>
+
+        <div class="field">
+          <label for="city">Cidade</label>
+          <input id="city" placeholder="Cidade">
+        </div>
+
+        <div class="field">
+          <label for="state">Estado</label>
+          <select id="state">
+            <option value="">Selecione</option>
+            <option>AC</option><option>AL</option>
+            <option>AP</option><option>AM</option>
+            <option>BA</option><option>CE</option>
+            <option>DF</option><option>ES</option>
+            <option>GO</option><option>MA</option>
+            <option>MT</option><option>MS</option>
+            <option>MG</option><option>PA</option>
+            <option>PB</option><option>PR</option>
+            <option>PE</option><option>PI</option>
+            <option>RJ</option><option>RN</option>
+            <option>RS</option><option>RO</option>
+            <option>RR</option><option>SC</option>
+            <option>SP</option><option>SE</option>
+            <option>TO</option>
+          </select>
+        </div>
+
+      </div>
+
+      <div class="actions">
+        <button class="primary-btn" type="submit">
+          CADASTRAR VISITANTE
+        </button>
+        <button class="secondary-btn" type="reset">
+          LIMPAR FICHA
+        </button>
+      </div>
+
+    </form>
+  </section>
+
+  <!-- LISTA -->
+  <section class="card" id="listSection">
+    <h3 class="section-title">Visitantes cadastrados</h3>
+
+    <input class="search" id="searchVisitor"
+           placeholder="Pesquisar visitante pelo nome ou telefone...">
+
+    <div id="visitorList" class="visitor-list">
+      <div class="empty">Nenhum visitante cadastrado nesta sessão.</div>
+    </div>
+  </section>
+
+  <!-- FICHA INDIVIDUAL -->
+  <section class="card hidden" id="detailSection">
+
+    <div class="detail-header">
+      <div>
+        <span class="badge">FICHA INDIVIDUAL</span>
+        <h3 id="detailName">Visitante</h3>
+        <small class="hint" id="detailId"></small>
+      </div>
+
+      <button class="secondary-btn" type="button" id="backToList">
+        ← Voltar à lista
+      </button>
+    </div>
+
+    <h3 class="section-title">Informações do visitante</h3>
+
+    <div class="info-grid" id="visitorInfo"></div>
+
+    <div class="actions">
+      <a class="whatsapp-btn" id="whatsappLink"
+         href="#" target="_blank" rel="noopener">
+        Abrir conversa no WhatsApp
+      </a>
+    </div>
+
+    <div style="margin-top:28px">
+      <h3 class="section-title">Registrar ligação ou contato</h3>
+
+      <form id="contactForm">
+
+        <div class="grid">
+
+          <div class="field">
+            <label for="contactDate">Data do contato *</label>
+            <input id="contactDate" type="date" required>
+          </div>
+
+          <div class="field">
+            <label for="contactType">Tipo de contato *</label>
+            <select id="contactType" required>
+              <option value="">Selecione</option>
+              <option>Ligação telefônica</option>
+              <option>WhatsApp</option>
+              <option>Contato presencial</option>
+              <option>Outro</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="contactReport">Relatório do contato *</label>
+            <textarea id="contactReport" required
+              placeholder="Registre o que foi conversado, como a pessoa respondeu e os pontos importantes..."></textarea>
+          </div>
+
+          <div class="field full">
+            <label for="nextContact">Próximo passo / Observações</label>
+            <textarea id="nextContact"
+              placeholder="Ex.: entrar em contato novamente, convidar para um culto, fazer uma visita..."></textarea>
+          </div>
+
+        </div>
+
+        <div class="actions">
+          <button class="primary-btn" type="submit">
+            REGISTRAR CONTATO
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <div style="margin-top:30px">
+      <h3 class="section-title">Histórico de contatos</h3>
+      <div id="contactHistory">
+        <div class="empty">Nenhum contato registrado nesta sessão.</div>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  MINISTÉRIO CASA DE DEUS<br>
+  Gestão e acolhimento de visitantes
+</footer>
+
+<script>
+/*
+  VERSÃO INICIAL:
+  Os dados ficam apenas na memória desta página.
+  A integração com Supabase será feita posteriormente.
+*/
+
+let visitors = [];
+let selectedVisitorId = null;
+
+const $ = id => document.getElementById(id);
+
+function today() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function formatDate(date) {
+  if (!date) return "Não informado";
+  const parts = date.split("-");
+  if (parts.length !== 3) return date;
+  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function phoneDigits(phone) {
+  return String(phone || "").replace(/\D/g, "");
+}
+
+function whatsappNumber(phone) {
+  let digits = phoneDigits(phone);
+
+  if (digits.length === 10 || digits.length === 11) {
+    digits = "55" + digits;
+  }
+
+  return digits;
+}
+
+function updateStats() {
+  $("totalVisitors").textContent = visitors.length;
+
+  const total = visitors.reduce(
+    (sum, visitor) => sum + visitor.contacts.length, 0
+  );
+
+  $("totalContacts").textContent = total;
+}
+
+$("attendsChurch").addEventListener("change", () => {
+  const attends = $("attendsChurch").value === "Sim";
+
+  $("churchNameField").classList.toggle("hidden", !attends);
+  $("churchName").required = attends;
+
+  if (!attends) $("churchName").value = "";
+});
+
+$("visitorForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const phone = $("visitorPhone").value.trim();
+
+  if (phoneDigits(phone).length < 10) {
+    alert("Confira o número de telefone informado.");
+    return;
+  }
+
+  const visitor = {
+    id: "VIS-" + Date.now(),
+    name: $("visitorName").value.trim(),
+    phone: phone,
+    attendsChurch: $("attendsChurch").value,
+    churchName: $("attendsChurch").value === "Sim"
+      ? $("churchName").value.trim() : "",
+    street: $("street").value.trim(),
+    number: $("number").value.trim(),
+    complement: $("complement").value.trim(),
+    neighborhood: $("neighborhood").value.trim(),
+    city: $("city").value.trim(),
+    state: $("state").value,
+    contacts: []
+  };
+
+  visitors.push(visitor);
+
+  $("visitorForm").reset();
+  $("churchNameField").classList.add("hidden");
+  $("churchName").required = false;
+
+  renderVisitors();
+  updateStats();
+
+  alert("Visitante cadastrado nesta sessão!");
+
+  openVisitor(visitor.id);
+});
+
+function renderVisitors() {
+  const list = $("visitorList");
+  const search = $("searchVisitor").value.toLowerCase().trim();
+
+  const filtered = visitors.filter(visitor =>
+    visitor.name.toLowerCase().includes(search) ||
+    visitor.phone.toLowerCase().includes(search)
+  );
+
+  if (!filtered.length) {
+    list.innerHTML = `
+      <div class="empty">
+        ${visitors.length
+          ? "Nenhum visitante encontrado."
+          : "Nenhum visitante cadastrado nesta sessão."}
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(visitor => `
+    <div class="visitor-item">
+      <div>
+        <strong>${escapeHTML(visitor.name)}</strong>
+        <small>
+          Telefone: ${escapeHTML(visitor.phone)}<br>
+          Congrega: ${escapeHTML(visitor.attendsChurch)}<br>
+          Contatos registrados: ${visitor.contacts.length}
+        </small>
+      </div>
+
+      <div class="actions">
+        <button class="primary-btn"
+          type="button"
+          data-open="${escapeHTML(visitor.id)}">
+          ABRIR FICHA
+        </button>
+      </div>
+    </div>
+  `).join("");
+}
+
+$("visitorList").addEventListener("click", event => {
+  const button = event.target.closest("[data-open]");
+  if (button) openVisitor(button.dataset.open);
+});
+
+$("searchVisitor").addEventListener("input", renderVisitors);
+
+function openVisitor(id) {
+  const visitor = visitors.find(item => item.id === id);
+  if (!visitor) return;
+
+  selectedVisitorId = id;
+
+  $("detailName").textContent = visitor.name;
+  $("detailId").textContent = "Identificação: " + visitor.id;
+
+  const address = [
+    visitor.street,
+    visitor.number,
+    visitor.complement,
+    visitor.neighborhood,
+    visitor.city,
+    visitor.state
+  ].filter(Boolean).join(", ");
+
+  const info = [
+    ["Telefone", visitor.phone],
+    ["Congrega em alguma igreja?", visitor.attendsChurch],
+    ["Igreja", visitor.churchName || "Não informado"],
+    ["Endereço", address || "Não informado"]
+  ];
+
+  $("visitorInfo").innerHTML = info.map(([label, value]) => `
+    <div class="info-box">
+      <span>${escapeHTML(label)}</span>
+      <strong>${escapeHTML(value)}</strong>
+    </div>
+  `).join("");
+
+  const number = whatsappNumber(visitor.phone);
+
+  $("whatsappLink").href = number.length >= 12
+    ? "https://wa.me/" + number
+    : "https://wa.me/?text=" +
+      encodeURIComponent("Olá, " + visitor.name + "!");
+
+  $("registrationSection").classList.add("hidden");
+  $("listSection").classList.add("hidden");
+  $("detailSection").classList.remove("hidden");
+
+  $("contactDate").value = today();
+
+  renderHistory(visitor);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("backToList").addEventListener("click", () => {
+  $("detailSection").classList.add("hidden");
+  $("registrationSection").classList.remove("hidden");
+  $("listSection").classList.remove("hidden");
+
+  selectedVisitorId = null;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+$("contactForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const visitor = visitors.find(
+    item => item.id === selectedVisitorId
+  );
+
+  if (!visitor) return;
+
+  const report = {
+    date: $("contactDate").value,
+    type: $("contactType").value,
+    description: $("contactReport").value.trim(),
+    nextStep: $("nextContact").value.trim()
+  };
+
+  visitor.contacts.unshift(report);
+
+  $("contactForm").reset();
+  $("contactDate").value = today();
+
+  renderHistory(visitor);
+  updateStats();
+
+  alert("Relatório registrado nesta sessão!");
+});
+
+function renderHistory(visitor) {
+  const history = $("contactHistory");
+
+  if (!visitor.contacts.length) {
+    history.innerHTML = `
+      <div class="empty">
+        Nenhum contato registrado para este visitante.
+      </div>`;
+    return;
+  }
+
+  history.innerHTML = visitor.contacts.map((contact, index) => `
+    <div class="history-item">
+      <strong>
+        ${escapeHTML(contact.type)}
+        — ${formatDate(contact.date)}
+      </strong>
+
+      <p>${escapeHTML(contact.description)}</p>
+
+      ${contact.nextStep ? `
+        <p><strong>Próximo passo:</strong><br>
+        ${escapeHTML(contact.nextStep)}</p>
+      ` : ""}
+
+      <small>Registro ${visitor.contacts.length - index}</small>
+    </div>
+  `).join("");
+}
+
+updateStats();
+renderVisitors();
+$("contactDate").value = today();
+
+</script>
+
+</body>
+</html>
 
