@@ -1,0 +1,254 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10243D">
+  <title>Redefinir senha | Casa de Deus</title>
+
+  <style>
+    :root {
+      --azul: #10243D;
+      --azul-claro: #193653;
+      --dourado: #D1B16B;
+      --dourado-claro: #E5CB91;
+      --branco: #FFFFFF;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--azul);
+      color: var(--branco);
+      font-family: Georgia, 'Times New Roman', serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .painel {
+      width: 100%;
+      max-width: 440px;
+      padding: 38px 28px;
+      text-align: center;
+      border: 1px solid rgba(209,177,107,.4);
+      border-radius: 20px;
+      background: var(--azul-claro);
+      box-shadow: 0 20px 50px rgba(0,0,0,.25);
+    }
+
+    .logo {
+      width: 115px;
+      height: 115px;
+      object-fit: contain;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      color: var(--dourado);
+      font-size: 25px;
+      margin-bottom: 12px;
+    }
+
+    p {
+      line-height: 1.5;
+      margin-bottom: 22px;
+      color: rgba(255,255,255,.85);
+    }
+
+    label {
+      display: block;
+      text-align: left;
+      margin: 16px 0 7px;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      border: 1px solid var(--dourado);
+      border-radius: 8px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    button {
+      width: 100%;
+      min-height: 54px;
+      margin-top: 24px;
+      border: none;
+      border-radius: 8px;
+      background: var(--dourado);
+      color: var(--azul);
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    #mensagem {
+      margin-top: 18px;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .voltar {
+      display: inline-block;
+      margin-top: 22px;
+      color: var(--dourado-claro);
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="painel">
+    <img src="logoigreja.jpeg" alt="Casa de Deus" class="logo">
+
+    <h1>Nova senha</h1>
+
+    <p>Crie uma nova senha para acessar a área administrativa do Ministério Casa de Deus.</p>
+
+    <form id="formSenha">
+      <label for="senha">Nova senha</label>
+      <input
+        type="password"
+        id="senha"
+        minlength="8"
+        autocomplete="new-password"
+        placeholder="Digite sua nova senha"
+        required
+      >
+
+      <label for="confirmar">Confirme a nova senha</label>
+      <input
+        type="password"
+        id="confirmar"
+        minlength="8"
+        autocomplete="new-password"
+        placeholder="Digite novamente"
+        required
+      >
+
+      <button type="submit" id="botao">
+        SALVAR NOVA SENHA
+      </button>
+    </form>
+
+    <div id="mensagem" role="status"></div>
+
+    <a href="admin.html" class="voltar">Voltar ao painel administrativo</a>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    const SUPABASE_URL = "https://dwzjxwolohvlwadyrzgd.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_SN1RQcGYvF34DG0MO-_A6A_r6iFTQJw";
+
+    const supabase = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
+
+    const mensagem = document.getElementById("mensagem");
+    const botao = document.getElementById("botao");
+
+    async function verificarRecuperacao() {
+      const hash = window.location.hash;
+
+      if (!hash) {
+        mensagem.textContent =
+          "O link de recuperação não foi encontrado. Solicite um novo e-mail.";
+        return;
+      }
+
+      const parametros = new URLSearchParams(hash.substring(1));
+
+      const tipo = parametros.get("type");
+      const accessToken = parametros.get("access_token");
+      const refreshToken = parametros.get("refresh_token");
+      const erro = parametros.get("error_description");
+
+      if (erro) {
+        mensagem.textContent = "Erro no link: " + erro;
+        return;
+      }
+
+      if (tipo !== "recovery" || !accessToken || !refreshToken) {
+        mensagem.textContent =
+          "Link inválido ou incompleto. Solicite uma nova recuperação.";
+        return;
+      }
+
+      const { error } = await supabase.auth.setSession({
+        access_token: accessToken,
+        refresh_token: refreshToken
+      });
+
+      if (error) {
+        mensagem.textContent =
+          "Não foi possível validar o link. Solicite uma nova recuperação.";
+        return;
+      }
+
+      mensagem.textContent = "Link validado. Você já pode criar sua nova senha.";
+    }
+
+    document.getElementById("formSenha").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const senha = document.getElementById("senha").value;
+      const confirmar = document.getElementById("confirmar").value;
+
+      if (senha.length < 8) {
+        mensagem.textContent = "A senha precisa ter pelo menos 8 caracteres.";
+        return;
+      }
+
+      if (senha !== confirmar) {
+        mensagem.textContent = "As senhas não são iguais.";
+        return;
+      }
+
+      botao.disabled = true;
+      botao.textContent = "SALVANDO...";
+      mensagem.textContent = "";
+
+      const { error } = await supabase.auth.updateUser({
+        password: senha
+      });
+
+      if (error) {
+        mensagem.textContent = "Não foi possível salvar: " + error.message;
+        botao.disabled = false;
+        botao.textContent = "SALVAR NOVA SENHA";
+        return;
+      }
+
+      mensagem.textContent =
+        "Senha alterada com sucesso! Agora você pode entrar no painel administrativo.";
+
+      document.getElementById("formSenha").style.display = "none";
+      botao.textContent = "SENHA ALTERADA";
+    });
+
+    verificarRecuperacao();
+  </script>
+</body>
+</html>
