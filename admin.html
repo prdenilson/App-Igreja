@@ -1,11 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#10243D">
-
   <title>Administração | Casa de Deus</title>
 
   <style>
@@ -32,8 +30,6 @@
       min-height: 100vh;
     }
 
-    /* CABEÇALHO */
-
     .header {
       background: var(--azul);
       color: var(--branco);
@@ -49,6 +45,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 15px;
+      flex-wrap: wrap;
     }
 
     .brand {
@@ -87,12 +84,107 @@
       font-weight: bold;
     }
 
-    /* CONTEÚDO */
-
     .container {
       max-width: 1100px;
       margin: auto;
       padding: 30px 20px 50px;
+    }
+
+    /* LOGIN */
+
+    .login-area {
+      max-width: 430px;
+      margin: 45px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 14px;
+      border: 1px solid #E2E6EA;
+      border-top: 4px solid var(--dourado);
+      box-shadow: 0 8px 25px rgba(16,36,61,0.06);
+    }
+
+    .login-area h2 {
+      font-family: Georgia, serif;
+      color: var(--azul);
+      font-size: 25px;
+      margin-bottom: 10px;
+    }
+
+    .login-area p {
+      color: var(--cinza);
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    .login-area label {
+      display: block;
+      color: var(--azul);
+      font-size: 13px;
+      font-weight: bold;
+      margin: 15px 0 7px;
+    }
+
+    .login-area input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #D9DEE4;
+      border-radius: 7px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .login-area input:focus {
+      border-color: var(--dourado);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      margin-top: 20px;
+      background: var(--azul);
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--azul-claro);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .message {
+      display: none;
+      padding: 12px;
+      margin-top: 15px;
+      border-radius: 7px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .message.error {
+      display: block;
+      background: #FCEAEA;
+      color: #9B2525;
+    }
+
+    .message.success {
+      display: block;
+      background: #E8F5EB;
+      color: #246B37;
+    }
+
+    /* PAINEL */
+
+    #dashboard {
+      display: none;
     }
 
     .welcome {
@@ -112,7 +204,33 @@
       line-height: 1.5;
     }
 
-    /* RESUMO */
+    .user-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 25px;
+      padding: 14px 17px;
+      background: white;
+      border: 1px solid #E2E6EA;
+      border-radius: 9px;
+    }
+
+    .user-info span {
+      font-size: 12px;
+      color: var(--cinza);
+    }
+
+    .logout {
+      background: white;
+      color: var(--azul);
+      border: 1px solid var(--azul);
+      padding: 9px 15px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
 
     .summary {
       display: grid;
@@ -145,8 +263,6 @@
       font-size: 24px;
       margin-top: 7px;
     }
-
-    /* MÓDULOS */
 
     .section-title {
       font-family: Georgia, serif;
@@ -195,8 +311,6 @@
       line-height: 1.5;
     }
 
-    /* RODAPÉ */
-
     .footer {
       text-align: center;
       padding: 25px 15px;
@@ -210,10 +324,7 @@
       color: var(--azul);
     }
 
-    /* CELULAR */
-
     @media (max-width: 650px) {
-
       .header-content {
         align-items: flex-start;
         flex-direction: column;
@@ -258,7 +369,6 @@
       .welcome h2 {
         font-size: 23px;
       }
-
     }
 
     @media (max-width: 360px) {
@@ -266,166 +376,315 @@
         grid-template-columns: 1fr;
       }
     }
-
   </style>
 </head>
 
 <body>
 
-  <!-- CABEÇALHO -->
-
   <header class="header">
-
     <div class="header-content">
-
       <div class="brand">
-
-        <img
-          src="logoigreja.jpeg"
-          alt="Logo Casa de Deus"
-        >
-
+        <img src="logoigreja.jpeg" alt="Logo Casa de Deus">
         <div>
           <h1>CASA DE DEUS</h1>
           <p>MINISTÉRIO</p>
         </div>
-
       </div>
 
-      <div class="admin-label">
-        ÁREA ADMINISTRATIVA
-      </div>
-
+      <div class="admin-label">ÁREA ADMINISTRATIVA</div>
     </div>
-
   </header>
-
-
-  <!-- CONTEÚDO PRINCIPAL -->
 
   <main class="container">
 
-    <section class="welcome">
+    <!-- TELA DE LOGIN -->
 
-      <h2>Painel Administrativo</h2>
+    <section class="login-area" id="loginArea">
+      <h2>Acesso administrativo</h2>
+      <p>Entre com seu e-mail e senha para acessar a gestão do Ministério Casa de Deus.</p>
 
-      <p>
-        Bem-vindo à área de gestão do Ministério Casa de Deus.
-        Aqui você encontrará as ferramentas para organizar
-        e administrar a vida da igreja.
-      </p>
+      <form id="loginForm">
+        <label for="email">E-mail</label>
+        <input
+          type="email"
+          id="email"
+          placeholder="Seu e-mail"
+          autocomplete="username"
+          required
+        >
 
+        <label for="password">Senha</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="Sua senha"
+          autocomplete="current-password"
+          required
+        >
+
+        <button type="submit" class="btn" id="loginButton">
+          ENTRAR NO PAINEL
+        </button>
+      </form>
+
+      <div id="loginMessage" class="message"></div>
     </section>
 
+    <!-- PAINEL ADMINISTRATIVO -->
 
-    <!-- RESUMO -->
+    <section id="dashboard">
 
-    <section class="summary">
-
-      <div class="summary-card">
-        <span>👥</span>
+      <div class="user-info">
         <div>
-          <h3>Membros cadastrados</h3>
-          <strong>--</strong>
+          <span>Administrador conectado</span>
+          <p id="userEmail" style="color:#10243D;font-weight:bold;margin-top:5px;"></p>
         </div>
+
+        <button class="logout" id="logoutButton">Sair da conta</button>
       </div>
 
-      <div class="summary-card">
-        <span>🙋</span>
-        <div>
+      <section class="welcome">
+        <h2>Painel Administrativo</h2>
+        <p>
+          Bem-vindo à área de gestão do Ministério Casa de Deus.
+          Aqui você encontrará as ferramentas para organizar
+          e administrar a vida da igreja.
+        </p>
+      </section>
+
+      <section class="summary">
+
+        <div class="summary-card">
+          <span>👥</span>
+          <div>
+            <h3>Membros cadastrados</h3>
+            <strong id="totalMembros">...</strong>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <span>🙋</span>
+          <div>
+            <h3>Visitantes</h3>
+            <strong>--</strong>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <span>📅</span>
+          <div>
+            <h3>Próximos eventos</h3>
+            <strong>--</strong>
+          </div>
+        </div>
+
+      </section>
+
+      <h2 class="section-title">Gestão da igreja</h2>
+
+      <section class="modules">
+
+        <a href="admin-membros.html" class="module">
+          <span class="icon">👥</span>
+          <h3>Membros</h3>
+          <p>Cadastrar, consultar e gerenciar membros.</p>
+        </a>
+
+        <a href="admin-visitantes.html" class="module">
+          <span class="icon">🙋</span>
           <h3>Visitantes</h3>
-          <strong>--</strong>
-        </div>
-      </div>
+          <p>Consultar e organizar os cadastros de visitantes.</p>
+        </a>
 
-      <div class="summary-card">
-        <span>📅</span>
-        <div>
-          <h3>Próximos eventos</h3>
-          <strong>--</strong>
-        </div>
-      </div>
+        <a href="admin-agenda.html" class="module">
+          <span class="icon">📅</span>
+          <h3>Agenda</h3>
+          <p>Organizar cultos, reuniões e eventos.</p>
+        </a>
 
-    </section>
+        <a href="admin-financeiro.html" class="module">
+          <span class="icon">💰</span>
+          <h3>Tesouraria</h3>
+          <p>Gestão de dízimos, ofertas e despesas.</p>
+        </a>
 
+        <a href="admin-ministerios.html" class="module">
+          <span class="icon">🤝</span>
+          <h3>Ministérios</h3>
+          <p>Organizar equipes e áreas de serviço.</p>
+        </a>
 
-    <!-- MÓDULOS ADMINISTRATIVOS -->
+        <a href="admin-avisos.html" class="module">
+          <span class="icon">📢</span>
+          <h3>Comunicados</h3>
+          <p>Publicar avisos para a comunidade.</p>
+        </a>
 
-    <h2 class="section-title">
-      Gestão da igreja
-    </h2>
+        <a href="admin-estudos.html" class="module">
+          <span class="icon">📖</span>
+          <h3>Estudos</h3>
+          <p>Gerenciar conteúdos bíblicos.</p>
+        </a>
 
-    <section class="modules">
+        <a href="admin-oracao.html" class="module">
+          <span class="icon">🙏</span>
+          <h3>Pedidos de oração</h3>
+          <p>Consultar pedidos enviados pela igreja.</p>
+        </a>
 
-      <a href="admin-membros.html" class="module">
-        <span class="icon">👥</span>
-        <h3>Membros</h3>
-        <p>Cadastrar, consultar e gerenciar membros.</p>
-      </a>
+        <a href="index.html" class="module">
+          <span class="icon">🏠</span>
+          <h3>Voltar ao início</h3>
+          <p>Retornar à entrada do aplicativo.</p>
+        </a>
 
-      <a href="admin-visitantes.html" class="module">
-        <span class="icon">🙋</span>
-        <h3>Visitantes</h3>
-        <p>Consultar e organizar os cadastros de visitantes.</p>
-      </a>
-
-      <a href="admin-agenda.html" class="module">
-        <span class="icon">📅</span>
-        <h3>Agenda</h3>
-        <p>Organizar cultos, reuniões e eventos.</p>
-      </a>
-
-      <a href="admin-financeiro.html" class="module">
-        <span class="icon">💰</span>
-        <h3>Tesouraria</h3>
-        <p>Gestão de dízimos, ofertas e despesas.</p>
-      </a>
-
-      <a href="admin-ministerios.html" class="module">
-        <span class="icon">🤝</span>
-        <h3>Ministérios</h3>
-        <p>Organizar equipes e áreas de serviço.</p>
-      </a>
-
-      <a href="admin-avisos.html" class="module">
-        <span class="icon">📢</span>
-        <h3>Comunicados</h3>
-        <p>Publicar avisos para a comunidade.</p>
-      </a>
-
-      <a href="admin-estudos.html" class="module">
-        <span class="icon">📖</span>
-        <h3>Estudos</h3>
-        <p>Gerenciar conteúdos bíblicos.</p>
-      </a>
-
-      <a href="admin-oracao.html" class="module">
-        <span class="icon">🙏</span>
-        <h3>Pedidos de oração</h3>
-        <p>Consultar pedidos enviados pela igreja.</p>
-      </a>
-
-      <a href="index.html" class="module">
-        <span class="icon">🏠</span>
-        <h3>Voltar ao início</h3>
-        <p>Retornar à entrada do aplicativo.</p>
-      </a>
-
+      </section>
     </section>
 
   </main>
 
-
-  <!-- RODAPÉ -->
-
   <footer class="footer">
-
     <strong>MINISTÉRIO CASA DE DEUS</strong>
-
     <p>Gestão e organização da igreja</p>
-
   </footer>
+
+  <!-- BIBLIOTECA SUPABASE -->
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    // CONFIGURAÇÃO DO SUPABASE
+
+    const SUPABASE_URL = "https://dwzjxwolohvlwadyrzgd.supabase.co";
+
+    const SUPABASE_ANON_KEY = "COLE_AQUI_SUA_CHAVE_PUBLICAVEL";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
+
+    const loginArea = document.getElementById("loginArea");
+    const dashboard = document.getElementById("dashboard");
+    const loginForm = document.getElementById("loginForm");
+    const loginButton = document.getElementById("loginButton");
+    const loginMessage = document.getElementById("loginMessage");
+
+    function mostrarMensagem(texto, tipo) {
+      loginMessage.textContent = texto;
+      loginMessage.className = "message " + tipo;
+    }
+
+    function mostrarLogin() {
+      loginArea.style.display = "block";
+      dashboard.style.display = "none";
+    }
+
+    function mostrarPainel(email) {
+      loginArea.style.display = "none";
+      dashboard.style.display = "block";
+      document.getElementById("userEmail").textContent = email;
+    }
+
+    async function verificarAdministrador(session) {
+      if (!session) {
+        mostrarLogin();
+        return;
+      }
+
+      const { data, error } = await supabaseClient.rpc("eh_administrador");
+
+      if (error || data !== true) {
+        await supabaseClient.auth.signOut();
+        mostrarLogin();
+        mostrarMensagem(
+          "Esta conta não possui autorização administrativa.",
+          "error"
+        );
+        return;
+      }
+
+      mostrarPainel(session.user.email || "Administrador");
+
+      await carregarTotalMembros();
+    }
+
+    async function carregarTotalMembros() {
+      const total = document.getElementById("totalMembros");
+      total.textContent = "...";
+
+      const { count, error } = await supabaseClient
+        .from("membros")
+        .select("*", { count: "exact", head: true });
+
+      if (error) {
+        console.error("Erro ao consultar membros:", error);
+        total.textContent = "!";
+        return;
+      }
+
+      total.textContent = count;
+    }
+
+    loginForm.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      loginButton.disabled = true;
+      loginButton.textContent = "VERIFICANDO...";
+      loginMessage.className = "message";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+      loginButton.disabled = false;
+      loginButton.textContent = "ENTRAR NO PAINEL";
+
+      if (error) {
+        mostrarMensagem(
+          "Não foi possível entrar. Confira seu e-mail e sua senha.",
+          "error"
+        );
+        return;
+      }
+
+      await verificarAdministrador(data.session);
+    });
+
+    document.getElementById("logoutButton").addEventListener("click", async function() {
+      await supabaseClient.auth.signOut();
+      mostrarLogin();
+      loginForm.reset();
+      mostrarMensagem("Você saiu da área administrativa.", "success");
+    });
+
+    // VERIFICA SE JÁ EXISTE UMA SESSÃO
+
+    async function iniciarPainel() {
+      mostrarLogin();
+
+      const { data, error } = await supabaseClient.auth.getSession();
+
+      if (error) {
+        mostrarMensagem("Não foi possível verificar sua sessão.", "error");
+        return;
+      }
+
+      await verificarAdministrador(data.session);
+    }
+
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        mostrarLogin();
+      }
+    });
+
+    iniciarPainel();
+  </script>
 
 </body>
 </html>
-
