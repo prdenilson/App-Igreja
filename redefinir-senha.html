@@ -102,6 +102,7 @@
       margin-top: 18px;
       font-family: Arial, sans-serif;
       font-size: 14px;
+      line-height: 1.5;
       overflow-wrap: anywhere;
     }
 
@@ -113,18 +114,28 @@
       font-size: 13px;
       text-decoration: none;
     }
+
+    .erro {
+      color: #FFB4B4;
+    }
+
+    .sucesso {
+      color: #A8E6B0;
+    }
   </style>
 </head>
 
 <body>
   <main class="painel">
+
     <img src="logoigreja.jpeg" alt="Casa de Deus" class="logo">
 
     <h1>Nova senha</h1>
 
     <p>Crie uma nova senha para acessar a área administrativa do Ministério Casa de Deus.</p>
 
-    <form id="formSenha">
+    <form id="formSenha" style="display:none;">
+
       <label for="senha">Nova senha</label>
       <input
         type="password"
@@ -148,107 +159,214 @@
       <button type="submit" id="botao">
         SALVAR NOVA SENHA
       </button>
+
     </form>
 
-    <div id="mensagem" role="status"></div>
+    <div id="mensagem" role="status">
+      Verificando seu link de recuperação...
+    </div>
 
-    <a href="admin.html" class="voltar">Voltar ao painel administrativo</a>
+    <a href="admin.html" class="voltar">
+      Voltar ao painel administrativo
+    </a>
+
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
     const SUPABASE_URL = "https://dwzjxwolohvlwadyrzgd.supabase.co";
+
     const SUPABASE_ANON_KEY = "sb_publishable_SN1RQcGYvF34DG0MO-_A6A_r6iFTQJw";
 
-    const supabase = window.supabase.createClient(
+    const supabaseClient = window.supabase.createClient(
       SUPABASE_URL,
-      SUPABASE_ANON_KEY
+      SUPABASE_ANON_KEY,
+      {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: false
+        }
+      }
     );
 
+    const formSenha = document.getElementById("formSenha");
     const mensagem = document.getElementById("mensagem");
     const botao = document.getElementById("botao");
 
-    async function verificarRecuperacao() {
-      const hash = window.location.hash;
+    let recuperacaoValidada = false;
 
-      if (!hash) {
-        mensagem.textContent =
-          "O link de recuperação não foi encontrado. Solicite um novo e-mail.";
-        return;
-      }
-
-      const parametros = new URLSearchParams(hash.substring(1));
-
-      const tipo = parametros.get("type");
-      const accessToken = parametros.get("access_token");
-      const refreshToken = parametros.get("refresh_token");
-      const erro = parametros.get("error_description");
-
-      if (erro) {
-        mensagem.textContent = "Erro no link: " + erro;
-        return;
-      }
-
-      if (tipo !== "recovery" || !accessToken || !refreshToken) {
-        mensagem.textContent =
-          "Link inválido ou incompleto. Solicite uma nova recuperação.";
-        return;
-      }
-
-      const { error } = await supabase.auth.setSession({
-        access_token: accessToken,
-        refresh_token: refreshToken
-      });
-
-      if (error) {
-        mensagem.textContent =
-          "Não foi possível validar o link. Solicite uma nova recuperação.";
-        return;
-      }
-
-      mensagem.textContent = "Link validado. Você já pode criar sua nova senha.";
+    function mostrarMensagem(texto, tipo) {
+      mensagem.textContent = texto;
+      mensagem.className = tipo;
     }
 
-    document.getElementById("formSenha").addEventListener("submit", async (e) => {
-      e.preventDefault();
+    async function verificarRecuperacao() {
+      try {
+        const url = new URL(window.location.href);
+
+        const parametrosHash = new URLSearchParams(
+          url.hash.substring(1)
+        );
+
+        const parametrosBusca = url.searchParams;
+
+        const erro =
+          parametrosHash.get("error_description") ||
+          parametrosBusca.get("error_description");
+
+        if (erro) {
+          throw new Error(
+            "O link de recuperação apresentou um erro: " + erro
+          );
+        }
+
+        const codigo = parametrosBusca.get("code");
+
+        if (codigo) {
+          const { error } =
+            await supabaseClient.auth.exchangeCodeForSession(codigo);
+
+          if (error) {
+            throw error;
+          }
+
+        } else {
+          const accessToken =
+            parametrosHash.get("access_token");
+
+          const refreshToken =
+            parametrosHash.get("refresh_token");
+
+          const tipo = parametrosHash.get("type");
+
+          if (
+            tipo !== "recovery" ||
+            !accessToken ||
+            !refreshToken
+          ) {
+            throw new Error(
+              "Link inválido ou incompleto. Solicite uma nova recuperação de senha."
+            );
+          }
+
+          const { error } = await supabaseClient.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken
+          });
+
+          if (error) {
+            throw error;
+          }
+        }
+
+        const { data, error: sessionError } =
+          await supabaseClient.auth.getSession();
+
+        if (sessionError || !data.session) {
+          throw new Error(
+            "Não foi possível confirmar sua sessão de recuperação."
+          );
+        }
+
+        recuperacaoValidada = true;
+
+        formSenha.style.display = "block";
+
+        mostrarMensagem(
+          "Link validado com sucesso! Agora você pode criar sua nova senha.",
+          "sucesso"
+        );
+
+      } catch (error) {
+        console.error("Erro na recuperação:", error);
+
+        recuperacaoValidada = false;
+
+        formSenha.style.display = "none";
+
+        mostrarMensagem(
+          error.message ||
+          "Não foi possível validar o link. Solicite uma nova recuperação.",
+          "erro"
+        );
+      }
+    }
+
+    formSenha.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      if (!recuperacaoValidada) {
+        mostrarMensagem(
+          "Sua recuperação ainda não foi validada. Abra o link recebido por e-mail.",
+          "erro"
+        );
+        return;
+      }
 
       const senha = document.getElementById("senha").value;
       const confirmar = document.getElementById("confirmar").value;
 
       if (senha.length < 8) {
-        mensagem.textContent = "A senha precisa ter pelo menos 8 caracteres.";
+        mostrarMensagem(
+          "A senha precisa ter pelo menos 8 caracteres.",
+          "erro"
+        );
         return;
       }
 
       if (senha !== confirmar) {
-        mensagem.textContent = "As senhas não são iguais.";
+        mostrarMensagem(
+          "As senhas não são iguais.",
+          "erro"
+        );
         return;
       }
 
       botao.disabled = true;
       botao.textContent = "SALVANDO...";
-      mensagem.textContent = "";
 
-      const { error } = await supabase.auth.updateUser({
-        password: senha
-      });
+      try {
+        const { data, error } =
+          await supabaseClient.auth.updateUser({
+            password: senha
+          });
 
-      if (error) {
-        mensagem.textContent = "Não foi possível salvar: " + error.message;
+        if (error) {
+          throw error;
+        }
+
+        if (!data.user) {
+          throw new Error(
+            "O Supabase não confirmou a atualização da senha."
+          );
+        }
+
+        recuperacaoValidada = false;
+
+        formSenha.style.display = "none";
+
+        mostrarMensagem(
+          "SUCESSO! Sua nova senha foi salva. Agora volte ao painel administrativo e entre com seu e-mail e a nova senha.",
+          "sucesso"
+        );
+
+      } catch (error) {
+        console.error("Erro ao salvar senha:", error);
+
+        mostrarMensagem(
+          "Não foi possível salvar a senha: " + error.message,
+          "erro"
+        );
+
         botao.disabled = false;
         botao.textContent = "SALVAR NOVA SENHA";
-        return;
       }
-
-      mensagem.textContent =
-        "Senha alterada com sucesso! Agora você pode entrar no painel administrativo.";
-
-      document.getElementById("formSenha").style.display = "none";
-      botao.textContent = "SENHA ALTERADA";
     });
 
     verificarRecuperacao();
   </script>
+
 </body>
 </html>
