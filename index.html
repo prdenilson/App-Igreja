@@ -1,225 +1,999 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta name="theme-color" content="#10243D">
-  <meta name="description" content="Ministério Casa de Deus. Que bom que você chegou à nossa casa! Há lugar para você aqui.">
+<meta name="theme-color" content="#10243D">
+<meta name="description" content="Ministério Casa de Deus. Uma casa de comunhão, fé e propósito. Há lugar para você aqui.">
 
-  <title>Casa de Deus | Ministério</title>
+<title>Ministério Casa de Deus</title>
 
-  <style>
-    :root {
-      --azul: #10243D;
-      --azul-claro: #193653;
-      --dourado: #D1B16B;
-      --dourado-claro: #E5CB91;
-      --branco: #FFFFFF;
-    }
+<style>
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+:root {
+  --azul: #10243D;
+  --azul-claro: #193653;
+  --dourado: #D1B16B;
+  --dourado-claro: #E5CB91;
+  --fundo: #F5F5F3;
+  --branco: #FFFFFF;
+  --texto: #263342;
+}
 
-    body {
-      min-height: 100vh;
-      font-family: Georgia, 'Times New Roman', serif;
-      background: var(--azul);
-      color: var(--branco);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 24px;
-    }
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
-    .entrada {
-      width: 100%;
-      max-width: 480px;
-      min-height: 650px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 35px 25px;
-      border: 1px solid rgba(209, 177, 107, 0.35);
-      border-radius: 22px;
-      background:
-        radial-gradient(
-          circle at top,
-          rgba(255,255,255,0.06),
-          transparent 60%
-        ),
-        var(--azul);
-      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
-    }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 30px;
+}
 
-    .logo-container {
-      width: 230px;
-      height: 230px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 25px;
-    }
+body {
+  font-family: Georgia, 'Times New Roman', serif;
+  background: var(--fundo);
+  color: var(--texto);
+}
 
-    .logo {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-    }
+/* MENU LATERAL */
 
-    .nome-igreja {
-      color: var(--dourado);
-      font-size: 30px;
-      letter-spacing: 2px;
-      line-height: 1.2;
-      margin-bottom: 20px;
-    }
+.sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 265px;
+  height: 100vh;
+  background: var(--azul);
+  color: var(--branco);
+  display: flex;
+  flex-direction: column;
+  padding: 30px 20px;
+  z-index: 1000;
+  overflow-y: auto;
+}
 
-    .mensagem {
-      font-size: 20px;
-      line-height: 1.5;
-      margin-bottom: 12px;
-    }
+.marca {
+  text-align: center;
+  padding-bottom: 30px;
+  border-bottom: 1px solid rgba(209,177,107,0.3);
+}
 
-    .frase {
-      color: var(--dourado-claro);
-      font-size: 17px;
-      font-style: italic;
-      margin-bottom: 42px;
-    }
+.marca img {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  margin-bottom: 12px;
+}
 
-    .botoes {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-    }
+.marca h1 {
+  color: var(--dourado);
+  font-size: 20px;
+  letter-spacing: 1px;
+}
 
-    .botao {
-      width: 100%;
-      min-height: 58px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      border-radius: 10px;
-      font-family: Arial, sans-serif;
-      font-size: 15px;
-      font-weight: bold;
-      letter-spacing: 1px;
-      transition: 0.25s;
-    }
+.marca p {
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  letter-spacing: 3px;
+  margin-top: 7px;
+  color: var(--dourado-claro);
+}
 
-    .botao-membro {
-      background: var(--dourado);
-      color: var(--azul);
-      border: 1px solid var(--dourado);
-    }
+.menu-titulo {
+  font-family: Arial, sans-serif;
+  color: var(--dourado);
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin: 30px 0 15px;
+}
 
-    .botao-visitante {
-      background: transparent;
-      color: var(--branco);
-      border: 1px solid var(--dourado);
-    }
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
 
-    .botao:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.08);
-    }
+.menu a {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: rgba(255,255,255,0.85);
+  text-decoration: none;
+  padding: 13px 12px;
+  border-radius: 7px;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  transition: 0.2s;
+}
 
-    .rodape {
-      margin-top: 45px;
-      color: rgba(255,255,255,0.55);
-      font-family: Arial, sans-serif;
-      font-size: 11px;
-      letter-spacing: 2px;
-    }
+.menu a:hover,
+.menu a.ativo {
+  background: var(--azul-claro);
+  color: var(--dourado-claro);
+}
 
-    @media (max-width: 480px) {
+.menu a span {
+  width: 20px;
+  text-align: center;
+  color: var(--dourado);
+  font-size: 17px;
+}
 
-      body {
-        padding: 12px;
-      }
+/* ACESSO DO MEMBRO */
 
-      .entrada {
-        min-height: calc(100vh - 24px);
-        padding: 25px 20px;
-      }
+.menu-membro {
+  margin-top: 22px;
+  border: 1px solid var(--dourado) !important;
+  color: var(--dourado-claro) !important;
+}
 
-      .logo-container {
-        width: 205px;
-        height: 205px;
-      }
+.menu-membro:hover {
+  background: var(--dourado) !important;
+  color: var(--azul) !important;
+}
 
-      .nome-igreja {
-        font-size: 26px;
-      }
+/* ACESSO ADMINISTRATIVO */
 
-      .mensagem {
-        font-size: 18px;
-      }
+.menu-administrativo {
+  margin-top: 12px;
+  border-top: 1px solid rgba(209,177,107,0.3);
+  padding-top: 20px !important;
+  color: rgba(255,255,255,0.65) !important;
+  font-size: 12px !important;
+}
 
-    }
+.menu-administrativo:hover {
+  color: var(--dourado-claro) !important;
+  background: var(--azul-claro);
+}
 
-  </style>
+.rodape-sidebar {
+  margin-top: auto;
+  padding-top: 30px;
+  text-align: center;
+  font-family: Arial, sans-serif;
+  font-size: 10px;
+  color: rgba(255,255,255,0.45);
+  letter-spacing: 1px;
+}
+
+/* ÁREA PRINCIPAL */
+
+.conteudo {
+  margin-left: 265px;
+  min-height: 100vh;
+}
+
+.topo {
+  height: 75px;
+  background: var(--branco);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+}
+
+.topo-texto {
+  font-size: 13px;
+  color: #65717D;
+  font-family: Arial, sans-serif;
+}
+
+.botao-ofertar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--dourado);
+  color: var(--azul);
+  text-decoration: none;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  padding: 13px 24px;
+  border-radius: 6px;
+  transition: 0.2s;
+}
+
+.botao-ofertar:hover {
+  background: var(--dourado-claro);
+  transform: translateY(-2px);
+}
+
+/* CAPA PRINCIPAL */
+
+.hero {
+  position: relative;
+  min-height: 490px;
+  display: flex;
+  align-items: center;
+  padding: 65px;
+  overflow: hidden;
+  background: var(--azul);
+}
+
+.hero-imagem {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(16,36,61,0.94),
+    rgba(16,36,61,0.70),
+    rgba(16,36,61,0.18)
+  );
+}
+
+.hero-conteudo {
+  position: relative;
+  z-index: 2;
+  max-width: 620px;
+  color: var(--branco);
+}
+
+.hero-conteudo .subtitulo {
+  color: var(--dourado-claro);
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  letter-spacing: 4px;
+  margin-bottom: 22px;
+}
+
+.hero-conteudo h2 {
+  font-size: clamp(35px, 5vw, 56px);
+  line-height: 1.15;
+  margin-bottom: 22px;
+  color: var(--branco);
+}
+
+.hero-conteudo p {
+  font-size: 18px;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.9);
+  margin-bottom: 30px;
+}
+
+.botao-historia {
+  display: inline-block;
+  padding: 15px 25px;
+  background: var(--dourado);
+  color: var(--azul);
+  text-decoration: none;
+  border-radius: 5px;
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+
+/* SEÇÕES */
+
+.secao {
+  padding: 65px 45px;
+}
+
+.secao-titulo {
+  margin-bottom: 30px;
+}
+
+.secao-titulo small {
+  color: #A18242;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  letter-spacing: 3px;
+}
+
+.secao-titulo h2 {
+  color: var(--azul);
+  font-size: 30px;
+  margin-top: 10px;
+}
+
+.secao-titulo p {
+  color: #687482;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.7;
+  margin-top: 10px;
+}
+
+/* CARTÕES */
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.cartao {
+  background: var(--branco);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.045);
+  border: 1px solid #EAEAEA;
+  transition: 0.2s;
+}
+
+.cartao:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+.cartao-icone {
+  height: 125px;
+  background: var(--azul);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--dourado);
+  font-size: 43px;
+}
+
+.cartao-conteudo {
+  padding: 23px;
+}
+
+.cartao h3 {
+  color: var(--azul);
+  font-size: 19px;
+  margin-bottom: 10px;
+}
+
+.cartao p {
+  color: #697582;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.link-cartao {
+  display: inline-block;
+  margin-top: 18px;
+  color: #9A7738;
+  text-decoration: none;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+/* HISTÓRIA */
+
+.historia {
+  background: var(--branco);
+}
+
+.historia-conteudo {
+  max-width: 850px;
+}
+
+.historia-conteudo p {
+  color: #596675;
+  font-size: 16px;
+  line-height: 1.9;
+  margin-top: 15px;
+}
+
+/* AGENDA */
+
+.agenda {
+  background: #ECEEEB;
+}
+
+.agenda-vazia {
+  background: var(--branco);
+  border: 1px dashed #C9B477;
+  border-radius: 10px;
+  padding: 35px;
+  text-align: center;
+  color: #71808B;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+}
+
+.agenda-vazia span {
+  display: block;
+  color: var(--dourado);
+  font-size: 35px;
+  margin-bottom: 12px;
+}
+
+/* RODAPÉ */
+
+.rodape {
+  background: var(--azul);
+  color: var(--branco);
+  padding: 40px;
+  text-align: center;
+}
+
+.rodape h3 {
+  color: var(--dourado);
+  font-size: 21px;
+  margin-bottom: 12px;
+}
+
+.rodape p {
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  color: rgba(255,255,255,0.7);
+  line-height: 1.8;
+}
+
+/* MOBILE */
+
+.menu-mobile {
+  display: none;
+}
+
+@media (max-width: 900px) {
+
+  .sidebar {
+    width: 240px;
+  }
+
+  .conteudo {
+    margin-left: 240px;
+  }
+
+  .grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero {
+    padding: 40px;
+  }
+
+}
+
+@media (max-width: 650px) {
+
+  .sidebar {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    position: relative;
+    padding: 15px 18px;
+    overflow: visible;
+  }
+
+  .marca {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    gap: 12px;
+    padding: 0;
+    border: none;
+  }
+
+  .marca img {
+    width: 55px;
+    height: 55px;
+    margin: 0;
+  }
+
+  .marca h1 {
+    font-size: 17px;
+  }
+
+  .marca p {
+    font-size: 9px;
+  }
+
+  .menu-mobile {
+    display: block;
+    background: transparent;
+    border: 1px solid var(--dourado);
+    color: var(--dourado);
+    padding: 9px 12px;
+    border-radius: 5px;
+    font-size: 20px;
+    cursor: pointer;
+  }
+
+  .menu-titulo {
+    display: none;
+  }
+
+  .menu {
+    display: none;
+    margin-top: 18px;
+  }
+
+  .menu.aberto {
+    display: flex;
+  }
+
+  .menu a {
+    padding: 12px;
+  }
+
+  .menu-membro {
+    margin-top: 8px;
+  }
+
+  .rodape-sidebar {
+    display: none;
+  }
+
+  .conteudo {
+    margin-left: 0;
+  }
+
+  .topo {
+    height: 65px;
+    padding: 0 18px;
+  }
+
+  .topo-texto {
+    font-size: 11px;
+  }
+
+  .botao-ofertar {
+    padding: 11px 16px;
+    font-size: 11px;
+  }
+
+  .hero {
+    min-height: 440px;
+    padding: 30px 24px;
+  }
+
+  .hero::after {
+    background: rgba(16,36,61,0.72);
+  }
+
+  .hero-conteudo h2 {
+    font-size: 37px;
+  }
+
+  .hero-conteudo p {
+    font-size: 16px;
+  }
+
+  .secao {
+    padding: 45px 22px;
+  }
+
+  .secao-titulo h2 {
+    font-size: 26px;
+  }
+
+  .grade {
+    grid-template-columns: 1fr;
+  }
+
+  .rodape {
+    padding: 35px 20px;
+  }
+
+}
+
+</style>
 </head>
 
 <body>
 
-  <main class="entrada">
+<!-- MENU LATERAL -->
 
-    <div class="logo-container">
+<aside class="sidebar">
 
-      <img
-        src="logoigreja.jpeg"
-        alt="Logo Ministério Casa de Deus"
-        class="logo"
-      >
+  <div class="marca">
+
+    <img src="logoigreja.jpeg"
+         alt="Logo Ministério Casa de Deus">
+
+    <div>
+      <h1>CASA DE DEUS</h1>
+      <p>MINISTÉRIO</p>
+    </div>
+
+    <button class="menu-mobile"
+            onclick="alternarMenu()"
+            aria-label="Abrir menu"
+            aria-expanded="false"
+            id="botaoMenu">
+      ☰
+    </button>
+
+  </div>
+
+  <div class="menu-titulo">
+    NAVEGAÇÃO
+  </div>
+
+  <nav class="menu" id="menuPrincipal">
+
+    <a href="#inicio" class="ativo">
+      <span>⌂</span> Página inicial
+    </a>
+
+    <a href="#historia">
+      <span>✧</span> Conheça a igreja
+    </a>
+
+    <a href="#estudos">
+      <span>▤</span> Estudos
+    </a>
+
+    <a href="#programacoes">
+      <span>◷</span> Programações
+    </a>
+
+    <a href="#videos">
+      <span>▷</span> Vídeos
+    </a>
+
+    <a href="#agenda">
+      <span>▦</span> Agenda
+    </a>
+
+    <a href="#galeria">
+      <span>▧</span> Galeria
+    </a>
+
+    <a href="#visite">
+      <span>♡</span> Visite-nos
+    </a>
+
+    <!-- ACESSO DO MEMBRO -->
+
+    <a href="membros.html" class="menu-membro">
+      <span>♙</span> Acesso do membro
+    </a>
+
+    <!-- ACESSO ADMINISTRATIVO -->
+
+    <a href="admin.html" class="menu-administrativo">
+      <span>⚙</span> Acesso administrativo
+    </a>
+
+  </nav>
+
+  <div class="rodape-sidebar">
+    MINISTÉRIO CASA DE DEUS
+    <br><br>
+    HÁ LUGAR PARA VOCÊ AQUI
+  </div>
+
+</aside>
+
+
+<!-- CONTEÚDO PRINCIPAL -->
+
+<main class="conteudo">
+
+  <!-- BARRA SUPERIOR -->
+
+  <header class="topo">
+
+    <div class="topo-texto">
+      Bem-vindo ao Ministério Casa de Deus
+    </div>
+
+    <a href="ofertas.html" class="botao-ofertar">
+      ♡ OFERTAR
+    </a>
+
+  </header>
+
+
+  <!-- PÁGINA INICIAL -->
+
+  <section class="hero" id="inicio">
+
+    <img src="capasite.jpg"
+         alt="Ministério Casa de Deus"
+         class="hero-imagem">
+
+    <div class="hero-conteudo">
+
+      <div class="subtitulo">
+        MINISTÉRIO CASA DE DEUS
+      </div>
+
+      <h2>
+        Há lugar para você aqui.
+      </h2>
+
+      <p>
+        Uma casa de fé, comunhão e propósito.
+        Um lugar para crescer, servir, compartilhar
+        e viver aquilo que Deus preparou para nós.
+      </p>
+
+      <a href="#historia" class="botao-historia">
+        CONHEÇA NOSSA HISTÓRIA
+      </a>
 
     </div>
 
-    <h1 class="nome-igreja">
-      CASA DE DEUS
-    </h1>
+  </section>
 
-    <p class="mensagem">
-      Que bom que você chegou à nossa casa!
+
+  <!-- CONHEÇA A IGREJA -->
+
+  <section class="secao historia" id="historia">
+
+    <div class="historia-conteudo">
+
+      <div class="secao-titulo">
+        <small>NOSSA IDENTIDADE</small>
+        <h2>Conheça a Casa de Deus</h2>
+      </div>
+
+      <p>
+        Somos uma família reunida pela fé em Jesus Cristo,
+        comprometida com a Palavra, a comunhão e o propósito
+        de Deus para nossas vidas.
+      </p>
+
+      <p>
+        Queremos que cada pessoa encontre aqui um lugar
+        de acolhimento, crescimento espiritual e participação
+        naquilo que Deus está realizando.
+      </p>
+
+      <p>
+        Em breve, você poderá conhecer nossa história
+        através de um vídeo institucional especial.
+      </p>
+
+    </div>
+
+  </section>
+
+
+  <!-- ESTUDOS -->
+
+  <section class="secao" id="estudos">
+
+    <div class="secao-titulo">
+      <small>CRESCIMENTO ESPIRITUAL</small>
+      <h2>Estudos bíblicos</h2>
+      <p>
+        Conteúdos para aprofundar o conhecimento da Palavra
+        e fortalecer nossa caminhada com Deus.
+      </p>
+    </div>
+
+    <div class="grade">
+
+      <article class="cartao">
+        <div class="cartao-icone">▤</div>
+        <div class="cartao-conteudo">
+          <h3>Estudos da Palavra</h3>
+          <p>Reflexões e ensinamentos fundamentados nas Escrituras.</p>
+          <a href="#" class="link-cartao">EM BREVE</a>
+        </div>
+      </article>
+
+      <article class="cartao">
+        <div class="cartao-icone">✧</div>
+        <div class="cartao-conteudo">
+          <h3>Devocionais</h3>
+          <p>Momentos de reflexão e edificação para o dia a dia.</p>
+          <a href="#" class="link-cartao">EM BREVE</a>
+        </div>
+      </article>
+
+      <article class="cartao">
+        <div class="cartao-icone">◈</div>
+        <div class="cartao-conteudo">
+          <h3>Pequenos Grupos</h3>
+          <p>Materiais para comunhão, relacionamento e crescimento.</p>
+          <a href="#" class="link-cartao">EM BREVE</a>
+        </div>
+      </article>
+
+    </div>
+
+  </section>
+
+
+  <!-- PROGRAMAÇÕES -->
+
+  <section class="secao historia" id="programacoes">
+
+    <div class="secao-titulo">
+      <small>NOSSA COMUNIDADE</small>
+      <h2>Programações</h2>
+      <p>
+        Acompanhe os encontros e atividades do Ministério Casa de Deus.
+      </p>
+    </div>
+
+    <div class="grade">
+
+      <article class="cartao">
+        <div class="cartao-icone">♧</div>
+        <div class="cartao-conteudo">
+          <h3>Cultos</h3>
+          <p>Nossos encontros de adoração, comunhão e Palavra.</p>
+          <a href="#agenda" class="link-cartao">VER AGENDA</a>
+        </div>
+      </article>
+
+      <article class="cartao">
+        <div class="cartao-icone">♡</div>
+        <div class="cartao-conteudo">
+          <h3>Encontros</h3>
+          <p>Momentos especiais de comunhão e edificação.</p>
+          <a href="#agenda" class="link-cartao">VER AGENDA</a>
+        </div>
+      </article>
+
+      <article class="cartao">
+        <div class="cartao-icone">✧</div>
+        <div class="cartao-conteudo">
+          <h3>Eventos especiais</h3>
+          <p>Conferências, congressos e celebrações.</p>
+          <a href="#agenda" class="link-cartao">VER AGENDA</a>
+        </div>
+      </article>
+
+    </div>
+
+  </section>
+
+
+  <!-- VÍDEOS -->
+
+  <section class="secao" id="videos">
+
+    <div class="secao-titulo">
+      <small>MENSAGENS E CONTEÚDOS</small>
+      <h2>Vídeos</h2>
+      <p>
+        Mensagens, pregações, testemunhos e momentos especiais
+        da nossa comunidade.
+      </p>
+    </div>
+
+    <div class="agenda-vazia">
+      <span>▷</span>
+      Em breve, novos vídeos estarão disponíveis aqui.
+    </div>
+
+  </section>
+
+
+  <!-- AGENDA -->
+
+  <section class="secao agenda" id="agenda">
+
+    <div class="secao-titulo">
+      <small>FIQUE POR DENTRO</small>
+      <h2>Agenda da igreja</h2>
+      <p>
+        Acompanhe nossas próximas programações.
+      </p>
+    </div>
+
+    <div class="agenda-vazia">
+      <span>▦</span>
+      Nossa agenda de eventos será disponibilizada aqui.
+    </div>
+
+  </section>
+
+
+  <!-- GALERIA -->
+
+  <section class="secao" id="galeria">
+
+    <div class="secao-titulo">
+      <small>MOMENTOS ESPECIAIS</small>
+      <h2>Galeria</h2>
+      <p>
+        Registros dos momentos que vivemos como igreja.
+      </p>
+    </div>
+
+    <div class="agenda-vazia">
+      <span>▧</span>
+      Em breve, nossa galeria de fotografias.
+    </div>
+
+  </section>
+
+
+  <!-- VISITE-NOS -->
+
+  <section class="secao historia" id="visite">
+
+    <div class="secao-titulo">
+      <small>VOCÊ É NOSSO CONVIDADO</small>
+      <h2>Venha nos conhecer!</h2>
+    </div>
+
+    <div class="historia-conteudo">
+
+      <p>
+        Será uma alegria receber você e sua família.
+        Nossa casa está de portas abertas.
+      </p>
+
+      <p>
+        Entre em contato conosco para conhecer nossos
+        horários, endereço e programações.
+      </p>
+
+    </div>
+
+  </section>
+
+
+  <!-- RODAPÉ -->
+
+  <footer class="rodape">
+
+    <h3>MINISTÉRIO CASA DE DEUS</h3>
+
+    <p>
+      Há lugar para você aqui.
+      <br>
+      Uma casa de fé, comunhão e propósito.
     </p>
 
-    <p class="frase">
-      "Há lugar para você aqui."
+    <p style="margin-top:25px;">
+      © 2026 Ministério Casa de Deus.
+      Todos os direitos reservados.
     </p>
 
-    <nav class="botoes">
+  </footer>
 
-      <a
-        href="membros.html"
-        class="botao botao-membro"
-      >
-        SOU MEMBRO
-      </a>
+</main>
 
-      <a
-        href="visitantes.html"
-        class="botao botao-visitante"
-      >
-        SOU VISITANTE
-      </a>
 
-    </nav>
+<script>
 
-    <footer class="rodape">
-      MINISTÉRIO CASA DE DEUS
-    </footer>
+function alternarMenu() {
 
-  </main>
+  const menu = document.getElementById("menuPrincipal");
+  const botao = document.getElementById("botaoMenu");
+
+  menu.classList.toggle("aberto");
+
+  botao.setAttribute(
+    "aria-expanded",
+    menu.classList.contains("aberto")
+  );
+
+}
+
+// Fecha o menu após selecionar uma seção no celular
+
+document.querySelectorAll("#menuPrincipal a[href^='#']").forEach(link => {
+
+  link.addEventListener("click", function() {
+
+    document.getElementById("menuPrincipal")
+      .classList.remove("aberto");
+
+    document.getElementById("botaoMenu")
+      .setAttribute("aria-expanded", "false");
+
+  });
+
+});
+
+</script>
 
 </body>
 </html>
-
