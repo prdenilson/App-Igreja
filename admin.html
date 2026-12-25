@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -90,8 +91,6 @@
       padding: 30px 20px 50px;
     }
 
-    /* LOGIN */
-
     .login-area {
       max-width: 430px;
       margin: 45px auto;
@@ -180,8 +179,6 @@
       background: #E8F5EB;
       color: #246B37;
     }
-
-    /* PAINEL */
 
     #dashboard {
       display: none;
@@ -397,8 +394,6 @@
 
   <main class="container">
 
-    <!-- TELA DE LOGIN -->
-
     <section class="login-area" id="loginArea">
       <h2>Acesso administrativo</h2>
       <p>Entre com seu e-mail e senha para acessar a gestão do Ministério Casa de Deus.</p>
@@ -422,21 +417,17 @@
           required
         >
 
-     
-<button type="submit" class="btn" id="loginButton">
-  ENTRAR NO PAINEL
-</button>
+        <button type="submit" class="btn" id="loginButton">
+          ENTRAR NO PAINEL
+        </button>
 
-<button type="button" id="forgotPasswordButton" class="btn" style="background:transparent;color:#10243D;border:1px solid #D1B16B;margin-top:10px;">
-  ESQUECI MINHA SENHA
-</button>
-
+        <button type="button" id="forgotPasswordButton" class="btn" style="background:transparent;color:#10243D;border:1px solid #D1B16B;margin-top:10px;">
+          ESQUECI MINHA SENHA
+        </button>
       </form>
 
       <div id="loginMessage" class="message"></div>
     </section>
-
-    <!-- PAINEL ADMINISTRATIVO -->
 
     <section id="dashboard">
 
@@ -472,7 +463,7 @@
           <span>🙋</span>
           <div>
             <h3>Visitantes</h3>
-            <strong>--</strong>
+            <strong id="totalVisitantes">...</strong>
           </div>
         </div>
 
@@ -554,18 +545,11 @@
     <p>Gestão e organização da igreja</p>
   </footer>
 
-  <!-- BIBLIOTECA SUPABASE -->
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
-    // CONFIGURAÇÃO DO SUPABASE
-
-    
-const SUPABASE_URL = "https://dwzjxwolohvlwadyrzgd.supabase.co";
-
-const SUPABASE_ANON_KEY = "sb_publishable_SN1RQcGYvF34DG0MO-_A6A_r6iFTQJw";
-
+    const SUPABASE_URL = "https://dwzjxwolohvlwadyrzgd.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_SN1RQcGYvF34DG0MO-_A6A_r6iFTQJw";
 
     const supabaseClient = window.supabase.createClient(
       SUPABASE_URL,
@@ -614,7 +598,10 @@ const SUPABASE_ANON_KEY = "sb_publishable_SN1RQcGYvF34DG0MO-_A6A_r6iFTQJw";
 
       mostrarPainel(session.user.email || "Administrador");
 
-      await carregarTotalMembros();
+      await Promise.all([
+        carregarTotalMembros(),
+        carregarTotalVisitantes()
+      ]);
     }
 
     async function carregarTotalMembros() {
@@ -631,7 +618,24 @@ const SUPABASE_ANON_KEY = "sb_publishable_SN1RQcGYvF34DG0MO-_A6A_r6iFTQJw";
         return;
       }
 
-      total.textContent = count;
+      total.textContent = count ?? 0;
+    }
+
+    async function carregarTotalVisitantes() {
+      const total = document.getElementById("totalVisitantes");
+      total.textContent = "...";
+
+      const { count, error } = await supabaseClient
+        .from("visitantes")
+        .select("*", { count: "exact", head: true });
+
+      if (error) {
+        console.error("Erro ao consultar visitantes:", error);
+        total.textContent = "!";
+        return;
+      }
+
+      total.textContent = count ?? 0;
     }
 
     loginForm.addEventListener("submit", async function(event) {
@@ -663,7 +667,6 @@ const SUPABASE_ANON_KEY = "sb_publishable_SN1RQcGYvF34DG0MO-_A6A_r6iFTQJw";
       await verificarAdministrador(data.session);
     });
 
-
     document.getElementById("forgotPasswordButton").addEventListener("click", async function() {
       const email = document.getElementById("email").value.trim();
       const button = this;
@@ -684,26 +687,21 @@ const SUPABASE_ANON_KEY = "sb_publishable_SN1RQcGYvF34DG0MO-_A6A_r6iFTQJw";
       button.disabled = false;
       button.textContent = "ESQUECI MINHA SENHA";
 
-      
       if (error) {
         console.error("Erro na recuperação:", error);
         mostrarMensagem("Erro do Supabase: " + error.message, "error");
         return;
       }
 
-
       mostrarMensagem("Solicitação enviada! Verifique sua caixa de entrada e também o spam.", "success");
     });
 
-    
     document.getElementById("logoutButton").addEventListener("click", async function() {
       await supabaseClient.auth.signOut();
       mostrarLogin();
       loginForm.reset();
       mostrarMensagem("Você saiu da área administrativa.", "success");
     });
-
-    // VERIFICA SE JÁ EXISTE UMA SESSÃO
 
     async function iniciarPainel() {
       mostrarLogin();
