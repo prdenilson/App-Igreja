@@ -383,7 +383,7 @@ async function carregarEstudos() {
     pdfs.forEach(arquivo => {
 
       const titulo = formatarTitulo(arquivo.name);
-      const enderecoPdf = arquivo.download_url;
+      const enderecoPdf = "estudos/" + encodeURIComponent(arquivo.name);
 
       const cartao = document.createElement("article");
       cartao.className = "estudo-card";
