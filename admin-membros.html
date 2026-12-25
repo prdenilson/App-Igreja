@@ -327,7 +327,6 @@ footer {
 
   <form id="memberForm" class="hidden">
 
-    <!-- DADOS PESSOAIS -->
     <section class="card">
       <h3 class="section-title">1. Dados pessoais</h3>
 
@@ -376,7 +375,6 @@ footer {
       </div>
     </section>
 
-    <!-- ENDEREÇO -->
     <section class="card">
       <h3 class="section-title">2. Endereço</h3>
 
@@ -431,7 +429,6 @@ footer {
       </div>
     </section>
 
-    <!-- VIDA ECLESIÁSTICA -->
     <section class="card">
       <h3 class="section-title">3. Informações eclesiásticas</h3>
 
@@ -473,7 +470,6 @@ footer {
       </div>
     </section>
 
-    <!-- MINISTÉRIOS -->
     <section class="card">
       <h3 class="section-title">4. Participação ministerial</h3>
 
@@ -489,7 +485,6 @@ footer {
       </button>
     </section>
 
-    <!-- ACESSO -->
     <section class="card">
       <h3 class="section-title">5. Acesso ao aplicativo</h3>
 
@@ -516,7 +511,6 @@ footer {
       </div>
     </section>
 
-    <!-- CONTROLE -->
     <section class="card">
       <h3 class="section-title">6. Controle administrativo</h3>
 
@@ -571,6 +565,14 @@ const SUPABASE_URL = "https://dwzjxwolohvlwadyrzgd.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY =
   "sb_publishable_SN1RQcGYvF34DG0MO-_A6_a6r6FTQJw";
 
+if (!window.supabase) {
+  document.getElementById("formMessage").textContent =
+    "Não foi possível carregar a biblioteca do Supabase. Verifique sua conexão com a internet e atualize a página.";
+  document.getElementById("formMessage").className =
+    "form-message error";
+  throw new Error("Biblioteca do Supabase não carregada.");
+}
+
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY
@@ -600,6 +602,7 @@ let salvamentoEmAndamento = false;
 function mostrarMensagem(texto, tipo = "info") {
   formMessage.textContent = texto;
   formMessage.className = "form-message " + tipo;
+
   formMessage.scrollIntoView({
     behavior: "smooth",
     block: "center"
@@ -612,7 +615,7 @@ function limparMensagem() {
 }
 
 // ============================================
-// BLOQUEIO DA FICHA
+// BLOQUEIO E LIBERAÇÃO DA FICHA
 // ============================================
 
 function bloquearFormulario(mensagem) {
@@ -648,20 +651,19 @@ async function verificarAdministrador() {
 
     if (!session) {
       bloquearFormulario(
-        "Você precisa entrar no painel administrativo antes de cadastrar membros. " +
-        "Volte ao painel e faça login."
+        "Você precisa entrar no painel administrativo antes de cadastrar membros. Volte ao painel e faça login."
       );
       return;
     }
 
-    const { data, error } = await supabaseClient.rpc("eh_administrador");
+    const { data, error } =
+      await supabaseClient.rpc("eh_administrador");
 
     if (error) {
       console.error("Erro ao verificar administrador:", error);
 
       bloquearFormulario(
-        "Não foi possível confirmar sua autorização administrativa. " +
-        "Verifique sua conexão e tente novamente."
+        "Não foi possível confirmar sua autorização administrativa. Verifique sua conexão e tente novamente."
       );
       return;
     }
@@ -679,16 +681,14 @@ async function verificarAdministrador() {
     console.error("Erro na verificação de acesso:", error);
 
     bloquearFormulario(
-      "Não foi possível verificar o acesso ao sistema. " +
-      "Tente novamente ou volte ao painel administrativo."
+      "Não foi possível verificar o acesso ao sistema. Tente novamente ou volte ao painel administrativo."
     );
   }
 }
 
-// Se a sessão for encerrada enquanto a página estiver aberta,
-// a ficha será bloqueada imediatamente.
+// Bloqueia a ficha se o usuário sair da conta.
 supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_OUT" || !session) {
+  if (event === "SIGNED_OUT" || (event === "TOKEN_REFRESHED" && !session)) {
     bloquearFormulario(
       "Sua sessão foi encerrada. Volte ao painel e entre novamente."
     );
@@ -759,7 +759,6 @@ addMinistryButton.addEventListener("click", addMinistry);
 
 function obterMinisterios() {
   const resultados = [];
-
   const itens = ministryList.querySelectorAll(".ministry-item");
 
   itens.forEach(item => {
@@ -797,7 +796,7 @@ function somenteNumeros(valor) {
 }
 
 telefoneInput.addEventListener("input", () => {
-  loginInput.value = telefoneInput.value;
+  loginInput.value = somenteNumeros(telefoneInput.value);
 });
 
 telefoneInput.addEventListener("blur", () => {
@@ -813,11 +812,11 @@ telefoneInput.addEventListener("blur", () => {
 // VERIFICAÇÃO DE TELEFONE DUPLICADO
 // ============================================
 
-// Compara também cadastros antigos que possam ter
-// espaços, parênteses, traços ou outros caracteres.
+// Examina os registros em páginas para também identificar
+// números antigos que tenham formatação diferente.
 
 async function telefoneJaCadastrado(numeroNovo) {
-  const tamanhoPagina = 1000;
+  const tamanhoPagina = 500;
   let inicio = 0;
 
   while (true) {
@@ -827,8 +826,10 @@ async function telefoneJaCadastrado(numeroNovo) {
       .range(inicio, inicio + tamanhoPagina - 1);
 
     if (error) {
+      console.error("Erro na consulta de telefones:", error);
+
       throw new Error(
-        "Não foi possível verificar se o telefone já existe: " +
+        "Não foi possível verificar se o telefone já existe. " +
         error.message
       );
     }
@@ -852,11 +853,13 @@ async function telefoneJaCadastrado(numeroNovo) {
 }
 
 // ============================================
-// CONVERSÃO DE CAMPOS OPCIONAIS
+// CAMPOS OPCIONAIS
 // ============================================
 
 function valorOuNull(id) {
-  const valor = document.getElementById(id).value.trim();
+  const elemento = document.getElementById(id);
+  const valor = elemento.value.trim();
+
   return valor === "" ? null : valor;
 }
 
@@ -885,9 +888,9 @@ memberForm.addEventListener("submit", async function(event) {
 
   const telefone = somenteNumeros(telefoneInput.value);
 
-  if (telefone.length < 10) {
+  if (telefone.length !== 10 && telefone.length !== 11) {
     mostrarMensagem(
-      "Informe um telefone válido com DDD.",
+      "Informe um telefone válido com DDD. Utilize 10 ou 11 números.",
       "error"
     );
     telefoneInput.focus();
@@ -902,8 +905,11 @@ memberForm.addEventListener("submit", async function(event) {
 
   try {
     salvamentoEmAndamento = true;
+
     saveButton.disabled = true;
     resetButton.disabled = true;
+    addMinistryButton.disabled = true;
+
     saveButton.textContent = "SALVANDO...";
 
     mostrarMensagem(
@@ -911,11 +917,16 @@ memberForm.addEventListener("submit", async function(event) {
       "info"
     );
 
-    // Confirma que a sessão continua ativa.
+    // 1. Confirma que a sessão continua ativa.
+
     const { data: sessionData, error: sessionError } =
       await supabaseClient.auth.getSession();
 
-    if (sessionError || !sessionData.session) {
+    if (sessionError) {
+      throw sessionError;
+    }
+
+    if (!sessionData.session) {
       administradorAutorizado = false;
 
       throw new Error(
@@ -923,11 +934,19 @@ memberForm.addEventListener("submit", async function(event) {
       );
     }
 
-    // Confirma novamente a autorização.
+    // 2. Confirma novamente a autorização administrativa.
+
     const { data: autorizado, error: adminError } =
       await supabaseClient.rpc("eh_administrador");
 
-    if (adminError || autorizado !== true) {
+    if (adminError) {
+      throw new Error(
+        "Não foi possível confirmar sua autorização: " +
+        adminError.message
+      );
+    }
+
+    if (autorizado !== true) {
       administradorAutorizado = false;
 
       throw new Error(
@@ -935,13 +954,18 @@ memberForm.addEventListener("submit", async function(event) {
       );
     }
 
-    // Verifica telefone duplicado.
+    // 3. Verifica se o telefone já está cadastrado.
+
+    mostrarMensagem(
+      "Verificando se o telefone já está cadastrado...",
+      "info"
+    );
+
     const duplicado = await telefoneJaCadastrado(telefone);
 
     if (duplicado) {
       mostrarMensagem(
-        "Já existe um membro cadastrado com este telefone. " +
-        "Verifique o número antes de continuar.",
+        "Já existe um membro cadastrado com este telefone. Verifique o número antes de continuar.",
         "error"
       );
 
@@ -949,7 +973,8 @@ memberForm.addEventListener("submit", async function(event) {
       return;
     }
 
-    // Dados enviados para a tabela public.membros.
+    // 4. Monta os dados conforme as colunas da tabela membros.
+
     const membro = {
       nome: document.getElementById("nome").value.trim(),
 
@@ -987,13 +1012,12 @@ memberForm.addEventListener("submit", async function(event) {
 
       situacao: document.getElementById("situacao").value
 
-      // auth_user_id não é preenchido nesta etapa.
-      // A conta individual será vinculada posteriormente.
-      //
-      // A senha provisória nunca é enviada ao banco.
-      //
-      // data_cadastro e created_at usam o padrão do banco.
+      // auth_user_id será vinculado em uma etapa futura.
+      // A senha provisória não é enviada ao banco.
+      // data_cadastro e created_at usam o padrão do Supabase.
     };
+
+    // 5. Envia os dados para o Supabase.
 
     mostrarMensagem(
       "Salvando o cadastro no banco de dados...",
@@ -1005,7 +1029,7 @@ memberForm.addEventListener("submit", async function(event) {
       .insert([membro]);
 
     if (insertError) {
-      console.error("Erro ao salvar membro:", insertError);
+      console.error("Erro ao inserir membro:", insertError);
 
       throw new Error(
         "O Supabase não conseguiu salvar o cadastro: " +
@@ -1013,8 +1037,11 @@ memberForm.addEventListener("submit", async function(event) {
       );
     }
 
-    // Limpa a ficha somente depois de confirmar o salvamento.
+    // 6. Só limpa a ficha depois que o Supabase confirma
+    // que a operação foi concluída sem erro.
+
     memberForm.reset();
+
     reiniciarMinisterios();
 
     telefoneInput.value = "";
@@ -1028,7 +1055,7 @@ memberForm.addEventListener("submit", async function(event) {
     if (fotoSelecionada || senhaInformada) {
       mensagemSucesso +=
         " Atenção: a foto e a senha provisória não foram salvas. " +
-        "O cadastro básico foi concluído; esses recursos serão configurados em outra etapa.";
+        "Esses recursos serão configurados em outra etapa.";
     }
 
     mostrarMensagem(mensagemSucesso, "success");
@@ -1043,8 +1070,11 @@ memberForm.addEventListener("submit", async function(event) {
 
   } finally {
     salvamentoEmAndamento = false;
+
     saveButton.disabled = false;
     resetButton.disabled = false;
+    addMinistryButton.disabled = false;
+
     saveButton.textContent = "SALVAR CADASTRO";
   }
 });
@@ -1069,6 +1099,7 @@ memberForm.addEventListener("reset", () => {
 // INICIALIZAÇÃO
 // ============================================
 
+reiniciarMinisterios();
 verificarAdministrador();
 
 </script>
