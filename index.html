@@ -584,6 +584,70 @@ body {
 
 }
 
+
+/* GALERIA DE FOTOS */
+
+.galeria-fotos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 30px;
+}
+
+.galeria-fotos img {
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+  box-shadow: 0 5px 18px rgba(16,36,61,0.12);
+}
+
+.galeria-fotos img:hover {
+  transform: scale(1.03);
+}
+
+#foto-ampliada {
+  display: none;
+  position: fixed;
+  z-index: 99999;
+  inset: 0;
+  background: rgba(0,0,0,0.92);
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  cursor: pointer;
+}
+
+#foto-ampliada img {
+  max-width: 95%;
+  max-height: 90vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+#foto-ampliada span {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  color: white;
+  font-size: 42px;
+  font-weight: bold;
+}
+
+@media (max-width: 700px) {
+  .galeria-fotos {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .galeria-fotos img {
+    height: 170px;
+  }
+}
+
+  
 </style>
 </head>
 
@@ -931,24 +995,43 @@ body {
 
 </section>
 
-  <!-- GALERIA -->
 
-  <section class="secao" id="galeria">
+<!-- GALERIA -->
 
-    <div class="secao-titulo">
-      <small>MOMENTOS ESPECIAIS</small>
-      <h2>Galeria</h2>
-      <p>
-        Registros dos momentos que vivemos como igreja.
-      </p>
-    </div>
+<section class="secao" id="galeria">
 
-    <div class="agenda-vazia">
-      <span>▧</span>
-      Em breve, nossa galeria de fotografias.
-    </div>
+  <div class="secao-titulo">
+    <small>MOMENTOS ESPECIAIS</small>
+    <h2>Nossa família, nossa história</h2>
+    <p>
+      Registros dos momentos que vivemos como igreja.
+    </p>
+  </div>
 
-  </section>
+  <div class="galeria-fotos">
+
+    <img src="galeria/galeria-02.jpg" alt="Momento especial da igreja" onclick="ampliarFoto(this)">
+    <img src="galeria/galeria-03.jpg" alt="Momento especial da igreja" onclick="ampliarFoto(this)">
+    <img src="galeria/galeria-04.jpg" alt="Momento especial da igreja" onclick="ampliarFoto(this)">
+    <img src="galeria/galeria-06.jpg" alt="Momento especial da igreja" onclick="ampliarFoto(this)">
+    <img src="galeria/galeria-11.jpg" alt="Momento especial da igreja" onclick="ampliarFoto(this)">
+    <img src="galeria/galeria-14.jpg" alt="Momento especial da igreja" onclick="ampliarFoto(this)">
+
+  </div>
+
+</section>
+
+<div id="foto-ampliada" onclick="this.style.display='none'">
+  <span>×</span>
+  <img id="imagem-ampliada" src="" alt="Foto ampliada">
+</div>
+
+<script>
+function ampliarFoto(foto) {
+  document.getElementById("imagem-ampliada").src = foto.src;
+  document.getElementById("foto-ampliada").style.display = "flex";
+}
+</script>
 
 
   <!-- VISITE-NOS -->
