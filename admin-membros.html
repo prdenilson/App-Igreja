@@ -18,9 +18,7 @@
   --line: #DCE1E7;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -244,36 +242,38 @@ input[type="file"] {
   margin-bottom: 18px;
 }
 
-/* Mensagens do formulário */
 .form-message {
   display: none;
-  padding: 14px;
+  padding: 13px;
   border-radius: 7px;
+  margin-bottom: 18px;
   font-size: 13px;
-  line-height: 1.6;
-  margin: 18px 0;
-  white-space: pre-wrap;
+  line-height: 1.5;
 }
 
 .form-message.success {
   display: block;
   background: #EAF6ED;
-  border-left: 4px solid #2E8B45;
-  color: #205B30;
+  color: #216B36;
+  border: 1px solid #B8DEC2;
 }
 
 .form-message.error {
   display: block;
   background: #FCEAEA;
-  border-left: 4px solid #C0392B;
-  color: #922B21;
+  color: #A52C2C;
+  border: 1px solid #E8BABA;
 }
 
 .form-message.info {
   display: block;
-  background: #FBF7ED;
-  border-left: 4px solid var(--gold);
-  color: var(--navy);
+  background: #EAF1F8;
+  color: #193653;
+  border: 1px solid #C6D6E6;
+}
+
+.hidden {
+  display: none !important;
 }
 
 footer {
@@ -323,7 +323,9 @@ footer {
     Os campos de participação ministerial permitem adicionar mais de um ministério.
   </div>
 
-  <form id="memberForm">
+  <div id="formMessage" class="form-message" role="status" aria-live="polite"></div>
+
+  <form id="memberForm" class="hidden">
 
     <!-- DADOS PESSOAIS -->
     <section class="card">
@@ -368,7 +370,7 @@ footer {
         <div class="field full">
           <label for="foto">Foto do membro</label>
           <input id="foto" name="foto" type="file" accept="image/*">
-          <span class="hint">A foto será armazenada quando o sistema estiver conectado ao banco de dados.</span>
+          <span class="hint">A foto será armazenada quando o sistema estiver conectado ao armazenamento de imagens.</span>
         </div>
 
       </div>
@@ -506,8 +508,8 @@ footer {
           <input id="senha" name="senha" type="password"
                  placeholder="Defina uma senha provisória" minlength="8">
           <span class="hint">
-            A senha será configurada com segurança na integração com o Supabase.
-            Não será armazenada nesta página.
+            A senha não será enviada nem armazenada nesta etapa.
+            O acesso individual será configurado separadamente.
           </span>
         </div>
 
@@ -529,16 +531,12 @@ footer {
         </div>
 
         <div class="field">
-          <label>Data do cadastro</label>
+          <label for="dataCadastro">Data do cadastro</label>
           <input id="dataCadastro" type="text" readonly>
         </div>
 
       </div>
     </section>
-
-    <!-- MENSAGENS DO FORMULÁRIO -->
-    <div id="formMessage" class="form-message"
-         role="status" aria-live="polite"></div>
 
     <div class="actions">
       <button type="submit" class="save-btn" id="saveButton">
@@ -559,13 +557,14 @@ footer {
   Gestão e organização da igreja
 </footer>
 
-<!-- Biblioteca Supabase JavaScript v2 -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-/* =========================================
-   CONFIGURAÇÃO DO SUPABASE
-========================================= */
+"use strict";
+
+// ============================================
+// CONFIGURAÇÃO DO SUPABASE
+// ============================================
 
 const SUPABASE_URL = "https://dwzjxwolohvlwadyrzgd.supabase.co";
 
@@ -577,25 +576,34 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_PUBLISHABLE_KEY
 );
 
-/* =========================================
-   ELEMENTOS DA PÁGINA
-========================================= */
+// ============================================
+// ELEMENTOS DA PÁGINA
+// ============================================
 
 const memberForm = document.getElementById("memberForm");
 const formMessage = document.getElementById("formMessage");
 const saveButton = document.getElementById("saveButton");
 const resetButton = document.getElementById("resetButton");
 
-let adminAutorizado = false;
-let verificacaoConcluida = false;
+const telefoneInput = document.getElementById("telefone");
+const loginInput = document.getElementById("login");
+const ministryList = document.getElementById("ministryList");
+const addMinistryButton = document.getElementById("addMinistry");
 
-/* =========================================
-   MENSAGENS
-========================================= */
+let administradorAutorizado = false;
+let salvamentoEmAndamento = false;
 
-function mostrarMensagem(mensagem, tipo = "info") {
-  formMessage.textContent = mensagem;
+// ============================================
+// MENSAGENS
+// ============================================
+
+function mostrarMensagem(texto, tipo = "info") {
+  formMessage.textContent = texto;
   formMessage.className = "form-message " + tipo;
+  formMessage.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
 }
 
 function limparMensagem() {
@@ -603,19 +611,31 @@ function limparMensagem() {
   formMessage.className = "form-message";
 }
 
-function bloquearFormulario() {
-  memberForm.querySelectorAll(
-    "input, select, button, textarea"
-  ).forEach(elemento => {
-    elemento.disabled = true;
-  });
+// ============================================
+// BLOQUEIO DA FICHA
+// ============================================
+
+function bloquearFormulario(mensagem) {
+  administradorAutorizado = false;
+  memberForm.classList.add("hidden");
+  mostrarMensagem(mensagem, "error");
 }
 
-/* =========================================
-   VERIFICAÇÃO DO ADMINISTRADOR
-========================================= */
+function liberarFormulario() {
+  administradorAutorizado = true;
+  memberForm.classList.remove("hidden");
 
-async function verificarAcesso() {
+  document.getElementById("dataCadastro").value =
+    new Date().toLocaleDateString("pt-BR");
+
+  limparMensagem();
+}
+
+// ============================================
+// VERIFICAÇÃO DO ADMINISTRADOR
+// ============================================
+
+async function verificarAdministrador() {
   try {
     const { data: sessionData, error: sessionError } =
       await supabaseClient.auth.getSession();
@@ -627,60 +647,57 @@ async function verificarAcesso() {
     const session = sessionData.session;
 
     if (!session) {
-      mostrarMensagem(
-        "Você precisa estar conectado ao painel administrativo. Redirecionando para o login...",
-        "error"
+      bloquearFormulario(
+        "Você precisa entrar no painel administrativo antes de cadastrar membros. " +
+        "Volte ao painel e faça login."
       );
-
-      bloquearFormulario();
-
-      setTimeout(() => {
-        window.location.href = "admin.html";
-      }, 2500);
-
       return;
     }
 
-    const { data: ehAdmin, error: adminError } =
-      await supabaseClient.rpc("eh_administrador");
+    const { data, error } = await supabaseClient.rpc("eh_administrador");
 
-    if (adminError) {
-      throw adminError;
-    }
+    if (error) {
+      console.error("Erro ao verificar administrador:", error);
 
-    if (ehAdmin !== true) {
-      mostrarMensagem(
-        "Acesso negado. Sua conta não possui autorização para cadastrar membros.",
-        "error"
+      bloquearFormulario(
+        "Não foi possível confirmar sua autorização administrativa. " +
+        "Verifique sua conexão e tente novamente."
       );
-
-      bloquearFormulario();
-      verificacaoConcluida = true;
       return;
     }
 
-    adminAutorizado = true;
-    verificacaoConcluida = true;
+    if (data !== true) {
+      bloquearFormulario(
+        "Acesso negado. Esta conta não possui autorização para cadastrar membros."
+      );
+      return;
+    }
 
-    limparMensagem();
+    liberarFormulario();
 
   } catch (error) {
-    console.error("Erro ao verificar acesso:", error);
+    console.error("Erro na verificação de acesso:", error);
 
-    mostrarMensagem(
-      "Não foi possível verificar sua autorização: " +
-      (error.message || "Erro desconhecido."),
-      "error"
+    bloquearFormulario(
+      "Não foi possível verificar o acesso ao sistema. " +
+      "Tente novamente ou volte ao painel administrativo."
     );
-
-    bloquearFormulario();
-    verificacaoConcluida = true;
   }
 }
 
-/* =========================================
-   MINISTÉRIOS
-========================================= */
+// Se a sessão for encerrada enquanto a página estiver aberta,
+// a ficha será bloqueada imediatamente.
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT" || !session) {
+    bloquearFormulario(
+      "Sua sessão foi encerrada. Volte ao painel e entre novamente."
+    );
+  }
+});
+
+// ============================================
+// MINISTÉRIOS
+// ============================================
 
 const ministryOptions = [
   "Pequeno Grupo",
@@ -690,9 +707,6 @@ const ministryOptions = [
   "Ministério de Acolhimento",
   "Ministério do Staff"
 ];
-
-const ministryList = document.getElementById("ministryList");
-const addMinistryButton = document.getElementById("addMinistry");
 
 function addMinistry() {
   const item = document.createElement("div");
@@ -721,8 +735,7 @@ function addMinistry() {
       <input type="text" class="group-name"
         placeholder="Informe o nome do Pequeno Grupo">
       <span class="hint">
-        Futuramente esta opção será alimentada pelos grupos
-        cadastrados no painel administrativo.
+        Informe o nome do grupo do qual o membro participa.
       </span>
     </div>
   `;
@@ -744,287 +757,319 @@ function addMinistry() {
 
 addMinistryButton.addEventListener("click", addMinistry);
 
-// Primeiro campo ministerial
-addMinistry();
-
-/* =========================================
-   TELEFONE TAMBÉM SERÁ O LOGIN
-========================================= */
-
-const telefone = document.getElementById("telefone");
-const login = document.getElementById("login");
-
-telefone.addEventListener("input", () => {
-  login.value = telefone.value;
-});
-
-/* =========================================
-   DATA ATUAL DO CADASTRO
-========================================= */
-
-document.getElementById("dataCadastro").value =
-  new Date().toLocaleDateString("pt-BR");
-
-/* =========================================
-   FUNÇÕES AUXILIARES
-========================================= */
-
-function somenteNumeros(valor) {
-  return (valor || "").replace(/\D/g, "");
-}
-
-function valorOuNull(valor) {
-  const texto = (valor || "").trim();
-  return texto === "" ? null : texto;
-}
-
 function obterMinisterios() {
+  const resultados = [];
+
   const itens = ministryList.querySelectorAll(".ministry-item");
-  const ministerios = [];
 
   itens.forEach(item => {
     const ministerio =
       item.querySelector(".ministry-select").value;
 
+    const nomeGrupo =
+      item.querySelector(".group-name").value.trim();
+
     if (!ministerio) {
       return;
     }
 
-    if (ministerio === "Pequeno Grupo") {
-      const nomeGrupo = item
-        .querySelector(".group-name")
-        .value.trim();
-
-      if (nomeGrupo) {
-        ministerios.push("Pequeno Grupo: " + nomeGrupo);
-      } else {
-        ministerios.push("Pequeno Grupo");
-      }
-
-      return;
+    if (ministerio === "Pequeno Grupo" && nomeGrupo) {
+      resultados.push("Pequeno Grupo: " + nomeGrupo);
+    } else {
+      resultados.push(ministerio);
     }
-
-    ministerios.push(ministerio);
   });
 
-  return ministerios.length > 0
-    ? ministerios.join("; ")
-    : null;
+  return resultados.join("; ") || null;
 }
 
-/* =========================================
-   SALVAR CADASTRO NO SUPABASE
-========================================= */
+function reiniciarMinisterios() {
+  ministryList.innerHTML = "";
+  addMinistry();
+}
+
+// ============================================
+// TELEFONE E LOGIN
+// ============================================
+
+function somenteNumeros(valor) {
+  return String(valor || "").replace(/\D/g, "");
+}
+
+telefoneInput.addEventListener("input", () => {
+  loginInput.value = telefoneInput.value;
+});
+
+telefoneInput.addEventListener("blur", () => {
+  const numero = somenteNumeros(telefoneInput.value);
+
+  if (numero) {
+    telefoneInput.value = numero;
+    loginInput.value = numero;
+  }
+});
+
+// ============================================
+// VERIFICAÇÃO DE TELEFONE DUPLICADO
+// ============================================
+
+// Compara também cadastros antigos que possam ter
+// espaços, parênteses, traços ou outros caracteres.
+
+async function telefoneJaCadastrado(numeroNovo) {
+  const tamanhoPagina = 1000;
+  let inicio = 0;
+
+  while (true) {
+    const { data, error } = await supabaseClient
+      .from("membros")
+      .select("id, telefone")
+      .range(inicio, inicio + tamanhoPagina - 1);
+
+    if (error) {
+      throw new Error(
+        "Não foi possível verificar se o telefone já existe: " +
+        error.message
+      );
+    }
+
+    const encontrado = (data || []).some(membro => {
+      return somenteNumeros(membro.telefone) === numeroNovo;
+    });
+
+    if (encontrado) {
+      return true;
+    }
+
+    if (!data || data.length < tamanhoPagina) {
+      break;
+    }
+
+    inicio += tamanhoPagina;
+  }
+
+  return false;
+}
+
+// ============================================
+// CONVERSÃO DE CAMPOS OPCIONAIS
+// ============================================
+
+function valorOuNull(id) {
+  const valor = document.getElementById(id).value.trim();
+  return valor === "" ? null : valor;
+}
+
+// ============================================
+// SALVAR MEMBRO
+// ============================================
 
 memberForm.addEventListener("submit", async function(event) {
   event.preventDefault();
 
-  limparMensagem();
-
-  if (!verificacaoConcluida) {
+  if (!administradorAutorizado) {
     mostrarMensagem(
-      "Aguarde a verificação de autorização antes de salvar.",
-      "info"
-    );
-    return;
-  }
-
-  if (!adminAutorizado) {
-    mostrarMensagem(
-      "Acesso negado. Somente administradores podem cadastrar membros.",
+      "Acesso não autorizado. Entre novamente pelo painel administrativo.",
       "error"
     );
     return;
   }
 
-  const telefoneNormalizado = somenteNumeros(telefone.value);
+  if (salvamentoEmAndamento) {
+    return;
+  }
 
-  if (!telefoneNormalizado) {
+  if (!memberForm.reportValidity()) {
+    return;
+  }
+
+  const telefone = somenteNumeros(telefoneInput.value);
+
+  if (telefone.length < 10) {
     mostrarMensagem(
-      "Informe um telefone válido.",
+      "Informe um telefone válido com DDD.",
       "error"
     );
+    telefoneInput.focus();
     return;
   }
 
   const fotoSelecionada =
     document.getElementById("foto").files.length > 0;
 
-  const senhaPreenchida =
+  const senhaInformada =
     document.getElementById("senha").value.trim() !== "";
 
-  saveButton.disabled = true;
-  resetButton.disabled = true;
-  saveButton.textContent = "SALVANDO...";
-
   try {
+    salvamentoEmAndamento = true;
+    saveButton.disabled = true;
+    resetButton.disabled = true;
+    saveButton.textContent = "SALVANDO...";
 
-    /* VERIFICAR SE O TELEFONE JÁ ESTÁ CADASTRADO */
+    mostrarMensagem(
+      "Verificando os dados e preparando o cadastro...",
+      "info"
+    );
 
-    const { data: membrosExistentes, error: consultaError } =
-      await supabaseClient
-        .from("membros")
-        .select("id, nome")
-        .eq("telefone", telefoneNormalizado)
-        .limit(1);
+    // Confirma que a sessão continua ativa.
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
 
-    if (consultaError) {
-      throw consultaError;
+    if (sessionError || !sessionData.session) {
+      administradorAutorizado = false;
+
+      throw new Error(
+        "Sua sessão expirou. Entre novamente pelo painel administrativo."
+      );
     }
 
-    if (membrosExistentes && membrosExistentes.length > 0) {
+    // Confirma novamente a autorização.
+    const { data: autorizado, error: adminError } =
+      await supabaseClient.rpc("eh_administrador");
+
+    if (adminError || autorizado !== true) {
+      administradorAutorizado = false;
+
+      throw new Error(
+        "Sua conta não possui autorização para cadastrar membros."
+      );
+    }
+
+    // Verifica telefone duplicado.
+    const duplicado = await telefoneJaCadastrado(telefone);
+
+    if (duplicado) {
       mostrarMensagem(
-        "Este telefone já está cadastrado para o membro: " +
-        membrosExistentes[0].nome +
-        ". Nenhum novo cadastro foi realizado.",
+        "Já existe um membro cadastrado com este telefone. " +
+        "Verifique o número antes de continuar.",
         "error"
       );
 
+      telefoneInput.focus();
       return;
     }
 
-    /* MONTAR OS DADOS DO CADASTRO */
+    // Dados enviados para a tabela public.membros.
+    const membro = {
+      nome: document.getElementById("nome").value.trim(),
 
-    const dadosMembro = {
-      nome: valorOuNull(document.getElementById("nome").value),
+      nascimento: document.getElementById("nascimento").value,
 
-      nascimento: valorOuNull(
-        document.getElementById("nascimento").value
-      ),
+      telefone: telefone,
 
-      telefone: telefoneNormalizado,
+      email: valorOuNull("email"),
 
-      email: valorOuNull(
-        document.getElementById("email").value
-      ),
-
-      estado_civil: valorOuNull(
-        document.getElementById("estadoCivil").value
-      ),
+      estado_civil: valorOuNull("estadoCivil"),
 
       foto_url: null,
 
-      rua: valorOuNull(
-        document.getElementById("rua").value
-      ),
+      rua: valorOuNull("rua"),
 
-      numero: valorOuNull(
-        document.getElementById("numero").value
-      ),
+      numero: valorOuNull("numero"),
 
-      complemento: valorOuNull(
-        document.getElementById("complemento").value
-      ),
+      complemento: valorOuNull("complemento"),
 
-      bairro: valorOuNull(
-        document.getElementById("bairro").value
-      ),
+      bairro: valorOuNull("bairro"),
 
-      cidade: valorOuNull(
-        document.getElementById("cidade").value
-      ),
+      cidade: valorOuNull("cidade"),
 
-      estado: valorOuNull(
-        document.getElementById("estado").value
-      ),
+      estado: valorOuNull("estado"),
 
-      data_entrada: valorOuNull(
-        document.getElementById("entrada").value
-      ),
+      data_entrada: document.getElementById("entrada").value,
 
-      data_batismo: valorOuNull(
-        document.getElementById("batismo").value
-      ),
+      data_batismo: valorOuNull("batismo"),
 
-      igreja_origem: valorOuNull(
-        document.getElementById("origem").value
-      ),
+      igreja_origem: valorOuNull("origem"),
 
-      cargo: valorOuNull(
-        document.getElementById("cargo").value
-      ),
+      cargo: valorOuNull("cargo"),
 
-      situacao: document.getElementById("situacao").value,
+      ministerios: obterMinisterios(),
 
-      ministerios: obterMinisterios()
+      situacao: document.getElementById("situacao").value
 
       // auth_user_id não é preenchido nesta etapa.
+      // A conta individual será vinculada posteriormente.
+      //
       // A senha provisória nunca é enviada ao banco.
-      // foto_url permanece null até a integração do Storage.
-      // data_cadastro e created_at usam os padrões do banco.
+      //
+      // data_cadastro e created_at usam o padrão do banco.
     };
 
-    /* INSERIR NA TABELA MEMBROS */
+    mostrarMensagem(
+      "Salvando o cadastro no banco de dados...",
+      "info"
+    );
 
     const { error: insertError } = await supabaseClient
       .from("membros")
-      .insert(dadosMembro);
+      .insert([membro]);
 
     if (insertError) {
-      throw insertError;
+      console.error("Erro ao salvar membro:", insertError);
+
+      throw new Error(
+        "O Supabase não conseguiu salvar o cadastro: " +
+        insertError.message
+      );
     }
 
-    /* CADASTRO REALIZADO COM SUCESSO */
-
-    let mensagemSucesso =
-      "Cadastro realizado com sucesso! O membro foi salvo no banco de dados.";
-
-    if (fotoSelecionada || senhaPreenchida) {
-      mensagemSucesso +=
-        "\n\nAtenção: o envio da foto e a configuração da senha provisória ainda não estão integrados. Essas funcionalidades serão implementadas nas próximas etapas.";
-    }
-
+    // Limpa a ficha somente depois de confirmar o salvamento.
     memberForm.reset();
+    reiniciarMinisterios();
 
-    login.value = "";
+    telefoneInput.value = "";
+    loginInput.value = "";
 
     document.getElementById("dataCadastro").value =
       new Date().toLocaleDateString("pt-BR");
 
-    ministryList.innerHTML = "";
-    addMinistry();
+    let mensagemSucesso = "Membro cadastrado com sucesso!";
+
+    if (fotoSelecionada || senhaInformada) {
+      mensagemSucesso +=
+        " Atenção: a foto e a senha provisória não foram salvas. " +
+        "O cadastro básico foi concluído; esses recursos serão configurados em outra etapa.";
+    }
 
     mostrarMensagem(mensagemSucesso, "success");
 
   } catch (error) {
-    console.error("Erro ao salvar membro:", error);
+    console.error("Erro no cadastro:", error);
 
     mostrarMensagem(
-      "Não foi possível salvar o cadastro.\n\nErro retornado pelo Supabase: " +
-      (error.message || "Erro desconhecido."),
+      error.message || "Ocorreu um erro inesperado ao salvar o membro.",
       "error"
     );
 
   } finally {
+    salvamentoEmAndamento = false;
     saveButton.disabled = false;
     resetButton.disabled = false;
     saveButton.textContent = "SALVAR CADASTRO";
   }
 });
 
-/* =========================================
-   LIMPAR FICHA
-========================================= */
+// ============================================
+// LIMPAR FICHA
+// ============================================
 
 memberForm.addEventListener("reset", () => {
   setTimeout(() => {
-    login.value = "";
+    loginInput.value = "";
 
     document.getElementById("dataCadastro").value =
       new Date().toLocaleDateString("pt-BR");
 
-    ministryList.innerHTML = "";
-    addMinistry();
-
+    reiniciarMinisterios();
     limparMensagem();
   }, 0);
 });
 
-/* =========================================
-   INICIAR VERIFICAÇÃO DE ACESSO
-========================================= */
+// ============================================
+// INICIALIZAÇÃO
+// ============================================
 
-verificarAcesso();
+verificarAdministrador();
 
 </script>
 
