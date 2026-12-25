@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -170,6 +171,11 @@ textarea {
 }
 
 .primary-btn:hover { background: var(--navy2); }
+
+.primary-btn:disabled {
+  opacity: .6;
+  cursor: wait;
+}
 
 .secondary-btn {
   background: white;
@@ -423,6 +429,16 @@ footer {
         </div>
 
         <div class="field">
+          <label for="programacao">O que está visitando? *</label>
+          <select id="programacao" required>
+            <option value="">Selecione</option>
+            <option value="Culto">Culto</option>
+            <option value="Pequeno Grupo">Pequeno Grupo</option>
+            <option value="Outra programação">Outra programação</option>
+          </select>
+        </div>
+
+        <div class="field">
           <label for="attendsChurch">Congrega em alguma igreja? *</label>
           <select id="attendsChurch" required>
             <option value="">Selecione</option>
@@ -505,7 +521,7 @@ footer {
            placeholder="Pesquisar visitante pelo nome ou telefone...">
 
     <div id="visitorList" class="visitor-list">
-      <div class="empty">Nenhum visitante cadastrado nesta sessão.</div>
+      <div class="empty">Carregando visitantes...</div>
     </div>
   </section>
 
@@ -584,7 +600,7 @@ footer {
     <div style="margin-top:30px">
       <h3 class="section-title">Histórico de contatos</h3>
       <div id="contactHistory">
-        <div class="empty">Nenhum contato registrado nesta sessão.</div>
+        <div class="empty">Nenhum contato registrado.</div>
       </div>
     </div>
 
@@ -597,12 +613,16 @@ footer {
   Gestão e acolhimento de visitantes
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-/*
-  VERSÃO INICIAL:
-  Os dados ficam apenas na memória desta página.
-  A integração com Supabase será feita posteriormente.
-*/
+const SUPABASE_URL = "https://dwzjxwolohvlwadyrzgd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_SN1RQcGYvF34DG0MO-_A6A_r6iFTQJw";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 let visitors = [];
 let selectedVisitorId = null;
@@ -619,7 +639,7 @@ function today() {
 
 function formatDate(date) {
   if (!date) return "Não informado";
-  const parts = date.split("-");
+  const parts = String(date).split("-");
   if (parts.length !== 3) return date;
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
@@ -648,11 +668,104 @@ function whatsappNumber(phone) {
   return digits;
 }
 
+function mapearVisitante(item, contatos = []) {
+  return {
+    id: item.id,
+    name: item.nome_completo || "",
+    phone: item.telefone || "",
+    attendsChurch: item.participa_igreja === true
+      ? "Sim"
+      : item.participa_igreja === false
+        ? "Não"
+        : "",
+    churchName: item.nome_igreja || "",
+    programacao: item.programacao || "",
+    dataVisita: item.data_visita || "",
+    street: item.rua || "",
+    number: item.numero || "",
+    complement: item.complemento || "",
+    neighborhood: item.bairro || "",
+    city: item.cidade || "",
+    state: item.estado || "",
+    contacts: contatos
+      .filter(c => c.visitante_id === item.id)
+      .map(c => ({
+        id: c.id,
+        date: c.data_contato,
+        type: c.tipo_contato,
+        description: c.relatorio,
+        nextStep: c.proximo_passo || ""
+      }))
+  };
+}
+
+async function verificarAdministrador() {
+  const { data: sessionData, error: sessionError } =
+    await supabaseClient.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    alert("Sua sessão expirou. Entre novamente pelo painel administrativo.");
+    window.location.href = "admin.html";
+    return false;
+  }
+
+  const { data, error } =
+    await supabaseClient.rpc("eh_administrador");
+
+  if (error || data !== true) {
+    console.error("Erro na verificação do administrador:", error);
+    alert("Acesso permitido somente aos administradores.");
+    window.location.href = "admin.html";
+    return false;
+  }
+
+  return true;
+}
+
+async function carregarVisitantes() {
+  $("visitorList").innerHTML =
+    '<div class="empty">Carregando visitantes...</div>';
+
+  const { data: dadosVisitantes, error: erroVisitantes } =
+    await supabaseClient
+      .from("visitantes")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+  if (erroVisitantes) {
+    console.error(erroVisitantes);
+    $("visitorList").innerHTML =
+      '<div class="empty">Não foi possível carregar os visitantes.</div>';
+    alert("Erro ao carregar visitantes: " + erroVisitantes.message);
+    return;
+  }
+
+  const { data: dadosContatos, error: erroContatos } =
+    await supabaseClient
+      .from("contatos_visitantes")
+      .select("*")
+      .order("data_contato", { ascending: false });
+
+  if (erroContatos) {
+    console.error(erroContatos);
+    alert("Erro ao carregar histórico de contatos: " + erroContatos.message);
+    return;
+  }
+
+  visitors = dadosVisitantes.map(item =>
+    mapearVisitante(item, dadosContatos)
+  );
+
+  renderVisitors();
+  updateStats();
+}
+
 function updateStats() {
   $("totalVisitors").textContent = visitors.length;
 
   const total = visitors.reduce(
-    (sum, visitor) => sum + visitor.contacts.length, 0
+    (sum, visitor) => sum + visitor.contacts.length,
+    0
   );
 
   $("totalContacts").textContent = total;
@@ -667,7 +780,7 @@ $("attendsChurch").addEventListener("change", () => {
   if (!attends) $("churchName").value = "";
 });
 
-$("visitorForm").addEventListener("submit", event => {
+$("visitorForm").addEventListener("submit", async event => {
   event.preventDefault();
 
   const phone = $("visitorPhone").value.trim();
@@ -677,34 +790,76 @@ $("visitorForm").addEventListener("submit", event => {
     return;
   }
 
-  const visitor = {
-    id: "VIS-" + Date.now(),
-    name: $("visitorName").value.trim(),
-    phone: phone,
-    attendsChurch: $("attendsChurch").value,
-    churchName: $("attendsChurch").value === "Sim"
-      ? $("churchName").value.trim() : "",
-    street: $("street").value.trim(),
-    number: $("number").value.trim(),
-    complement: $("complement").value.trim(),
-    neighborhood: $("neighborhood").value.trim(),
-    city: $("city").value.trim(),
-    state: $("state").value,
-    contacts: []
+  const attends = $("attendsChurch").value;
+
+  if (attends === "Sim" && !$("churchName").value.trim()) {
+    alert("Informe o nome da igreja.");
+    return;
+  }
+
+  const endereco = [
+    $("street").value.trim(),
+    $("number").value.trim(),
+    $("complement").value.trim(),
+    $("neighborhood").value.trim(),
+    $("city").value.trim(),
+    $("state").value
+  ].filter(Boolean).join(", ");
+
+  const payload = {
+    nome_completo: $("visitorName").value.trim(),
+    telefone: phone,
+    participa_igreja: attends === "Sim"
+      ? true
+      : attends === "Não"
+        ? false
+        : null,
+    nome_igreja: attends === "Sim"
+      ? $("churchName").value.trim()
+      : null,
+    data_visita: today(),
+    programacao: $("programacao").value,
+    rua: $("street").value.trim() || null,
+    numero: $("number").value.trim() || null,
+    complemento: $("complement").value.trim() || null,
+    bairro: $("neighborhood").value.trim() || null,
+    cidade: $("city").value.trim() || null,
+    estado: $("state").value || null,
+    endereco: endereco || null,
+    origem_cadastro: "Equipe"
   };
 
-  visitors.push(visitor);
+  const botao = $("visitorForm").querySelector(
+    'button[type="submit"]'
+  );
+
+  botao.disabled = true;
+  botao.textContent = "SALVANDO...";
+
+  const { data, error } = await supabaseClient
+    .from("visitantes")
+    .insert(payload)
+    .select()
+    .single();
+
+  botao.disabled = false;
+  botao.textContent = "CADASTRAR VISITANTE";
+
+  if (error) {
+    console.error("Erro ao cadastrar visitante:", error);
+    alert("Não foi possível cadastrar o visitante: " + error.message);
+    return;
+  }
 
   $("visitorForm").reset();
   $("churchNameField").classList.add("hidden");
   $("churchName").required = false;
 
-  renderVisitors();
-  updateStats();
+  await carregarVisitantes();
 
-  alert("Visitante cadastrado nesta sessão!");
+  alert("Visitante cadastrado com sucesso no banco de dados!");
 
-  openVisitor(visitor.id);
+  openVisitor(data.id);
 });
 
 function renderVisitors() {
@@ -721,7 +876,7 @@ function renderVisitors() {
       <div class="empty">
         ${visitors.length
           ? "Nenhum visitante encontrado."
-          : "Nenhum visitante cadastrado nesta sessão."}
+          : "Nenhum visitante cadastrado."}
       </div>`;
     return;
   }
@@ -732,7 +887,7 @@ function renderVisitors() {
         <strong>${escapeHTML(visitor.name)}</strong>
         <small>
           Telefone: ${escapeHTML(visitor.phone)}<br>
-          Congrega: ${escapeHTML(visitor.attendsChurch)}<br>
+          Congrega: ${escapeHTML(visitor.attendsChurch || "Não informado")}<br>
           Contatos registrados: ${visitor.contacts.length}
         </small>
       </div>
@@ -774,8 +929,10 @@ function openVisitor(id) {
   ].filter(Boolean).join(", ");
 
   const info = [
+    ["Data da visita", formatDate(visitor.dataVisita)],
+    ["Programação", visitor.programacao || "Não informado"],
     ["Telefone", visitor.phone],
-    ["Congrega em alguma igreja?", visitor.attendsChurch],
+    ["Congrega em alguma igreja?", visitor.attendsChurch || "Não informado"],
     ["Igreja", visitor.churchName || "Não informado"],
     ["Endereço", address || "Não informado"]
   ];
@@ -813,31 +970,54 @@ $("backToList").addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
-$("contactForm").addEventListener("submit", event => {
+$("contactForm").addEventListener("submit", async event => {
   event.preventDefault();
+
+  if (!selectedVisitorId) {
+    alert("Selecione um visitante primeiro.");
+    return;
+  }
+
+  const payload = {
+    visitante_id: selectedVisitorId,
+    data_contato: $("contactDate").value,
+    tipo_contato: $("contactType").value,
+    relatorio: $("contactReport").value.trim(),
+    proximo_passo: $("nextContact").value.trim() || null
+  };
+
+  const botao = $("contactForm").querySelector(
+    'button[type="submit"]'
+  );
+
+  botao.disabled = true;
+  botao.textContent = "SALVANDO...";
+
+  const { error } = await supabaseClient
+    .from("contatos_visitantes")
+    .insert(payload);
+
+  botao.disabled = false;
+  botao.textContent = "REGISTRAR CONTATO";
+
+  if (error) {
+    console.error("Erro ao registrar contato:", error);
+    alert("Não foi possível registrar o contato: " + error.message);
+    return;
+  }
+
+  $("contactForm").reset();
+  $("contactDate").value = today();
+
+  await carregarVisitantes();
 
   const visitor = visitors.find(
     item => item.id === selectedVisitorId
   );
 
-  if (!visitor) return;
+  if (visitor) renderHistory(visitor);
 
-  const report = {
-    date: $("contactDate").value,
-    type: $("contactType").value,
-    description: $("contactReport").value.trim(),
-    nextStep: $("nextContact").value.trim()
-  };
-
-  visitor.contacts.unshift(report);
-
-  $("contactForm").reset();
-  $("contactDate").value = today();
-
-  renderHistory(visitor);
-  updateStats();
-
-  alert("Relatório registrado nesta sessão!");
+  alert("Contato registrado com sucesso no banco de dados!");
 });
 
 function renderHistory(visitor) {
@@ -870,12 +1050,18 @@ function renderHistory(visitor) {
   `).join("");
 }
 
-updateStats();
-renderVisitors();
-$("contactDate").value = today();
+async function iniciarPagina() {
+  $("contactDate").value = today();
 
+  const autorizado = await verificarAdministrador();
+
+  if (!autorizado) return;
+
+  await carregarVisitantes();
+}
+
+iniciarPagina();
 </script>
 
 </body>
 </html>
-
