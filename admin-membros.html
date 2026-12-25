@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -219,6 +220,11 @@ input[type="file"] {
   flex: 1;
 }
 
+.save-btn:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
 .cancel-btn {
   background: white;
   color: var(--navy);
@@ -236,6 +242,38 @@ input[type="file"] {
   font-size: 12px;
   line-height: 1.6;
   margin-bottom: 18px;
+}
+
+/* Mensagens do formulário */
+.form-message {
+  display: none;
+  padding: 14px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 18px 0;
+  white-space: pre-wrap;
+}
+
+.form-message.success {
+  display: block;
+  background: #EAF6ED;
+  border-left: 4px solid #2E8B45;
+  color: #205B30;
+}
+
+.form-message.error {
+  display: block;
+  background: #FCEAEA;
+  border-left: 4px solid #C0392B;
+  color: #922B21;
+}
+
+.form-message.info {
+  display: block;
+  background: #FBF7ED;
+  border-left: 4px solid var(--gold);
+  color: var(--navy);
 }
 
 footer {
@@ -498,12 +536,16 @@ footer {
       </div>
     </section>
 
+    <!-- MENSAGENS DO FORMULÁRIO -->
+    <div id="formMessage" class="form-message"
+         role="status" aria-live="polite"></div>
+
     <div class="actions">
-      <button type="submit" class="save-btn">
+      <button type="submit" class="save-btn" id="saveButton">
         SALVAR CADASTRO
       </button>
 
-      <button type="reset" class="cancel-btn">
+      <button type="reset" class="cancel-btn" id="resetButton">
         LIMPAR FICHA
       </button>
     </div>
@@ -517,7 +559,129 @@ footer {
   Gestão e organização da igreja
 </footer>
 
+<!-- Biblioteca Supabase JavaScript v2 -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+/* =========================================
+   CONFIGURAÇÃO DO SUPABASE
+========================================= */
+
+const SUPABASE_URL = "https://dwzjxwolohvlwadyrzgd.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_SN1RQcGYvF34DG0MO-_A6_a6r6FTQJw";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+/* =========================================
+   ELEMENTOS DA PÁGINA
+========================================= */
+
+const memberForm = document.getElementById("memberForm");
+const formMessage = document.getElementById("formMessage");
+const saveButton = document.getElementById("saveButton");
+const resetButton = document.getElementById("resetButton");
+
+let adminAutorizado = false;
+let verificacaoConcluida = false;
+
+/* =========================================
+   MENSAGENS
+========================================= */
+
+function mostrarMensagem(mensagem, tipo = "info") {
+  formMessage.textContent = mensagem;
+  formMessage.className = "form-message " + tipo;
+}
+
+function limparMensagem() {
+  formMessage.textContent = "";
+  formMessage.className = "form-message";
+}
+
+function bloquearFormulario() {
+  memberForm.querySelectorAll(
+    "input, select, button, textarea"
+  ).forEach(elemento => {
+    elemento.disabled = true;
+  });
+}
+
+/* =========================================
+   VERIFICAÇÃO DO ADMINISTRADOR
+========================================= */
+
+async function verificarAcesso() {
+  try {
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError) {
+      throw sessionError;
+    }
+
+    const session = sessionData.session;
+
+    if (!session) {
+      mostrarMensagem(
+        "Você precisa estar conectado ao painel administrativo. Redirecionando para o login...",
+        "error"
+      );
+
+      bloquearFormulario();
+
+      setTimeout(() => {
+        window.location.href = "admin.html";
+      }, 2500);
+
+      return;
+    }
+
+    const { data: ehAdmin, error: adminError } =
+      await supabaseClient.rpc("eh_administrador");
+
+    if (adminError) {
+      throw adminError;
+    }
+
+    if (ehAdmin !== true) {
+      mostrarMensagem(
+        "Acesso negado. Sua conta não possui autorização para cadastrar membros.",
+        "error"
+      );
+
+      bloquearFormulario();
+      verificacaoConcluida = true;
+      return;
+    }
+
+    adminAutorizado = true;
+    verificacaoConcluida = true;
+
+    limparMensagem();
+
+  } catch (error) {
+    console.error("Erro ao verificar acesso:", error);
+
+    mostrarMensagem(
+      "Não foi possível verificar sua autorização: " +
+      (error.message || "Erro desconhecido."),
+      "error"
+    );
+
+    bloquearFormulario();
+    verificacaoConcluida = true;
+  }
+}
+
+/* =========================================
+   MINISTÉRIOS
+========================================= */
+
 const ministryOptions = [
   "Pequeno Grupo",
   "Ministério de Dança",
@@ -583,7 +747,10 @@ addMinistryButton.addEventListener("click", addMinistry);
 // Primeiro campo ministerial
 addMinistry();
 
-// Telefone também será o login
+/* =========================================
+   TELEFONE TAMBÉM SERÁ O LOGIN
+========================================= */
+
 const telefone = document.getElementById("telefone");
 const login = document.getElementById("login");
 
@@ -591,32 +758,275 @@ telefone.addEventListener("input", () => {
   login.value = telefone.value;
 });
 
-// Data atual do cadastro
+/* =========================================
+   DATA ATUAL DO CADASTRO
+========================================= */
+
 document.getElementById("dataCadastro").value =
   new Date().toLocaleDateString("pt-BR");
 
-// Aviso enquanto o banco ainda não está conectado
-document.getElementById("memberForm").addEventListener("submit", function(event) {
+/* =========================================
+   FUNÇÕES AUXILIARES
+========================================= */
+
+function somenteNumeros(valor) {
+  return (valor || "").replace(/\D/g, "");
+}
+
+function valorOuNull(valor) {
+  const texto = (valor || "").trim();
+  return texto === "" ? null : texto;
+}
+
+function obterMinisterios() {
+  const itens = ministryList.querySelectorAll(".ministry-item");
+  const ministerios = [];
+
+  itens.forEach(item => {
+    const ministerio =
+      item.querySelector(".ministry-select").value;
+
+    if (!ministerio) {
+      return;
+    }
+
+    if (ministerio === "Pequeno Grupo") {
+      const nomeGrupo = item
+        .querySelector(".group-name")
+        .value.trim();
+
+      if (nomeGrupo) {
+        ministerios.push("Pequeno Grupo: " + nomeGrupo);
+      } else {
+        ministerios.push("Pequeno Grupo");
+      }
+
+      return;
+    }
+
+    ministerios.push(ministerio);
+  });
+
+  return ministerios.length > 0
+    ? ministerios.join("; ")
+    : null;
+}
+
+/* =========================================
+   SALVAR CADASTRO NO SUPABASE
+========================================= */
+
+memberForm.addEventListener("submit", async function(event) {
   event.preventDefault();
 
-  alert(
-    "A ficha está funcionando visualmente, mas ainda não está conectada ao banco de dados. " +
-    "Nenhum cadastro foi salvo. A próxima etapa será integrar o sistema ao Supabase."
-  );
-});
+  limparMensagem();
 
-// Não manter senha preenchida após limpar a ficha
-document.getElementById("memberForm").addEventListener("reset", () => {
-  setTimeout(() => {
+  if (!verificacaoConcluida) {
+    mostrarMensagem(
+      "Aguarde a verificação de autorização antes de salvar.",
+      "info"
+    );
+    return;
+  }
+
+  if (!adminAutorizado) {
+    mostrarMensagem(
+      "Acesso negado. Somente administradores podem cadastrar membros.",
+      "error"
+    );
+    return;
+  }
+
+  const telefoneNormalizado = somenteNumeros(telefone.value);
+
+  if (!telefoneNormalizado) {
+    mostrarMensagem(
+      "Informe um telefone válido.",
+      "error"
+    );
+    return;
+  }
+
+  const fotoSelecionada =
+    document.getElementById("foto").files.length > 0;
+
+  const senhaPreenchida =
+    document.getElementById("senha").value.trim() !== "";
+
+  saveButton.disabled = true;
+  resetButton.disabled = true;
+  saveButton.textContent = "SALVANDO...";
+
+  try {
+
+    /* VERIFICAR SE O TELEFONE JÁ ESTÁ CADASTRADO */
+
+    const { data: membrosExistentes, error: consultaError } =
+      await supabaseClient
+        .from("membros")
+        .select("id, nome")
+        .eq("telefone", telefoneNormalizado)
+        .limit(1);
+
+    if (consultaError) {
+      throw consultaError;
+    }
+
+    if (membrosExistentes && membrosExistentes.length > 0) {
+      mostrarMensagem(
+        "Este telefone já está cadastrado para o membro: " +
+        membrosExistentes[0].nome +
+        ". Nenhum novo cadastro foi realizado.",
+        "error"
+      );
+
+      return;
+    }
+
+    /* MONTAR OS DADOS DO CADASTRO */
+
+    const dadosMembro = {
+      nome: valorOuNull(document.getElementById("nome").value),
+
+      nascimento: valorOuNull(
+        document.getElementById("nascimento").value
+      ),
+
+      telefone: telefoneNormalizado,
+
+      email: valorOuNull(
+        document.getElementById("email").value
+      ),
+
+      estado_civil: valorOuNull(
+        document.getElementById("estadoCivil").value
+      ),
+
+      foto_url: null,
+
+      rua: valorOuNull(
+        document.getElementById("rua").value
+      ),
+
+      numero: valorOuNull(
+        document.getElementById("numero").value
+      ),
+
+      complemento: valorOuNull(
+        document.getElementById("complemento").value
+      ),
+
+      bairro: valorOuNull(
+        document.getElementById("bairro").value
+      ),
+
+      cidade: valorOuNull(
+        document.getElementById("cidade").value
+      ),
+
+      estado: valorOuNull(
+        document.getElementById("estado").value
+      ),
+
+      data_entrada: valorOuNull(
+        document.getElementById("entrada").value
+      ),
+
+      data_batismo: valorOuNull(
+        document.getElementById("batismo").value
+      ),
+
+      igreja_origem: valorOuNull(
+        document.getElementById("origem").value
+      ),
+
+      cargo: valorOuNull(
+        document.getElementById("cargo").value
+      ),
+
+      situacao: document.getElementById("situacao").value,
+
+      ministerios: obterMinisterios()
+
+      // auth_user_id não é preenchido nesta etapa.
+      // A senha provisória nunca é enviada ao banco.
+      // foto_url permanece null até a integração do Storage.
+      // data_cadastro e created_at usam os padrões do banco.
+    };
+
+    /* INSERIR NA TABELA MEMBROS */
+
+    const { error: insertError } = await supabaseClient
+      .from("membros")
+      .insert(dadosMembro);
+
+    if (insertError) {
+      throw insertError;
+    }
+
+    /* CADASTRO REALIZADO COM SUCESSO */
+
+    let mensagemSucesso =
+      "Cadastro realizado com sucesso! O membro foi salvo no banco de dados.";
+
+    if (fotoSelecionada || senhaPreenchida) {
+      mensagemSucesso +=
+        "\n\nAtenção: o envio da foto e a configuração da senha provisória ainda não estão integrados. Essas funcionalidades serão implementadas nas próximas etapas.";
+    }
+
+    memberForm.reset();
+
     login.value = "";
+
     document.getElementById("dataCadastro").value =
       new Date().toLocaleDateString("pt-BR");
+
     ministryList.innerHTML = "";
     addMinistry();
+
+    mostrarMensagem(mensagemSucesso, "success");
+
+  } catch (error) {
+    console.error("Erro ao salvar membro:", error);
+
+    mostrarMensagem(
+      "Não foi possível salvar o cadastro.\n\nErro retornado pelo Supabase: " +
+      (error.message || "Erro desconhecido."),
+      "error"
+    );
+
+  } finally {
+    saveButton.disabled = false;
+    resetButton.disabled = false;
+    saveButton.textContent = "SALVAR CADASTRO";
+  }
+});
+
+/* =========================================
+   LIMPAR FICHA
+========================================= */
+
+memberForm.addEventListener("reset", () => {
+  setTimeout(() => {
+    login.value = "";
+
+    document.getElementById("dataCadastro").value =
+      new Date().toLocaleDateString("pt-BR");
+
+    ministryList.innerHTML = "";
+    addMinistry();
+
+    limparMensagem();
   }, 0);
 });
+
+/* =========================================
+   INICIAR VERIFICAÇÃO DE ACESSO
+========================================= */
+
+verificarAcesso();
+
 </script>
 
 </body>
 </html>
-
