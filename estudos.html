@@ -402,20 +402,20 @@ async function carregarEstudos() {
       const acoes = document.createElement("div");
       acoes.className = "estudo-acoes";
 
-      const ler = document.createElement("a");
-      ler.className = "btn-ler";
-      ler.href = enderecoPdf;
-      ler.target = "_blank";
-      ler.rel = "noopener noreferrer";
-      ler.textContent = "LER ESTUDO";
+      
+const ler = document.createElement("a");
+ler.className = "btn-ler";
+ler.href = enderecoPdf;
+ler.target = "_blank";
+ler.rel = "noopener noreferrer";
+ler.textContent = "LER ESTUDO";
 
-      const baixar = document.createElement("a");
-      baixar.className = "btn-baixar";
-      baixar.href = enderecoPdf;
-      baixar.target = "_blank";
-      baixar.rel = "noopener noreferrer";
-      baixar.download = arquivo.name;
-      baixar.textContent = "BAIXAR PDF";
+const baixar = document.createElement("a");
+baixar.className = "btn-baixar";
+baixar.href = enderecoPdf;
+baixar.setAttribute("download", arquivo.name);
+baixar.textContent = "BAIXAR PDF";
+
 
       acoes.appendChild(ler);
       acoes.appendChild(baixar);
