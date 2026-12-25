@@ -358,6 +358,75 @@ textarea {
 
 .hidden { display: none !important; }
 
+/* MODAL DE CONFIRMAÇÃO */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(10, 25, 43, .72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-card {
+  background: white;
+  width: 100%;
+  max-width: 410px;
+  border-radius: 14px;
+  padding: 30px 25px;
+  text-align: center;
+  border-top: 5px solid var(--gold);
+  box-shadow: 0 15px 45px rgba(0,0,0,.25);
+  animation: aparecerModal .25s ease;
+}
+
+@keyframes aparecerModal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-icon {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  background: #E8F5EB;
+  color: var(--green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 35px;
+  font-weight: bold;
+  margin: 0 auto 18px;
+}
+
+.modal-card h2 {
+  color: var(--navy);
+  font-family: Georgia, serif;
+  font-size: 21px;
+  margin: 0 0 12px;
+}
+
+.modal-card p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0 0 23px;
+}
+
+.modal-card .primary-btn {
+  min-width: 120px;
+  padding: 13px 25px;
+}
+
 footer {
   text-align: center;
   color: var(--muted);
@@ -613,6 +682,34 @@ footer {
   Gestão e acolhimento de visitantes
 </footer>
 
+<!-- MODAL DE CONFIRMAÇÃO -->
+<div
+  id="successModal"
+  class="modal-overlay hidden"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="successTitle"
+  aria-describedby="successMessage"
+>
+  <div class="modal-card">
+    <div class="modal-icon">✓</div>
+
+    <h2 id="successTitle">VISITANTE CADASTRADO!</h2>
+
+    <p id="successMessage">
+      O cadastro foi realizado com sucesso.
+    </p>
+
+    <button
+      type="button"
+      class="primary-btn"
+      id="successOkButton"
+    >
+      OK
+    </button>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
@@ -626,6 +723,9 @@ const supabaseClient = window.supabase.createClient(
 
 let visitors = [];
 let selectedVisitorId = null;
+let pendingVisitorId = null;
+let savingVisitor = false;
+let savingContact = false;
 
 const $ = id => document.getElementById(id);
 
@@ -737,7 +837,7 @@ async function carregarVisitantes() {
     $("visitorList").innerHTML =
       '<div class="empty">Não foi possível carregar os visitantes.</div>';
     alert("Erro ao carregar visitantes: " + erroVisitantes.message);
-    return;
+    return false;
   }
 
   const { data: dadosContatos, error: erroContatos } =
@@ -749,7 +849,7 @@ async function carregarVisitantes() {
   if (erroContatos) {
     console.error(erroContatos);
     alert("Erro ao carregar histórico de contatos: " + erroContatos.message);
-    return;
+    return false;
   }
 
   visitors = dadosVisitantes.map(item =>
@@ -758,6 +858,8 @@ async function carregarVisitantes() {
 
   renderVisitors();
   updateStats();
+
+  return true;
 }
 
 function updateStats() {
@@ -771,6 +873,55 @@ function updateStats() {
   $("totalContacts").textContent = total;
 }
 
+/* CONTROLE DO MODAL */
+
+function abrirModalSucesso(visitorId) {
+  pendingVisitorId = visitorId;
+  $("successModal").classList.remove("hidden");
+  $("successOkButton").focus();
+}
+
+function fecharModalSucesso() {
+  $("successModal").classList.add("hidden");
+
+  const visitorId = pendingVisitorId;
+  pendingVisitorId = null;
+
+  if (visitorId) {
+    abrirFichaAposConfirmacao(visitorId);
+  }
+}
+
+async function abrirFichaAposConfirmacao(visitorId) {
+  let visitor = visitors.find(item => item.id === visitorId);
+
+  if (!visitor) {
+    await carregarVisitantes();
+    visitor = visitors.find(item => item.id === visitorId);
+  }
+
+  if (visitor) {
+    openVisitor(visitorId);
+  }
+}
+
+$("successOkButton").addEventListener("click", fecharModalSucesso);
+
+$("successModal").addEventListener("click", event => {
+  if (event.target === $("successModal")) {
+    fecharModalSucesso();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (
+    event.key === "Escape" &&
+    !$("successModal").classList.contains("hidden")
+  ) {
+    fecharModalSucesso();
+  }
+});
+
 $("attendsChurch").addEventListener("change", () => {
   const attends = $("attendsChurch").value === "Sim";
 
@@ -780,8 +931,12 @@ $("attendsChurch").addEventListener("change", () => {
   if (!attends) $("churchName").value = "";
 });
 
+/* CADASTRO DE VISITANTE */
+
 $("visitorForm").addEventListener("submit", async event => {
   event.preventDefault();
+
+  if (savingVisitor) return;
 
   const phone = $("visitorPhone").value.trim();
 
@@ -833,34 +988,43 @@ $("visitorForm").addEventListener("submit", async event => {
     'button[type="submit"]'
   );
 
+  savingVisitor = true;
   botao.disabled = true;
   botao.textContent = "SALVANDO...";
 
-  const { data, error } = await supabaseClient
-    .from("visitantes")
-    .insert(payload)
-    .select()
-    .single();
+  try {
+    const { data, error } = await supabaseClient
+      .from("visitantes")
+      .insert(payload)
+      .select()
+      .single();
 
-  botao.disabled = false;
-  botao.textContent = "CADASTRAR VISITANTE";
+    if (error) {
+      console.error("Erro ao cadastrar visitante:", error);
+      alert("Não foi possível cadastrar o visitante: " + error.message);
+      return;
+    }
 
-  if (error) {
-    console.error("Erro ao cadastrar visitante:", error);
-    alert("Não foi possível cadastrar o visitante: " + error.message);
-    return;
+    $("visitorForm").reset();
+    $("churchNameField").classList.add("hidden");
+    $("churchName").required = false;
+
+    await carregarVisitantes();
+
+    abrirModalSucesso(data.id);
+
+  } catch (error) {
+    console.error("Erro inesperado no cadastro:", error);
+    alert("Ocorreu um erro inesperado. Verifique a conexão e tente novamente.");
+
+  } finally {
+    savingVisitor = false;
+    botao.disabled = false;
+    botao.textContent = "CADASTRAR VISITANTE";
   }
-
-  $("visitorForm").reset();
-  $("churchNameField").classList.add("hidden");
-  $("churchName").required = false;
-
-  await carregarVisitantes();
-
-  alert("Visitante cadastrado com sucesso no banco de dados!");
-
-  openVisitor(data.id);
 });
+
+/* LISTA DE VISITANTES */
 
 function renderVisitors() {
   const list = $("visitorList");
@@ -970,8 +1134,12 @@ $("backToList").addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
+/* REGISTRO DE CONTATO */
+
 $("contactForm").addEventListener("submit", async event => {
   event.preventDefault();
+
+  if (savingContact) return;
 
   if (!selectedVisitorId) {
     alert("Selecione um visitante primeiro.");
@@ -990,34 +1158,43 @@ $("contactForm").addEventListener("submit", async event => {
     'button[type="submit"]'
   );
 
+  savingContact = true;
   botao.disabled = true;
   botao.textContent = "SALVANDO...";
 
-  const { error } = await supabaseClient
-    .from("contatos_visitantes")
-    .insert(payload);
+  try {
+    const { error } = await supabaseClient
+      .from("contatos_visitantes")
+      .insert(payload);
 
-  botao.disabled = false;
-  botao.textContent = "REGISTRAR CONTATO";
+    if (error) {
+      console.error("Erro ao registrar contato:", error);
+      alert("Não foi possível registrar o contato: " + error.message);
+      return;
+    }
 
-  if (error) {
-    console.error("Erro ao registrar contato:", error);
-    alert("Não foi possível registrar o contato: " + error.message);
-    return;
+    $("contactForm").reset();
+    $("contactDate").value = today();
+
+    await carregarVisitantes();
+
+    const visitor = visitors.find(
+      item => item.id === selectedVisitorId
+    );
+
+    if (visitor) renderHistory(visitor);
+
+    alert("Contato registrado com sucesso no banco de dados!");
+
+  } catch (error) {
+    console.error("Erro inesperado ao registrar contato:", error);
+    alert("Ocorreu um erro inesperado ao registrar o contato.");
+
+  } finally {
+    savingContact = false;
+    botao.disabled = false;
+    botao.textContent = "REGISTRAR CONTATO";
   }
-
-  $("contactForm").reset();
-  $("contactDate").value = today();
-
-  await carregarVisitantes();
-
-  const visitor = visitors.find(
-    item => item.id === selectedVisitorId
-  );
-
-  if (visitor) renderHistory(visitor);
-
-  alert("Contato registrado com sucesso no banco de dados!");
 });
 
 function renderHistory(visitor) {
