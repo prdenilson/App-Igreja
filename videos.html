@@ -1,1 +1,381 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vídeos | Ministério Casa de Deus</title>
+
+<style>
+:root {
+  --navy: #10243D;
+  --navy2: #193653;
+  --gold: #D1B16B;
+  --gold-light: #E5CB91;
+  --bg: #F5F3EF;
+  --white: #FFFFFF;
+  --text: #253448;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header {
+  background: var(--navy);
+  color: white;
+  padding: 20px 6%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 4px solid var(--gold);
+}
+
+.identidade {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.identidade img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.identidade h1 {
+  font-size: 19px;
+  letter-spacing: 1px;
+}
+
+.identidade p {
+  color: var(--gold-light);
+  font-size: 12px;
+  margin-top: 5px;
+  letter-spacing: 2px;
+}
+
+.voltar {
+  color: var(--navy);
+  background: var(--gold);
+  padding: 12px 20px;
+  text-decoration: none;
+  font-weight: bold;
+  border-radius: 5px;
+  font-size: 13px;
+}
+
+.hero {
+  background: linear-gradient(120deg, var(--navy), var(--navy2));
+  color: white;
+  text-align: center;
+  padding: 65px 20px;
+}
+
+.hero .etiqueta {
+  color: var(--gold-light);
+  letter-spacing: 4px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.hero h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(30px, 5vw, 46px);
+  margin: 20px 0 14px;
+}
+
+.hero p {
+  color: #D8DFE8;
+  line-height: 1.7;
+  max-width: 620px;
+  margin: auto;
+  font-size: 16px;
+}
+
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 50px 25px 75px;
+}
+
+.destaque {
+  margin-bottom: 55px;
+}
+
+.titulo-secao {
+  margin-bottom: 22px;
+}
+
+.titulo-secao h3 {
+  font-family: Georgia, serif;
+  color: var(--navy);
+  font-size: 28px;
+  margin-bottom: 9px;
+}
+
+.titulo-secao p {
+  color: #687586;
+  font-size: 14px;
+}
+
+.area-video {
+  background: var(--navy);
+  border-radius: 14px;
+  padding: 15px;
+  box-shadow: 0 8px 25px #10243D20;
+}
+
+.video-vazio {
+  aspect-ratio: 16 / 9;
+  background: #0B1929;
+  border: 1px solid #52647A;
+  border-radius: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px;
+}
+
+.play {
+  width: 70px;
+  height: 70px;
+  border: 2px solid var(--gold);
+  color: var(--gold);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 29px;
+  padding-left: 5px;
+  margin-bottom: 18px;
+}
+
+.video-vazio h4 {
+  color: white;
+  font-family: Georgia, serif;
+  font-size: 22px;
+  margin-bottom: 9px;
+}
+
+.video-vazio p {
+  color: #AAB8C8;
+  font-size: 13px;
+}
+
+.categorias {
+  margin-top: 55px;
+}
+
+.grade-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 25px;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 5px 20px #10243D12;
+  border: 1px solid #E8E4DC;
+  transition: transform .2s, box-shadow .2s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 28px #10243D20;
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.card-conteudo {
+  padding: 20px;
+  border-top: 3px solid var(--gold);
+}
+
+.card h4 {
+  color: var(--navy);
+  font-family: Georgia, serif;
+  font-size: 23px;
+  margin-bottom: 8px;
+}
+
+.card p {
+  color: #687586;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.rodape {
+  background: var(--navy);
+  color: white;
+  text-align: center;
+  padding: 30px 20px;
+  border-top: 4px solid var(--gold);
+}
+
+.rodape strong {
+  color: var(--gold-light);
+  letter-spacing: 1px;
+}
+
+.rodape p {
+  color: #C4CED9;
+  font-size: 13px;
+  margin-top: 9px;
+}
+
+@media (max-width: 650px) {
+  header {
+    padding: 16px;
+    flex-wrap: wrap;
+  }
+
+  .identidade h1 {
+    font-size: 15px;
+  }
+
+  .identidade img {
+    width: 48px;
+    height: 48px;
+  }
+
+  .voltar {
+    width: 100%;
+    text-align: center;
+  }
+
+  .hero {
+    padding: 50px 20px;
+  }
+
+  main {
+    padding: 35px 16px 55px;
+  }
+
+  .grade-cards {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .titulo-secao h3 {
+    font-size: 25px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="identidade">
+    <img src="logoigreja.jpeg" alt="Logo Casa de Deus">
+    <div>
+      <h1>MINISTÉRIO CASA DE DEUS</h1>
+      <p>VIDEOTECA</p>
+    </div>
+  </div>
+
+  <a class="voltar" href="index.html">VOLTAR AO INÍCIO</a>
+</header>
+
+<section class="hero">
+  <span class="etiqueta">NOSSA VIDEOTECA</span>
+  <h2>Uma mensagem pode transformar uma vida.</h2>
+  <p>
+    Um espaço para ouvir a Palavra, fortalecer a fé,
+    aprender e permanecer em comunhão com Deus.
+  </p>
+</section>
+
+<main>
+
+  <section class="destaque">
+    <div class="titulo-secao">
+      <h3>Vídeo em destaque</h3>
+      <p>Confira os conteúdos especiais do Ministério Casa de Deus.</p>
+    </div>
+
+    <div class="area-video">
+      <div class="video-vazio">
+        <div class="play">▶</div>
+        <h4>Em breve, novos vídeos</h4>
+        <p>Estamos preparando conteúdos especiais para você.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="categorias">
+    <div class="titulo-secao">
+      <h3>Explore nossos conteúdos</h3>
+      <p>Escolha uma categoria e acompanhe nossas publicações.</p>
+    </div>
+
+    <div class="grade-cards">
+
+      <article class="card">
+        <img src="imagens-videos/card-pregacoes.jpg"
+             alt="Pregações">
+        <div class="card-conteudo">
+          <h4>Pregações</h4>
+          <p>Mensagens e ministrações para edificação da sua fé.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <img src="imagens-videos/card-estudos.jpg"
+             alt="Estudos bíblicos">
+        <div class="card-conteudo">
+          <h4>Estudos</h4>
+          <p>Conteúdos para aprender e aprofundar o conhecimento da Palavra.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <img src="imagens-videos/card-oracoes.jpg"
+             alt="Orações">
+        <div class="card-conteudo">
+          <h4>Oração</h4>
+          <p>Momentos de oração, intercessão e comunhão com Deus.</p>
+        </div>
+      </article>
+
+      <article class="card">
+        <img src="imagens-videos/card-lives.jpg"
+             alt="Transmissões ao vivo">
+        <div class="card-conteudo">
+          <h4>Lives</h4>
+          <p>Transmissões, cultos e encontros especiais.</p>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="rodape">
+  <strong>MINISTÉRIO CASA DE DEUS</strong>
+  <p>Uma casa, uma família, um propósito.</p>
+</footer>
+
+</body>
+</html>
+
