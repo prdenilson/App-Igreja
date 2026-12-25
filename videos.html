@@ -136,42 +136,19 @@ main {
   box-shadow: 0 8px 25px #10243D20;
 }
 
-.video-vazio {
+.video-destaque {
+  width: 100%;
   aspect-ratio: 16 / 9;
-  background: #0B1929;
-  border: 1px solid #52647A;
+  overflow: hidden;
   border-radius: 9px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 20px;
+  background: #0B1929;
 }
 
-.play {
-  width: 70px;
-  height: 70px;
-  border: 2px solid var(--gold);
-  color: var(--gold);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 29px;
-  padding-left: 5px;
-  margin-bottom: 18px;
-}
-
-.video-vazio h4 {
-  color: white;
-  font-family: Georgia, serif;
-  font-size: 22px;
-  margin-bottom: 9px;
-}
-
-.video-vazio p {
-  color: #AAB8C8;
-  font-size: 13px;
+.video-destaque iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
 .categorias {
@@ -314,10 +291,14 @@ main {
     </div>
 
     <div class="area-video">
-      <div class="video-vazio">
-        <div class="play">▶</div>
-        <h4>Em breve, novos vídeos</h4>
-        <p>Estamos preparando conteúdos especiais para você.</p>
+      <div class="video-destaque">
+        <iframe
+          src="https://www.youtube.com/embed/Jm0PO1qdWgs"
+          title="Vídeo em destaque - Ministério Casa de Deus"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen>
+        </iframe>
       </div>
     </div>
   </section>
@@ -331,8 +312,7 @@ main {
     <div class="grade-cards">
 
       <article class="card">
-        <img src="imagens-videos/card-pregacoes.jpg"
-             alt="Pregações">
+        <img src="imagens-videos/card-pregacoes.jpg" alt="Pregações">
         <div class="card-conteudo">
           <h4>Pregações</h4>
           <p>Mensagens e ministrações para edificação da sua fé.</p>
@@ -340,8 +320,7 @@ main {
       </article>
 
       <article class="card">
-        <img src="imagens-videos/card-estudos.jpg"
-             alt="Estudos bíblicos">
+        <img src="imagens-videos/card-estudos.jpg" alt="Estudos bíblicos">
         <div class="card-conteudo">
           <h4>Estudos</h4>
           <p>Conteúdos para aprender e aprofundar o conhecimento da Palavra.</p>
@@ -349,8 +328,7 @@ main {
       </article>
 
       <article class="card">
-        <img src="imagens-videos/card-oracoes.jpg"
-             alt="Orações">
+        <img src="imagens-videos/card-oracoes.jpg" alt="Orações">
         <div class="card-conteudo">
           <h4>Oração</h4>
           <p>Momentos de oração, intercessão e comunhão com Deus.</p>
@@ -358,8 +336,7 @@ main {
       </article>
 
       <article class="card">
-        <img src="imagens-videos/card-lives.jpg"
-             alt="Transmissões ao vivo">
+        <img src="imagens-videos/card-lives.jpg" alt="Transmissões ao vivo">
         <div class="card-conteudo">
           <h4>Lives</h4>
           <p>Transmissões, cultos e encontros especiais.</p>
@@ -378,4 +355,3 @@ main {
 
 </body>
 </html>
-
