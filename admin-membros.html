@@ -410,17 +410,29 @@ footer {
 
 <div id="successModal" class="success-modal" aria-hidden="true">
   <div class="success-modal-content" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+
     <div class="success-icon">✓</div>
 
-    <h2 id="successTitle">Cadastro realizado!</h2>
+    <h2 id="successTitle">Membro cadastrado!</h2>
 
     <p id="successText">
-      O membro foi cadastrado com sucesso no sistema.
+      O cadastro foi realizado e o acesso foi criado com sucesso.
     </p>
+
+    <div class="credentials-box">
+      <p><strong>Nome:</strong> <span id="credentialName"></span></p>
+      <p><strong>Usuário:</strong> <span id="credentialUsername"></span></p>
+      <p><strong>Senha:</strong> <span id="credentialPassword"></span></p>
+    </div>
+
+    <button type="button" id="copyCredentialsButton">
+      COPIAR DADOS DE ACESSO
+    </button>
 
     <button type="button" id="successOkButton">
       OK
     </button>
+
   </div>
 </div>
 
@@ -717,7 +729,11 @@ function limparMensagem() {
   const successModal = document.getElementById("successModal");
 const successOkButton = document.getElementById("successOkButton");
 
-function abrirModalSucesso() {
+function abrirModalSucesso(nome, usuario, senha) {
+  document.getElementById("credentialName").textContent = nome;
+  document.getElementById("credentialUsername").textContent = usuario;
+  document.getElementById("credentialPassword").textContent = senha;
+
   successModal.classList.add("show");
   successModal.setAttribute("aria-hidden", "false");
   successOkButton.focus();
@@ -1174,7 +1190,11 @@ memberForm.addEventListener("submit", async function(event) {
         "Esses recursos serão configurados em outra etapa.";
     }
 
-   abrirModalSucesso();
+abrirModalSucesso(
+  membro.nome,
+  acessoCriado.usuario,
+  acessoCriado.senha
+);
 
   } catch (error) {
     console.error("Erro no cadastro:", error);
