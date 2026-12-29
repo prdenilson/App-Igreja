@@ -862,15 +862,17 @@ function addMinistry() {
       </select>
     </div>
 
-    <div class="field group-field">
-      <label>Nome do Pequeno Grupo</label>
-      <input type="text" class="group-name"
-        placeholder="Informe o nome do Pequeno Grupo">
-      <span class="hint">
-        Informe o nome do grupo do qual o membro participa.
-      </span>
-    </div>
-  `;
+    
+<div class="field group-field" style="display:none;">
+  <label>De qual Pequeno Grupo participa?</label>
+  <select class="group-name">
+    <option value="">Selecione o Pequeno Grupo</option>
+    <option value="Nova Semente">Nova Semente</option>
+    <option value="Aldeota">Aldeota</option>
+    <option value="Florescer">Florescer</option>
+  </select>
+</div>
+
 
   const select = item.querySelector(".ministry-select");
   const groupField = item.querySelector(".group-field");
@@ -889,6 +891,7 @@ function addMinistry() {
 
 addMinistryButton.addEventListener("click", addMinistry);
 
+
 function obterMinisterios() {
   const resultados = [];
   const itens = ministryList.querySelectorAll(".ministry-item");
@@ -898,13 +901,15 @@ function obterMinisterios() {
       item.querySelector(".ministry-select").value;
 
     const nomeGrupo =
-      item.querySelector(".group-name").value.trim();
+      item.querySelector(".group-name").value;
 
-    if (!ministerio) {
-      return;
-    }
+    if (!ministerio) return;
 
-    if (ministerio === "Pequeno Grupo" && nomeGrupo) {
+    if (ministerio === "Pequeno Grupo") {
+      if (!nomeGrupo) {
+        throw new Error("Selecione o Pequeno Grupo do membro.");
+      }
+
       resultados.push("Pequeno Grupo: " + nomeGrupo);
     } else {
       resultados.push(ministerio);
