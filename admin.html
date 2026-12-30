@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -696,15 +695,13 @@
 
         <!-- CARTÃO CLICÁVEL DE MEMBROS -->
 
-        
-<button
-  type="button"
-  class="summary-card"
-  id="abrirListaMembros"
-  aria-controls="janelaMembros"
-  aria-expanded="false"
-  onclick="abrirRelatorioMembros()"
->
+        <button
+          type="button"
+          class="summary-card"
+          id="abrirListaMembros"
+          aria-controls="janelaMembros"
+          aria-expanded="false"
+        >
           <span class="card-icon">👥</span>
 
           <span class="card-content">
@@ -1247,14 +1244,13 @@
     let membrosCarregados = [];
 
 
- 
     // ==========================================
     // ABRIR RELATÓRIO DE MEMBROS
     // ==========================================
 
     async function abrirRelatorioMembros() {
 
-      if (dashboard.style.display === "none") {
+      if (window.getComputedStyle(dashboard).display === "none") {
         return;
       }
 
@@ -1280,7 +1276,8 @@
     // REGISTRAR CLIQUE NO CARTÃO
     // ==========================================
 
-  
+    abrirListaMembros.addEventListener("click", abrirRelatorioMembros);
+
 
     // ==========================================
     // FECHAR RELATÓRIO
@@ -1308,7 +1305,7 @@
 
         const { data, error } = await supabaseClient
           .from("membros")
-          .select('id, nome, telefone, situação, cidade, estado')
+          .select("id, nome, telefone, situação, cidade, estado")
           .order("nome", {
             ascending: true
           });
@@ -1580,8 +1577,6 @@
 
       try {
 
-        // VERIFICAR AUTORIZAÇÃO ADMINISTRATIVA
-
         const { data: autorizado, error: erroAdmin } =
           await supabaseClient.rpc("eh_administrador");
 
@@ -1592,8 +1587,6 @@
           return;
 
         }
-
-        // ATUALIZAR SITUAÇÃO NO SUPABASE
 
         const { error } = await supabaseClient
           .from("membros")
