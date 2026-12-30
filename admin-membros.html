@@ -450,6 +450,15 @@ footer {
                  placeholder="Nome completo do membro">
         </div>
 
+    <div class="field full">
+  <label for="congregacao">Congregação *</label>
+  <select id="congregacao" name="congregacao" required>
+    <option value="">Selecione a congregação</option>
+    <option value="Fortaleza">Casa de Deus – Fortaleza</option>
+    <option value="Chorozinho">Casa de Deus – Chorozinho</option>
+  </select>
+</div>
+        
         <div class="field">
           <label for="nascimento">Data de nascimento *</label>
           <input id="nascimento" name="nascimento" type="date" required>
@@ -1023,13 +1032,16 @@ memberForm.addEventListener("submit", async function(event) {
     return;
   }
 
-  const telefone = somenteNumeros(telefoneInput.value);
+const telefone = somenteNumeros(telefoneInput.value);
 
-  if (telefone.length !== 10 && telefone.length !== 11) {
-    mostrarMensagem(
-      "Informe um telefone válido com DDD. Utilize 10 ou 11 números.",
-      "error"
-    );
+if (telefone && telefone.length !== 10 && telefone.length !== 11) {
+  mostrarMensagem(
+    "Se informar o telefone, utilize DDD e 10 ou 11 números.",
+    "error"
+  );
+  telefoneInput.focus();
+  return;
+}
     telefoneInput.focus();
     return;
   }
@@ -1115,6 +1127,8 @@ memberForm.addEventListener("submit", async function(event) {
     const membro = {
       nome: document.getElementById("nome").value.trim(),
 
+      congregacao: document.getElementById("congregacao").value,
+      
       nascimento: document.getElementById("nascimento").value,
 
       telefone: telefone,
