@@ -1110,18 +1110,19 @@ if (telefone && telefone.length !== 10 && telefone.length !== 11) {
       "info"
     );
 
-    const duplicado = await telefoneJaCadastrado(telefone);
+if (telefone) {
+  const duplicado = await telefoneJaCadastrado(telefone);
 
-    if (duplicado) {
-      mostrarMensagem(
-        "Já existe um membro cadastrado com este telefone. Verifique o número antes de continuar.",
-        "error"
-      );
+  if (duplicado) {
+    mostrarMensagem(
+      "Já existe um membro cadastrado com este telefone. Verifique o número antes de continuar.",
+      "error"
+    );
 
-      telefoneInput.focus();
-      return;
-    }
-
+    telefoneInput.focus();
+    return;
+  }
+}
     // 4. Monta os dados conforme as colunas da tabela membros.
 
     const membro = {
