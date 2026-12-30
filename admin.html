@@ -696,14 +696,15 @@
 
         <!-- CARTÃO CLICÁVEL DE MEMBROS -->
 
-        <button
-          type="button"
-          class="summary-card"
-          id="abrirListaMembros"
-          aria-controls="janelaMembros"
-          aria-expanded="false"
-          onclick="abrirRelatorioMembros()"
-        >
+        
+<button
+  type="button"
+  class="summary-card"
+  id="abrirListaMembros"
+  aria-controls="janelaMembros"
+  aria-expanded="false"
+>
+
           <span class="card-icon">👥</span>
 
           <span class="card-content">
@@ -1250,32 +1251,35 @@
     // ABRIR RELATÓRIO DE MEMBROS
     // ==========================================
 
-    window.abrirRelatorioMembros = async function() {
+   
+async function abrirRelatorioMembros() {
 
-      // Não abrir o relatório se o painel estiver oculto.
-      if (getComputedStyle(dashboard).display === "none") {
-        return;
-      }
+abrirListaMembros.addEventListener(
+  "click",
+  abrirRelatorioMembros
+);
 
-      // Abrir a janela do relatório.
-      janelaMembros.style.display = "block";
+  if (dashboard.style.display === "none") {
+    return;
+  }
 
-      abrirListaMembros.setAttribute("aria-expanded", "true");
+  janelaMembros.style.display = "block";
 
-      pesquisarMembro.value = "";
+  abrirListaMembros.setAttribute("aria-expanded", "true");
 
-      listaMembros.innerHTML =
-        '<p class="estado-lista">Carregando membros...</p>';
+  pesquisarMembro.value = "";
 
-      janelaMembros.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
+  listaMembros.innerHTML =
+    '<p class="estado-lista">Carregando membros...</p>';
 
-      // Carregar os dados sem impedir a abertura da janela.
-      await carregarListaMembros();
+  janelaMembros.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
 
-    };
+  await carregarListaMembros();
+
+}
 
 
     // ==========================================
