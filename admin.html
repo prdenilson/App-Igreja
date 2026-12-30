@@ -262,7 +262,7 @@
       margin-top: 7px;
     }
 
-    .summary-card-link {
+   .summary-card-link {
   display: flex;
   align-items: center;
   gap: 15px;
@@ -271,16 +271,16 @@
   text-align: left;
   color: var(--texto);
   text-decoration: none;
-  cursor: pointer;
+  cursor: pointer !important;
   position: relative;
-  z-index: 2;
-  pointer-events: auto;
+  z-index: 10;
   transition: 0.2s;
 }
 
 .summary-card-link:hover {
   transform: translateY(-3px);
   box-shadow: 0 8px 20px rgba(16,36,61,0.10);
+  border-color: var(--dourado);
 }
 
 .summary-card-link:focus-visible {
