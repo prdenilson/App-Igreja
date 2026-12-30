@@ -262,37 +262,35 @@
       margin-top: 7px;
     }
 
-    button.summary-card {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-      width: 100%;
-      font-family: Arial, sans-serif;
-      text-align: left;
-      color: var(--texto);
-      cursor: pointer;
-      appearance: none;
-      -webkit-appearance: none;
-      position: relative;
-      z-index: 2;
-      pointer-events: auto;
-      transition: 0.2s;
-    }
+    .summary-card-link {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  font-family: Arial, sans-serif;
+  text-align: left;
+  color: var(--texto);
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+  transition: 0.2s;
+}
 
-    button.summary-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 20px rgba(16,36,61,0.10);
-    }
+.summary-card-link:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(16,36,61,0.10);
+}
 
-    button.summary-card:focus-visible {
-      outline: 3px solid var(--dourado);
-      outline-offset: 3px;
-    }
+.summary-card-link:focus-visible {
+  outline: 3px solid var(--dourado);
+  outline-offset: 3px;
+}
 
-    button.summary-card:active {
-      transform: scale(0.98);
-    }
-
+.summary-card-link:active {
+  transform: scale(0.98);
+}
     .card-icon {
       font-size: 25px;
       flex-shrink: 0;
@@ -674,25 +672,25 @@
 
       <section class="summary">
 
-        <button
-          type="button"
-          class="summary-card"
-          id="abrirListaMembros"
-          aria-controls="janelaMembros"
-          aria-expanded="false"
-          onclick="window.abrirRelatorioMembros()"
-        >
-          <span class="card-icon">👥</span>
+       <a
+  href="#janelaMembros"
+  class="summary-card summary-card-link"
+  id="abrirListaMembros"
+  aria-controls="janelaMembros"
+  aria-expanded="false"
+  onclick="window.abrirRelatorioMembros(); return false;"
+>
+  <span class="card-icon">👥</span>
 
-          <span class="card-content">
-            <span class="card-title">Membros cadastrados</span>
-            <span class="card-value" id="totalMembros">...</span>
+  <span class="card-content">
+    <span class="card-title">Membros cadastrados</span>
+    <span class="card-value" id="totalMembros">...</span>
 
-            <span class="card-hint">
-              Clique para consultar e gerenciar
-            </span>
-          </span>
-        </button>
+    <span class="card-hint">
+      Clique para consultar e gerenciar
+    </span>
+  </span>
+</a>
 
 
         <div class="summary-card">
