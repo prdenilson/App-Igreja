@@ -231,7 +231,7 @@
 
     .summary {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 15px;
       margin-bottom: 35px;
     }
@@ -242,6 +242,7 @@
       border-radius: 12px;
       border: 1px solid #E2E6EA;
       border-top: 4px solid var(--dourado);
+      min-width: 0;
     }
 
     .summary-card span {
@@ -264,14 +265,24 @@
     /* CARTÃO CLICÁVEL DE MEMBROS */
 
     button.summary-card {
+      display: flex;
+      align-items: center;
+      gap: 15px;
       width: 100%;
       font-family: Arial, sans-serif;
       text-align: left;
-      cursor: pointer;
       color: var(--texto);
+      cursor: pointer;
       appearance: none;
       -webkit-appearance: none;
+      position: relative;
+      z-index: 2;
+      pointer-events: auto;
       transition: 0.2s;
+    }
+
+    button.summary-card h3 {
+      margin-top: 0;
     }
 
     button.summary-card:hover {
@@ -282,6 +293,10 @@
     button.summary-card:focus-visible {
       outline: 3px solid var(--dourado);
       outline-offset: 3px;
+    }
+
+    button.summary-card:active {
+      transform: scale(0.98);
     }
 
     .section-title {
@@ -613,6 +628,7 @@
 
     </section>
 
+
     <!-- PAINEL ADMINISTRATIVO -->
 
     <section id="dashboard">
@@ -645,6 +661,7 @@
 
       </section>
 
+
       <!-- CARTÕES DE RESUMO -->
 
       <section class="summary">
@@ -655,6 +672,7 @@
           id="abrirListaMembros"
           aria-controls="janelaMembros"
           aria-expanded="false"
+          onclick="abrirRelatorioMembros()"
         >
           <span>👥</span>
 
@@ -669,6 +687,7 @@
           </div>
         </button>
 
+
         <div class="summary-card">
 
           <span>🙋</span>
@@ -679,6 +698,7 @@
           </div>
 
         </div>
+
 
         <div class="summary-card">
 
@@ -692,6 +712,7 @@
         </div>
 
       </section>
+
 
       <!-- RELATÓRIO DE MEMBROS -->
 
@@ -742,6 +763,7 @@
         </div>
 
       </section>
+
 
       <!-- MÓDULOS DE GESTÃO -->
 
@@ -809,6 +831,7 @@
 
   </main>
 
+
   <footer class="footer">
 
     <strong>MINISTÉRIO CASA DE DEUS</strong>
@@ -816,6 +839,7 @@
     <p>Gestão e organização da igreja</p>
 
   </footer>
+
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -842,13 +866,9 @@
     // ==========================================
 
     const loginArea = document.getElementById("loginArea");
-
     const dashboard = document.getElementById("dashboard");
-
     const loginForm = document.getElementById("loginForm");
-
     const loginButton = document.getElementById("loginButton");
-
     const loginMessage = document.getElementById("loginMessage");
 
     const abrirListaMembros =
@@ -891,6 +911,8 @@
       dashboard.style.display = "none";
 
       janelaMembros.style.display = "none";
+
+      abrirListaMembros.setAttribute("aria-expanded", "false");
 
     }
 
@@ -1193,11 +1215,15 @@
     let membrosCarregados = [];
 
 
-    // ABRIR RELATÓRIO
+    // ==========================================
+    // ABRIR RELATÓRIO DE MEMBROS
+    // ==========================================
 
-    abrirListaMembros.addEventListener("click", async function() {
+    window.abrirRelatorioMembros = async function() {
 
-      if (dashboard.style.display === "none") return;
+      if (dashboard.style.display === "none") {
+        return;
+      }
 
       janelaMembros.style.display = "block";
 
@@ -1215,10 +1241,12 @@
 
       await carregarListaMembros();
 
-    });
+    };
 
 
+    // ==========================================
     // FECHAR RELATÓRIO
+    // ==========================================
 
     fecharListaMembros.addEventListener("click", function() {
 
@@ -1241,17 +1269,11 @@
       try {
 
         const { data, error } = await supabaseClient
-
           .from("membros")
-
-          .select(
-            'id, nome, telefone, situação, cidade, estado'
-          )
-
+          .select('id, nome, telefone, situação, cidade, estado')
           .order("nome", {
             ascending: true
           });
-
 
         if (error) {
 
@@ -1269,19 +1291,14 @@
 
         }
 
-
         membrosCarregados = data || [];
-
 
         document.getElementById("totalMembros").textContent =
           membrosCarregados.length;
 
-
         atualizarResumoMembros(membrosCarregados);
 
-
         exibirMembros(membrosCarregados);
-
 
       } catch (error) {
 
@@ -1383,7 +1400,6 @@
 
       }
 
-
       listaMembros.innerHTML = membros.map(function(membro) {
 
         const ativo = membroEstaAtivo(membro);
@@ -1392,7 +1408,6 @@
           membro.cidade,
           membro.estado
         ].filter(Boolean).join(" - ");
-
 
         return `
 
@@ -1421,7 +1436,6 @@
               </strong>
 
             </div>
-
 
             <div class="membro-acoes">
 
@@ -1495,11 +1509,9 @@
 
       if (!botao || botao.disabled) return;
 
-
       const id = botao.dataset.id;
 
       const acao = botao.dataset.acao;
-
 
       const membro = membrosCarregados.find(function(item) {
 
@@ -1515,10 +1527,8 @@
 
       }
 
-
       const novaSituacao =
         acao === "ativar" ? "Ativo" : "Inativo";
-
 
       const confirmado = confirm(
         `Deseja realmente ${acao} o membro ${membro.nome}?`
@@ -1526,11 +1536,9 @@
 
       if (!confirmado) return;
 
-
       botao.disabled = true;
 
       botao.textContent = "AGUARDE...";
-
 
       try {
 
@@ -1538,7 +1546,6 @@
 
         const { data: autorizado, error: erroAdmin } =
           await supabaseClient.rpc("eh_administrador");
-
 
         if (erroAdmin || autorizado !== true) {
 
@@ -1548,19 +1555,14 @@
 
         }
 
-
         // ATUALIZAR SITUAÇÃO NO SUPABASE
 
         const { error } = await supabaseClient
-
           .from("membros")
-
           .update({
             "situação": novaSituacao
           })
-
           .eq("id", id);
-
 
         if (error) {
 
@@ -1574,26 +1576,17 @@
 
         }
 
-
         alert(
           `Membro ${acao === "ativar" ? "ativado" : "desativado"} com sucesso!`
         );
 
-
-        // RECARREGAR DADOS
-
         await carregarListaMembros();
-
-
-        // PRESERVAR PESQUISA
 
         pesquisarMembro.dispatchEvent(
           new Event("input")
         );
 
-
         await carregarTotalMembros();
-
 
       } catch (error) {
 
@@ -1625,7 +1618,6 @@
       const { data, error } =
         await supabaseClient.auth.getSession();
 
-
       if (error) {
 
         mostrarMensagem(
@@ -1636,7 +1628,6 @@
         return;
 
       }
-
 
       await verificarAdministrador(data.session);
 
