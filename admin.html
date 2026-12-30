@@ -703,8 +703,8 @@
   id="abrirListaMembros"
   aria-controls="janelaMembros"
   aria-expanded="false"
+  onclick="abrirRelatorioMembros()"
 >
-
           <span class="card-icon">👥</span>
 
           <span class="card-content">
@@ -1280,12 +1280,7 @@
     // REGISTRAR CLIQUE NO CARTÃO
     // ==========================================
 
-    abrirListaMembros.style.cursor = "pointer";
-
-    abrirListaMembros.addEventListener("click", function() {
-      abrirRelatorioMembros();
-    });
-
+  
 
     // ==========================================
     // FECHAR RELATÓRIO
