@@ -451,13 +451,18 @@
 
       <section class="summary">
 
-        <div class="summary-card">
-          <span>👥</span>
-          <div>
-            <h3>Membros cadastrados</h3>
-            <strong id="totalMembros">...</strong>
-          </div>
-        </div>
+        
+<button type="button" class="summary-card" id="abrirListaMembros" style="cursor:pointer;text-align:left;width:100%;font-family:Arial,sans-serif;">
+  <span>👥</span>
+  <div>
+    <h3>Membros cadastrados</h3>
+    <strong id="totalMembros">...</strong>
+    <small style="display:block;color:#77818C;margin-top:5px;">
+      Clique para gerenciar os membros
+    </small>
+  </div>
+</button>
+
 
         <div class="summary-card">
           <span>🙋</span>
@@ -477,6 +482,35 @@
 
       </section>
 
+
+<!-- JANELA DE GERENCIAMENTO DE MEMBROS -->
+<section id="janelaMembros" style="display:none;background:white;padding:25px;border-radius:12px;border:1px solid #E2E6EA;margin-bottom:30px;">
+
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+    <h2 style="color:#10243D;font-family:Georgia,serif;">
+      Membros cadastrados
+    </h2>
+
+    <button type="button" id="fecharListaMembros" style="background:#10243D;color:white;border:none;padding:10px 16px;border-radius:6px;cursor:pointer;">
+      FECHAR
+    </button>
+  </div>
+
+  <input
+    type="search"
+    id="pesquisarMembro"
+    placeholder="Pesquisar membro pelo nome..."
+    style="width:100%;padding:13px;border:1px solid #D9DEE4;border-radius:7px;font-size:14px;margin-bottom:18px;"
+  >
+
+  <div id="listaMembros">
+    <p style="color:#77818C;">Carregando membros...</p>
+  </div>
+
+</section>
+<!-- FIM DA JANELA DE GERENCIAMENTO -->
+
+      
       <h2 class="section-title">Gestão da igreja</h2>
 
       <section class="modules">
@@ -703,6 +737,185 @@
       mostrarMensagem("Você saiu da área administrativa.", "success");
     });
 
+
+// ============================================
+// GERENCIAMENTO DE MEMBROS
+// ============================================
+
+const abrirListaMembros = document.getElementById("abrirListaMembros");
+const fecharListaMembros = document.getElementById("fecharListaMembros");
+const janelaMembros = document.getElementById("janelaMembros");
+const listaMembros = document.getElementById("listaMembros");
+const pesquisarMembro = document.getElementById("pesquisarMembro");
+
+let membrosCarregados = [];
+
+abrirListaMembros.addEventListener("click", async function() {
+  janelaMembros.style.display = "block";
+  janelaMembros.scrollIntoView({ behavior: "smooth" });
+  pesquisarMembro.value = "";
+  await carregarListaMembros();
+});
+
+fecharListaMembros.addEventListener("click", function() {
+  janelaMembros.style.display = "none";
+});
+
+async function carregarListaMembros() {
+  listaMembros.innerHTML = "<p>Carregando membros...</p>";
+
+  const { data, error } = await supabaseClient
+    .from("membros")
+    .select("id, nome, telefone, congregacao, situacao")
+    .order("nome", { ascending: true });
+
+  if (error) {
+    console.error("Erro ao carregar membros:", error);
+    listaMembros.innerHTML =
+      "<p style='color:#A52C2C;'>Erro ao carregar os membros. Verifique as permissões do Supabase.</p>";
+    return;
+  }
+
+  membrosCarregados = data || [];
+
+  document.getElementById("totalMembros").textContent =
+    membrosCarregados.length;
+
+  exibirMembros(membrosCarregados);
+}
+
+function escaparHTML(valor) {
+  return String(valor ?? "").replace(/[&<>"']/g, function(caractere) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[caractere];
+  });
+}
+
+function exibirMembros(membros) {
+  if (!membros.length) {
+    listaMembros.innerHTML =
+      "<p style='color:#77818C;'>Nenhum membro encontrado.</p>";
+    return;
+  }
+
+  listaMembros.innerHTML = membros.map(membro => {
+    const ativo = membro.situacao === "Ativo";
+
+    return `
+      <div style="background:#F7F8FA;border:1px solid #E2E6EA;border-radius:9px;padding:17px;margin-bottom:12px;">
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+
+          <div>
+            <strong style="color:#10243D;font-size:15px;">
+              ${escaparHTML(membro.nome)}
+            </strong>
+
+            <p style="font-size:12px;color:#77818C;margin-top:6px;">
+              Congregação: ${escaparHTML(membro.congregacao || "Não informada")}
+            </p>
+
+            <p style="font-size:12px;color:#77818C;margin-top:4px;">
+              Telefone: ${escaparHTML(membro.telefone || "Não informado")}
+            </p>
+          </div>
+
+          <strong style="color:${ativo ? "#246B37" : "#A52C2C"};font-size:12px;">
+            ${ativo ? "ATIVO" : "INATIVO"}
+          </strong>
+
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:15px;">
+
+          <button type="button"
+            data-acao="ativar"
+            data-id="${escaparHTML(membro.id)}"
+            ${ativo ? "disabled" : ""}
+            style="background:#246B37;color:white;border:0;padding:9px 13px;border-radius:5px;cursor:pointer;">
+            ATIVAR
+          </button>
+
+          <button type="button"
+            data-acao="desativar"
+            data-id="${escaparHTML(membro.id)}"
+            ${!ativo ? "disabled" : ""}
+            style="background:#A56A16;color:white;border:0;padding:9px 13px;border-radius:5px;cursor:pointer;">
+            DESATIVAR
+          </button>
+
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// PESQUISAR MEMBROS
+
+pesquisarMembro.addEventListener("input", function() {
+  const pesquisa = this.value.trim().toLowerCase();
+
+  const filtrados = membrosCarregados.filter(membro =>
+    String(membro.nome || "").toLowerCase().includes(pesquisa)
+  );
+
+  exibirMembros(filtrados);
+});
+
+// ATIVAR E DESATIVAR
+
+listaMembros.addEventListener("click", async function(event) {
+  const botao = event.target.closest("button[data-acao]");
+
+  if (!botao) return;
+
+  const id = botao.dataset.id;
+  const acao = botao.dataset.acao;
+
+  const novaSituacao = acao === "ativar" ? "Ativo" : "Inativo";
+
+  const confirmado = confirm(
+    `Deseja realmente ${acao} este membro?`
+  );
+
+  if (!confirmado) return;
+
+  botao.disabled = true;
+
+  const { data: autorizado, error: erroAdmin } =
+    await supabaseClient.rpc("eh_administrador");
+
+  if (erroAdmin || autorizado !== true) {
+    alert("Ação não autorizada.");
+    botao.disabled = false;
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("membros")
+    .update({ situacao: novaSituacao })
+    .eq("id", id);
+
+  if (error) {
+    console.error("Erro ao atualizar membro:", error);
+    alert("Não foi possível atualizar a situação do membro.");
+    botao.disabled = false;
+    return;
+  }
+
+  await carregarListaMembros();
+
+  pesquisarMembro.dispatchEvent(new Event("input"));
+
+  alert(`Membro ${acao === "ativar" ? "ativado" : "desativado"} com sucesso!`);
+});
+
+    
     async function iniciarPainel() {
       mostrarLogin();
 
