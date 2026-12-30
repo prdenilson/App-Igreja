@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -19,9 +19,7 @@
   --amarelo-borda: #c69a24;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -60,6 +58,54 @@ body {
   margin: 0;
 }
 
+.instrucoes {
+  background: #f7f8fa;
+  border-left: 4px solid var(--dourado);
+  padding: 20px;
+  border-radius: 8px;
+  line-height: 1.7;
+  margin-bottom: 25px;
+}
+
+.instrucoes h2 {
+  color: var(--azul);
+  font-size: 19px;
+  margin-top: 0;
+}
+
+.instrucoes ul {
+  padding-left: 22px;
+  margin-bottom: 0;
+}
+
+.escala-inicial {
+  background: #fff;
+  border: 1px solid #e1e5eb;
+  border-radius: 8px;
+  padding: 15px;
+  margin-top: 18px;
+  line-height: 1.8;
+}
+
+.botao-iniciar {
+  width: 100%;
+  background: var(--azul);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 17px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.botao-iniciar:hover,
+.botao-proximo:hover,
+.botao-finalizar:hover {
+  background: var(--azul-claro);
+}
+
 .progresso-info {
   display: flex;
   justify-content: space-between;
@@ -95,7 +141,7 @@ body {
   color: var(--azul);
   font-size: 21px;
   line-height: 1.5;
-  min-height: 95px;
+  min-height: 110px;
   margin: 0 0 25px;
 }
 
@@ -114,7 +160,6 @@ body {
   color: var(--azul);
   font-size: 25px;
   font-weight: bold;
-  transition: .2s;
 }
 
 .opcao:hover {
@@ -135,7 +180,7 @@ body {
   border-radius: 8px;
   color: #586474;
   font-size: 13px;
-  line-height: 1.6;
+  line-height: 1.8;
 }
 
 .navegacao {
@@ -177,17 +222,7 @@ body {
   flex: 1;
 }
 
-.botao-imprimir {
-  background: var(--azul);
-  color: #fff;
-}
-
-.botao-refazer {
-  background: #e8ebef;
-  color: #344054;
-}
-
-#resultado {
+#questionario, #resultado {
   display: none;
 }
 
@@ -250,11 +285,6 @@ body {
   border-bottom: 2px solid var(--amarelo-borda);
 }
 
-.tabela tr.destaque-verde td:first-child,
-.tabela tr.destaque-amarelo td:first-child {
-  font-weight: bold;
-}
-
 .legenda-destaques {
   display: flex;
   flex-wrap: wrap;
@@ -294,37 +324,39 @@ body {
   flex: 1;
 }
 
+.botao-imprimir {
+  background: var(--azul);
+  color: #fff;
+}
+
+.botao-refazer {
+  background: #e8ebef;
+  color: #344054;
+}
+
 @media (max-width: 520px) {
-  body {
-    padding: 10px;
-  }
+  body { padding: 10px; }
 
   .container {
     margin: 10px auto;
     padding: 20px 16px;
   }
 
-  .cabecalho h1 {
-    font-size: 21px;
-  }
+  .cabecalho h1 { font-size: 21px; }
 
   .pergunta-texto {
     font-size: 19px;
-    min-height: 120px;
+    min-height: 130px;
   }
 
-  .opcoes {
-    gap: 7px;
-  }
+  .opcoes { gap: 7px; }
 
   .opcao {
     min-height: 65px;
     font-size: 22px;
   }
 
-  .botao {
-    padding: 13px 14px;
-  }
+  .botao { padding: 13px 14px; }
 }
 
 @media print {
@@ -340,34 +372,22 @@ body {
     box-shadow: none;
   }
 
-  #questionario,
-  .acoes-resultado,
+  #inicio, #questionario, .acoes-resultado,
   .resultado-aviso {
     display: none !important;
   }
 
-  #resultado {
-    display: block !important;
-  }
+  #resultado { display: block !important; }
 
-  .tabela-wrapper {
-    overflow: visible;
-  }
+  .tabela-wrapper { overflow: visible; }
 
   .tabela {
     min-width: 0;
     font-size: 12px;
   }
 
-  .tabela th,
-  .tabela td {
+  .tabela th, .tabela td {
     padding: 9px 5px;
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
-
-  .tabela tr.destaque-verde td,
-  .tabela tr.destaque-amarelo td {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
@@ -381,14 +401,48 @@ body {
 
   <header class="cabecalho">
     <h1>Teste de Dons Ministeriais e de Serviço</h1>
-    <p>Responda às perguntas com sinceridade. Escolha uma opção para cada pergunta.</p>
+    <p>Uma reflexão pessoal sobre suas características e disposição para servir.</p>
   </header>
+
+  <section id="inicio">
+
+    <div class="instrucoes">
+      <h2>Orientações para realizar o teste</h2>
+
+      <p>
+        Este teste é composto por 45 afirmações. Leia cada uma com atenção
+        e responda de maneira sincera, considerando sua realidade e suas
+        experiências pessoais.
+      </p>
+
+      <ul>
+        <li>Responda sem pressa e sem se preocupar em dar uma resposta que pareça ideal.</li>
+        <li>Não existem respostas certas ou erradas.</li>
+        <li>Escolha apenas uma opção para cada afirmação.</li>
+        <li>Você poderá voltar às afirmações anteriores e alterar suas respostas.</li>
+        <li>Ao concluir, será apresentada uma tabela com todas as suas respostas e as respectivas somas.</li>
+      </ul>
+
+      <div class="escala-inicial">
+        <strong>Como responder:</strong><br>
+        <strong>0</strong> – Nunca ou quase nunca<br>
+        <strong>1</strong> – Poucas vezes<br>
+        <strong>2</strong> – Algumas vezes<br>
+        <strong>3</strong> – Frequentemente ou quase sempre
+      </div>
+    </div>
+
+    <button class="botao-iniciar" id="iniciar" type="button">
+      INICIAR TESTE
+    </button>
+
+  </section>
 
   <section id="questionario">
 
     <div class="progresso-info">
-      <span id="contador">Pergunta 1 de 45</span>
-      <span id="percentual">0% concluído</span>
+      <span id="contador">Afirmação 1 de 45</span>
+      <span id="percentual">0% respondido</span>
     </div>
 
     <div class="progresso-fundo">
@@ -407,7 +461,7 @@ body {
     </div>
 
     <div class="legenda">
-      <strong>Escala de respostas:</strong><br>
+      <strong>Escolha uma opção:</strong><br>
       0 – Nunca ou quase nunca<br>
       1 – Poucas vezes<br>
       2 – Algumas vezes<br>
@@ -423,7 +477,7 @@ body {
         Próxima
       </button>
 
-      <button class="botao botao-finalizar" id="finalizar" type="button" hidden>
+      <button class="botao botao-finalizar" id="finalizar" type="button" hidden disabled>
         Finalizar teste
       </button>
     </div>
@@ -481,10 +535,8 @@ body {
 </div>
 
 <script>
-/* =====================================================
-   1. TABELA DE CORRESPONDÊNCIA DOS 45 ITENS
-   NÃO ALTERAR ESTA DISTRIBUIÇÃO.
-===================================================== */
+
+/* DISTRIBUIÇÃO ORIGINAL DOS 45 ITENS */
 
 const TABELA_DONS = {
   A: [1, 10, 19, 28, 37],
@@ -498,6 +550,8 @@ const TABELA_DONS = {
   T: [9, 18, 27, 36, 45]
 };
 
+/* NOMES DAS CATEGORIAS */
+
 const NOMES_DONS = {
   A: "Categoria A",
   B: "Categoria B",
@@ -510,68 +564,64 @@ const NOMES_DONS = {
   T: "Categoria T"
 };
 
-/* =====================================================
-   2. CADASTRO DAS 45 PERGUNTAS
-   INSIRA O TEXTO ORIGINAL NO CAMPO texto.
-===================================================== */
+/* 45 AFIRMAÇÕES ORIGINAIS */
 
 const PERGUNTAS = [
-  { numero: 1, texto: "" },
-  { numero: 2, texto: "" },
-  { numero: 3, texto: "" },
-  { numero: 4, texto: "" },
-  { numero: 5, texto: "" },
-  { numero: 6, texto: "" },
-  { numero: 7, texto: "" },
-  { numero: 8, texto: "" },
-  { numero: 9, texto: "" },
-  { numero: 10, texto: "" },
-  { numero: 11, texto: "" },
-  { numero: 12, texto: "" },
-  { numero: 13, texto: "" },
-  { numero: 14, texto: "" },
-  { numero: 15, texto: "" },
-  { numero: 16, texto: "" },
-  { numero: 17, texto: "" },
-  { numero: 18, texto: "" },
-  { numero: 19, texto: "" },
-  { numero: 20, texto: "" },
-  { numero: 21, texto: "" },
-  { numero: 22, texto: "" },
-  { numero: 23, texto: "" },
-  { numero: 24, texto: "" },
-  { numero: 25, texto: "" },
-  { numero: 26, texto: "" },
-  { numero: 27, texto: "" },
-  { numero: 28, texto: "" },
-  { numero: 29, texto: "" },
-  { numero: 30, texto: "" },
-  { numero: 31, texto: "" },
-  { numero: 32, texto: "" },
-  { numero: 33, texto: "" },
-  { numero: 34, texto: "" },
-  { numero: 35, texto: "" },
-  { numero: 36, texto: "" },
-  { numero: 37, texto: "" },
-  { numero: 38, texto: "" },
-  { numero: 39, texto: "" },
-  { numero: 40, texto: "" },
-  { numero: 41, texto: "" },
-  { numero: 42, texto: "" },
-  { numero: 43, texto: "" },
-  { numero: 44, texto: "" },
-  { numero: 45, texto: "" }
+  { numero: 1, texto: "Gosto de apresentar a verdade de Deus numa forma interessante e entusiasta." },
+  { numero: 2, texto: "Estou sempre pronto para colocar em posição secundária meu conforto pessoal a fim de que as necessidades alheias sejam satisfeitas." },
+  { numero: 3, texto: "Tenho facilidade para explorar a verdade de um texto dentro do seu contexto." },
+  { numero: 4, texto: "Procuro incentivar individualmente os que vacilam e tem problemas espirituais." },
+  { numero: 5, texto: "Administro meu dinheiro, mesmo quando pouco, de modo a separar uma quantia generosa para o trabalho de Deus." },
+  { numero: 6, texto: "Acho fácil delegar responsabilidades e preparar outras pessoas para realizações no campo espiritual." },
+  { numero: 7, texto: "Sou muito sensível às necessidades dos outros." },
+  { numero: 8, texto: "Acho fácil falar de Jesus para não crentes." },
+  { numero: 9, texto: "Gosto de acompanhar cristãos para ajudá-los no seu crescimento espiritual." },
+  { numero: 10, texto: "Quando tento persuadir pessoas a respeito de suas reais motivações, faço-o de modo muito convincente." },
+  { numero: 11, texto: "Consigo levar pessoas a se sentirem à vontade na minha presença." },
+  { numero: 12, texto: "Sinto grande impulso para descobrir conceitos bíblicos e repassá-los a outros." },
+  { numero: 13, texto: "Sempre estou interessado e procuro ajudar o crescimento espiritual das pessoas e levá-las a serem ativas na obra de Deus." },
+  { numero: 14, texto: "Alegro-me em dar recursos materiais, de sorte que a obra do Senhor possa ser promovida." },
+  { numero: 15, texto: "Sou eficiente em supervisionar as atividades dos outros." },
+  { numero: 16, texto: "Gosto de visitar pessoas hospitalizadas ou que não podem sair de casa." },
+  { numero: 17, texto: "Já tive experiências de levar outros à fé em Jesus." },
+  { numero: 18, texto: "Tenho experiência de levar cristãos a permanecerem firmes na fé devido ao meu acompanhamento." },
+  { numero: 19, texto: "Posso apresentar a Palavra de Deus a uma congregação de pessoas com clareza a ponto de serem trazidas à luz verdades escondidas." },
+  { numero: 20, texto: "Sinto-me feliz quando solicitado a dar assistência a outros na obra do Senhor sem necessariamente ser indicado para um posto de liderança." },
+  { numero: 21, texto: "Sou muito interessado em apresentar conceitos bíblicos de modo bem claro, dando especial atenção a definição de palavras importantes no texto." },
+  { numero: 22, texto: "Sinto-me feliz por poder tratar as pessoas feridas espiritualmente." },
+  { numero: 23, texto: "Não tenho nenhum problema em confiar os meus recursos a outros para a obra do ministério." },
+  { numero: 24, texto: "Posso planejar as ações de outras pessoas, com calma, e dar-lhes os detalhes que as capacitem a trabalhar com eficiência." },
+  { numero: 25, texto: "Tenho grande interesse pelos que se acham envolvidos em dificuldades." },
+  { numero: 26, texto: "Considero um grande problema o fato de muitos cristãos não falarem aos outros da sua fé em Jesus." },
+  { numero: 27, texto: "Preocupo-me com o fato de que muitos cristãos não receberem um acompanhamento na sua vida pessoal e espiritual." },
+  { numero: 28, texto: "Esforço-me grandemente para obter resultados, sempre que apresento as verdades da Palavra de Deus." },
+  { numero: 29, texto: "Sinto-me bem quando proporciono um agradável acolhimento aos hóspedes." },
+  { numero: 30, texto: "Sou diligente em meu estudo da Bíblia e dispenso cuidadosa atenção à necessária pesquisa, não apenas para mostrar sabedoria, mas porque eu gosto." },
+  { numero: 31, texto: "Julgo poder ajudar os que têm necessidades de aconselhamento sobre problemas pessoais." },
+  { numero: 32, texto: "Preocupo-me em saber que o trabalho de assistência social está sendo suprido de recursos." },
+  { numero: 33, texto: "Procuro estar ciente dos recursos disponíveis para a execução das tarefas que tenho que realizar." },
+  { numero: 34, texto: "Sinto-me feliz quando consigo atingir pessoas geralmente esquecidas pelos outros." },
+  { numero: 35, texto: "Para mim é fácil perceber quando uma pessoa está aberta a aceitar o evangelho." },
+  { numero: 36, texto: "É fácil, para mim, acompanhar pessoalmente um grupo de cristãos e me empenhar pela sua unidade." },
+  { numero: 37, texto: "Verifico que minha pregação leva pessoas a um ponto de decisão definido." },
+  { numero: 38, texto: "Gosto de aliviar a carga das pessoas que ocupam uma posição-chave, de sorte que possam esforçar-se mais em tarefas a elas concernentes." },
+  { numero: 39, texto: "Posso explicar bem como a Bíblia mantém sua unidade." },
+  { numero: 40, texto: "Sou agudamente consciente das coisas que impedem as pessoas em seu desenvolvimento espiritual e anseio por ajudá-las a vencer seus problemas." },
+  { numero: 41, texto: "Sou cuidadoso com a questão de dinheiro e oro continuamente acerca de sua distribuição adequada na obra do Senhor." },
+  { numero: 42, texto: "Tenho objetivos bem definidos e consigo levar outros a assumirem meus objetivos." },
+  { numero: 43, texto: "Posso relacionar-me com outras pessoas emocionalmente e me disponho a ajudá-las quando for necessário." },
+  { numero: 44, texto: "Estou disposto a freqüentar um curso preparatório para o evangelismo." },
+  { numero: 45, texto: "Estou disposto a assumir a responsabilidade por um grupo de irmãos." }
 ];
 
-/* =====================================================
-   3. VARIÁVEIS E ELEMENTOS
-===================================================== */
+/* ELEMENTOS E ESTADO */
 
 const CHAVE_SALVAMENTO = "teste_dons_ministeriais_v1";
 
 let indiceAtual = 0;
 let respostas = {};
 
+const inicio = document.getElementById("inicio");
 const questionario = document.getElementById("questionario");
 const resultado = document.getElementById("resultado");
 const numeroPergunta = document.getElementById("numeroPergunta");
@@ -583,18 +633,13 @@ const botaoVoltar = document.getElementById("voltar");
 const botaoProximo = document.getElementById("proximo");
 const botaoFinalizar = document.getElementById("finalizar");
 
-/* =====================================================
-   4. SALVAMENTO AUTOMÁTICO NO NAVEGADOR
-===================================================== */
+/* SALVAR PROGRESSO NO NAVEGADOR */
 
 function salvarRespostas() {
   try {
     localStorage.setItem(
       CHAVE_SALVAMENTO,
-      JSON.stringify({
-        respostas,
-        indiceAtual
-      })
+      JSON.stringify({ respostas, indiceAtual })
     );
   } catch (erro) {
     console.warn("Não foi possível salvar o progresso.", erro);
@@ -604,7 +649,6 @@ function salvarRespostas() {
 function recuperarRespostas() {
   try {
     const salvo = localStorage.getItem(CHAVE_SALVAMENTO);
-
     if (!salvo) return;
 
     const dados = JSON.parse(salvo);
@@ -626,29 +670,35 @@ function recuperarRespostas() {
   }
 }
 
-/* =====================================================
-   5. EXIBIR PERGUNTA ATUAL
-===================================================== */
+/* INICIAR TESTE */
+
+document.getElementById("iniciar").addEventListener("click", () => {
+  inicio.style.display = "none";
+  questionario.style.display = "block";
+  exibirPergunta();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* MOSTRAR UMA AFIRMAÇÃO POR VEZ */
 
 function exibirPergunta() {
   const pergunta = PERGUNTAS[indiceAtual];
 
   numeroPergunta.textContent =
-    "PERGUNTA " + pergunta.numero;
+    "AFIRMAÇÃO " + pergunta.numero;
 
-  textoPergunta.textContent =
-    pergunta.texto.trim() || "Texto da pergunta " +
-    pergunta.numero + " ainda não foi inserido.";
+  textoPergunta.textContent = pergunta.texto;
 
   contador.textContent =
-    "Pergunta " + (indiceAtual + 1) +
-    " de " + PERGUNTAS.length;
+    "Afirmação " + (indiceAtual + 1) + " de 45";
+
+  const quantidadeRespondida = Object.keys(respostas).length;
 
   const porcentagem = Math.round(
-    (Object.keys(respostas).length / PERGUNTAS.length) * 100
+    (quantidadeRespondida / PERGUNTAS.length) * 100
   );
 
-  percentual.textContent = porcentagem + "% concluído";
+  percentual.textContent = porcentagem + "% respondido";
   barra.style.width =
     ((indiceAtual + 1) / PERGUNTAS.length * 100) + "%";
 
@@ -677,9 +727,7 @@ function exibirPergunta() {
   salvarRespostas();
 }
 
-/* =====================================================
-   6. REGISTRAR A RESPOSTA
-===================================================== */
+/* REGISTRAR RESPOSTA */
 
 document.querySelectorAll(".opcao").forEach(botao => {
   botao.addEventListener("click", () => {
@@ -697,13 +745,16 @@ document.querySelectorAll(".opcao").forEach(botao => {
     botaoProximo.disabled = false;
     botaoFinalizar.disabled = false;
 
+    percentual.textContent =
+      Math.round(
+        (Object.keys(respostas).length / PERGUNTAS.length) * 100
+      ) + "% respondido";
+
     salvarRespostas();
   });
 });
 
-/* =====================================================
-   7. NAVEGAÇÃO ENTRE AS PERGUNTAS
-===================================================== */
+/* AVANÇAR */
 
 botaoProximo.addEventListener("click", () => {
   if (indiceAtual < PERGUNTAS.length - 1) {
@@ -713,6 +764,8 @@ botaoProximo.addEventListener("click", () => {
   }
 });
 
+/* VOLTAR */
+
 botaoVoltar.addEventListener("click", () => {
   if (indiceAtual > 0) {
     indiceAtual--;
@@ -721,9 +774,7 @@ botaoVoltar.addEventListener("click", () => {
   }
 });
 
-/* =====================================================
-   8. CONFERIR SE TODAS AS PERGUNTAS FORAM RESPONDIDAS
-===================================================== */
+/* CONFERIR SE TODAS FORAM RESPONDIDAS */
 
 function todasRespondidas() {
   return PERGUNTAS.every(pergunta =>
@@ -734,9 +785,7 @@ function todasRespondidas() {
   );
 }
 
-/* =====================================================
-   9. MONTAR A TABELA FINAL
-===================================================== */
+/* MONTAR TABELA FINAL */
 
 function montarTabela() {
   const corpoTabela = document.getElementById("corpoTabela");
@@ -762,7 +811,6 @@ function montarTabela() {
     const numeros = TABELA_DONS[categoria];
 
     const valores = numeros.map(numero => respostas[numero]);
-
     const total = totais[categoria];
 
     const linha = document.createElement("tr");
@@ -795,29 +843,25 @@ function montarTabela() {
   });
 }
 
-/* =====================================================
-   10. FINALIZAR TESTE
-===================================================== */
+/* FINALIZAR TESTE */
 
 botaoFinalizar.addEventListener("click", () => {
   if (!todasRespondidas()) {
-    alert("Responda todas as 45 perguntas antes de finalizar.");
+    alert("Responda todas as 45 afirmações antes de finalizar.");
     return;
   }
 
   montarTabela();
 
-  salvarRespostas();
-
   questionario.style.display = "none";
   resultado.style.display = "block";
+
+  salvarRespostas();
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
-/* =====================================================
-   11. REFAZER TESTE
-===================================================== */
+/* REFAZER TESTE */
 
 document.getElementById("refazer").addEventListener("click", () => {
   const confirmar = confirm(
@@ -832,16 +876,13 @@ document.getElementById("refazer").addEventListener("click", () => {
   localStorage.removeItem(CHAVE_SALVAMENTO);
 
   resultado.style.display = "none";
-  questionario.style.display = "block";
-
-  exibirPergunta();
+  inicio.style.display = "block";
+  questionario.style.display = "none";
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
-/* =====================================================
-   12. TESTE AUTOMÁTICO DA TABELA DE CORRESPONDÊNCIA
-===================================================== */
+/* CONFERÊNCIA DA TABELA DE CORRESPONDÊNCIA */
 
 function verificarTabela() {
   const todos = Object.values(TABELA_DONS).flat();
@@ -853,28 +894,23 @@ function verificarTabela() {
       .every(numero => todos.includes(numero));
 
   if (!correto) {
-    console.error(
-      "ERRO: a tabela de correspondência precisa conter cada número de 1 a 45 uma única vez."
-    );
+    console.error("Erro na tabela de correspondência.");
   } else {
     console.log(
-      "Tabela de correspondência verificada: os 45 números aparecem uma única vez."
+      "Tabela verificada: os 45 números aparecem uma única vez."
     );
   }
 
   return correto;
 }
 
-/* =====================================================
-   13. INICIAR
-===================================================== */
+/* PREPARAR A PÁGINA */
 
 recuperarRespostas();
 verificarTabela();
-exibirPergunta();
 
 </script>
 
 </body>
 </html>
-
+```
