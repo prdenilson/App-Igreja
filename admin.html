@@ -245,7 +245,7 @@
       min-width: 0;
     }
 
-    .summary-card span {
+    .summary-card > span:first-child {
       font-size: 25px;
     }
 
@@ -281,10 +281,6 @@
       transition: 0.2s;
     }
 
-    button.summary-card h3 {
-      margin-top: 0;
-    }
-
     button.summary-card:hover {
       transform: translateY(-3px);
       box-shadow: 0 8px 20px rgba(16,36,61,0.10);
@@ -297,6 +293,38 @@
 
     button.summary-card:active {
       transform: scale(0.98);
+    }
+
+    .card-icon {
+      font-size: 25px;
+      flex-shrink: 0;
+    }
+
+    .card-content {
+      display: block;
+      min-width: 0;
+    }
+
+    .card-title {
+      display: block;
+      font-size: 13px;
+      color: var(--cinza);
+      font-weight: bold;
+    }
+
+    .card-value {
+      display: block;
+      color: var(--azul);
+      font-size: 24px;
+      font-weight: bold;
+      margin-top: 7px;
+    }
+
+    .card-hint {
+      display: block;
+      color: var(--cinza);
+      font-size: 11px;
+      margin-top: 5px;
     }
 
     .section-title {
@@ -666,6 +694,8 @@
 
       <section class="summary">
 
+        <!-- CARTÃO CLICÁVEL DE MEMBROS -->
+
         <button
           type="button"
           class="summary-card"
@@ -674,18 +704,18 @@
           aria-expanded="false"
           onclick="abrirRelatorioMembros()"
         >
-          <span>👥</span>
+          <span class="card-icon">👥</span>
 
-          <div>
-          <div>
-          <h3>Membros cadastrados</h3>
+          <span class="card-content">
+            <span class="card-title">Membros cadastrados</span>
 
-          <strong id="totalMembros">...</strong>
+            <span class="card-value" id="totalMembros">...</span>
 
-          <small style="display:block;color:#77818C;margin-top:5px;">
-            Clique para consultar e gerenciar
-          </small>
-        </div>
+            <span class="card-hint">
+              Clique para consultar e gerenciar
+            </span>
+          </span>
+
         </button>
 
 
@@ -1222,10 +1252,12 @@
 
     window.abrirRelatorioMembros = async function() {
 
-      if (dashboard.style.display === "none") {
+      // Não abrir o relatório se o painel estiver oculto.
+      if (getComputedStyle(dashboard).display === "none") {
         return;
       }
 
+      // Abrir a janela do relatório.
       janelaMembros.style.display = "block";
 
       abrirListaMembros.setAttribute("aria-expanded", "true");
@@ -1240,6 +1272,7 @@
         block: "start"
       });
 
+      // Carregar os dados sem impedir a abertura da janela.
       await carregarListaMembros();
 
     };
