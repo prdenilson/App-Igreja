@@ -1247,39 +1247,44 @@
     let membrosCarregados = [];
 
 
+ 
     // ==========================================
     // ABRIR RELATÓRIO DE MEMBROS
     // ==========================================
 
-   
-async function abrirRelatorioMembros() {
+    async function abrirRelatorioMembros() {
 
-abrirListaMembros.addEventListener(
-  "click",
-  abrirRelatorioMembros
-);
+      if (dashboard.style.display === "none") {
+        return;
+      }
 
-  if (dashboard.style.display === "none") {
-    return;
-  }
+      janelaMembros.style.display = "block";
 
-  janelaMembros.style.display = "block";
+      abrirListaMembros.setAttribute("aria-expanded", "true");
 
-  abrirListaMembros.setAttribute("aria-expanded", "true");
+      pesquisarMembro.value = "";
 
-  pesquisarMembro.value = "";
+      listaMembros.innerHTML =
+        '<p class="estado-lista">Carregando membros...</p>';
 
-  listaMembros.innerHTML =
-    '<p class="estado-lista">Carregando membros...</p>';
+      janelaMembros.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
 
-  janelaMembros.scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
+      await carregarListaMembros();
+    }
 
-  await carregarListaMembros();
 
-}
+    // ==========================================
+    // REGISTRAR CLIQUE NO CARTÃO
+    // ==========================================
+
+    abrirListaMembros.style.cursor = "pointer";
+
+    abrirListaMembros.addEventListener("click", function() {
+      abrirRelatorioMembros();
+    });
 
 
     // ==========================================
