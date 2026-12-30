@@ -1161,9 +1161,11 @@ memberForm.addEventListener("submit", async function(event) {
       "info"
     );
 
-    const { error: insertError } = await supabaseClient
-      .from("membros")
-      .insert([membro]);
+    const { data: membroSalvo, error: insertError } = await supabaseClient
+  .from("membros")
+  .insert([membro])
+  .select("id")
+  .single();
 
     if (insertError) {
       console.error("Erro ao inserir membro:", insertError);
@@ -1174,6 +1176,21 @@ memberForm.addEventListener("submit", async function(event) {
       );
     }
 
+const { data: acessoCriado, error: erroAcesso } =
+  await supabaseClient.functions.invoke("criar-acesso-membro", {
+    body: {
+      membro_id: membroSalvo.id
+    }
+  });
+
+if (erroAcesso || !acessoCriado || !acessoCriado.sucesso) {
+  console.error("Erro ao criar acesso:", erroAcesso || acessoCriado);
+
+  throw new Error(
+    "O membro foi cadastrado, mas não foi possível criar o login e a senha. Não cadastre novamente essa pessoa."
+  );
+}
+    
     // 6. Só limpa a ficha depois que o Supabase confirma
     // que a operação foi concluída sem erro.
 
