@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -261,8 +262,6 @@
       margin-top: 7px;
     }
 
-    /* CARTÃO CLICÁVEL DE MEMBROS */
-
     button.summary-card {
       display: flex;
       align-items: center;
@@ -372,8 +371,6 @@
       font-size: 12px;
       line-height: 1.5;
     }
-
-    /* RELATÓRIO DE MEMBROS */
 
     #janelaMembros {
       display: none;
@@ -587,7 +584,6 @@
 
   <header class="header">
     <div class="header-content">
-
       <div class="brand">
         <img src="logoigreja.jpeg" alt="Logo Casa de Deus">
         <div>
@@ -597,16 +593,12 @@
       </div>
 
       <div class="admin-label">ÁREA ADMINISTRATIVA</div>
-
     </div>
   </header>
 
   <main class="container">
 
-    <!-- LOGIN -->
-
     <section class="login-area" id="loginArea">
-
       <h2>Acesso administrativo</h2>
 
       <p>
@@ -615,7 +607,6 @@
       </p>
 
       <form id="loginForm">
-
         <label for="email">E-mail</label>
 
         <input
@@ -648,20 +639,15 @@
         >
           ESQUECI MINHA SENHA
         </button>
-
       </form>
 
       <div id="loginMessage" class="message"></div>
-
     </section>
 
-
-    <!-- PAINEL ADMINISTRATIVO -->
 
     <section id="dashboard">
 
       <div class="user-info">
-
         <div>
           <span>Administrador conectado</span>
           <p
@@ -673,11 +659,9 @@
         <button class="logout" id="logoutButton">
           Sair da conta
         </button>
-
       </div>
 
       <section class="welcome">
-
         <h2>Painel Administrativo</h2>
 
         <p>
@@ -685,15 +669,10 @@
           Aqui você encontrará as ferramentas para organizar
           e administrar a vida da igreja.
         </p>
-
       </section>
 
 
-      <!-- CARTÕES DE RESUMO -->
-
       <section class="summary">
-
-        <!-- CARTÃO CLICÁVEL DE MEMBROS -->
 
         <button
           type="button"
@@ -701,54 +680,46 @@
           id="abrirListaMembros"
           aria-controls="janelaMembros"
           aria-expanded="false"
+          onclick="window.abrirRelatorioMembros()"
         >
           <span class="card-icon">👥</span>
 
           <span class="card-content">
             <span class="card-title">Membros cadastrados</span>
-
             <span class="card-value" id="totalMembros">...</span>
 
             <span class="card-hint">
               Clique para consultar e gerenciar
             </span>
           </span>
-
         </button>
 
 
         <div class="summary-card">
-
           <span>🙋</span>
 
           <div>
             <h3>Visitantes</h3>
             <strong id="totalVisitantes">...</strong>
           </div>
-
         </div>
 
 
         <div class="summary-card">
-
           <span>📅</span>
 
           <div>
             <h3>Próximos eventos</h3>
             <strong>--</strong>
           </div>
-
         </div>
 
       </section>
 
 
-      <!-- RELATÓRIO DE MEMBROS -->
-
       <section id="janelaMembros" aria-label="Relatório de membros">
 
         <div class="membros-cabecalho">
-
           <h2>Membros cadastrados</h2>
 
           <button
@@ -758,23 +729,12 @@
           >
             FECHAR
           </button>
-
         </div>
 
         <div class="membros-resumo">
-
-          <span>
-            Total: <strong id="relatorioTotal">0</strong>
-          </span>
-
-          <span>
-            Ativos: <strong id="relatorioAtivos">0</strong>
-          </span>
-
-          <span>
-            Inativos: <strong id="relatorioInativos">0</strong>
-          </span>
-
+          <span>Total: <strong id="relatorioTotal">0</strong></span>
+          <span>Ativos: <strong id="relatorioAtivos">0</strong></span>
+          <span>Inativos: <strong id="relatorioInativos">0</strong></span>
         </div>
 
         <input
@@ -784,17 +744,13 @@
         >
 
         <div id="listaMembros">
-
           <p class="estado-lista">
             Clique no cartão de membros para carregar o relatório.
           </p>
-
         </div>
 
       </section>
 
-
-      <!-- MÓDULOS DE GESTÃO -->
 
       <h2 class="section-title">Gestão da igreja</h2>
 
@@ -855,18 +811,14 @@
         </a>
 
       </section>
-
     </section>
 
   </main>
 
 
   <footer class="footer">
-
     <strong>MINISTÉRIO CASA DE DEUS</strong>
-
     <p>Gestão e organização da igreja</p>
-
   </footer>
 
 
@@ -921,11 +873,8 @@
     // ==========================================
 
     function mostrarMensagem(texto, tipo) {
-
       loginMessage.textContent = texto;
-
       loginMessage.className = "message " + tipo;
-
     }
 
 
@@ -934,26 +883,22 @@
     // ==========================================
 
     function mostrarLogin() {
-
       loginArea.style.display = "block";
-
       dashboard.style.display = "none";
-
       janelaMembros.style.display = "none";
 
-      abrirListaMembros.setAttribute("aria-expanded", "false");
-
+      abrirListaMembros.setAttribute(
+        "aria-expanded",
+        "false"
+      );
     }
 
 
     function mostrarPainel(email) {
-
       loginArea.style.display = "none";
-
       dashboard.style.display = "block";
 
       document.getElementById("userEmail").textContent = email;
-
     }
 
 
@@ -964,11 +909,8 @@
     async function verificarAdministrador(session) {
 
       if (!session) {
-
         mostrarLogin();
-
         return;
-
       }
 
       const { data, error } =
@@ -986,7 +928,6 @@
         );
 
         return;
-
       }
 
       mostrarPainel(session.user.email || "Administrador");
@@ -995,7 +936,6 @@
         carregarTotalMembros(),
         carregarTotalVisitantes()
       ]);
-
     }
 
 
@@ -1017,17 +957,12 @@
         });
 
       if (error) {
-
         console.error("Erro ao consultar membros:", error);
-
         total.textContent = "!";
-
         return;
-
       }
 
       total.textContent = count ?? 0;
-
     }
 
 
@@ -1049,17 +984,12 @@
         });
 
       if (error) {
-
         console.error("Erro ao consultar visitantes:", error);
-
         total.textContent = "!";
-
         return;
-
       }
 
       total.textContent = count ?? 0;
-
     }
 
 
@@ -1072,9 +1002,7 @@
       event.preventDefault();
 
       loginButton.disabled = true;
-
       loginButton.textContent = "VERIFICANDO...";
-
       loginMessage.className = "message";
 
       const email =
@@ -1087,22 +1015,16 @@
 
         const { data, error } =
           await supabaseClient.auth.signInWithPassword({
-
             email: email,
-
             password: password
-
           });
 
         if (error) {
-
           mostrarMensagem(
             "Não foi possível entrar. Confira seu e-mail e sua senha.",
             "error"
           );
-
           return;
-
         }
 
         await verificarAdministrador(data.session);
@@ -1117,11 +1039,8 @@
         );
 
       } finally {
-
         loginButton.disabled = false;
-
         loginButton.textContent = "ENTRAR NO PAINEL";
-
       }
 
     });
@@ -1141,30 +1060,24 @@
         const button = this;
 
         if (!email) {
-
           mostrarMensagem(
             "Digite seu e-mail antes de solicitar a recuperação.",
             "error"
           );
 
           document.getElementById("email").focus();
-
           return;
-
         }
 
         button.disabled = true;
-
         button.textContent = "ENVIANDO...";
 
         try {
 
           const { error } =
             await supabaseClient.auth.resetPasswordForEmail(email, {
-
               redirectTo:
                 "https://prdenilson.github.io/App-Igreja/redefinir-senha.html"
-
             });
 
           if (error) {
@@ -1177,7 +1090,6 @@
             );
 
             return;
-
           }
 
           mostrarMensagem(
@@ -1195,11 +1107,8 @@
           );
 
         } finally {
-
           button.disabled = false;
-
           button.textContent = "ESQUECI MINHA SENHA";
-
         }
 
       });
@@ -1220,13 +1129,10 @@
           console.error("Erro ao sair:", error);
 
           alert("Não foi possível encerrar a sessão.");
-
           return;
-
         }
 
         mostrarLogin();
-
         loginForm.reset();
 
         mostrarMensagem(
@@ -1242,13 +1148,14 @@
     // ==========================================
 
     let membrosCarregados = [];
+    let carregandoMembros = false;
 
 
     // ==========================================
     // ABRIR RELATÓRIO DE MEMBROS
     // ==========================================
 
-    async function abrirRelatorioMembros() {
+    window.abrirRelatorioMembros = async function() {
 
       if (window.getComputedStyle(dashboard).display === "none") {
         return;
@@ -1256,7 +1163,10 @@
 
       janelaMembros.style.display = "block";
 
-      abrirListaMembros.setAttribute("aria-expanded", "true");
+      abrirListaMembros.setAttribute(
+        "aria-expanded",
+        "true"
+      );
 
       pesquisarMembro.value = "";
 
@@ -1269,14 +1179,7 @@
       });
 
       await carregarListaMembros();
-    }
-
-
-    // ==========================================
-    // REGISTRAR CLIQUE NO CARTÃO
-    // ==========================================
-
-    abrirListaMembros.addEventListener("click", abrirRelatorioMembros);
+    };
 
 
     // ==========================================
@@ -1287,7 +1190,10 @@
 
       janelaMembros.style.display = "none";
 
-      abrirListaMembros.setAttribute("aria-expanded", "false");
+      abrirListaMembros.setAttribute(
+        "aria-expanded",
+        "false"
+      );
 
     });
 
@@ -1297,6 +1203,10 @@
     // ==========================================
 
     async function carregarListaMembros() {
+
+      if (carregandoMembros) return;
+
+      carregandoMembros = true;
 
       listaMembros.innerHTML =
         '<p class="estado-lista">Consultando o banco de dados...</p>';
@@ -1323,7 +1233,6 @@
           `;
 
           return;
-
         }
 
         membrosCarregados = data || [];
@@ -1331,9 +1240,7 @@
         document.getElementById("totalMembros").textContent =
           membrosCarregados.length;
 
-        atualizarResumoMembros(membrosCarregados);
-
-        exibirMembros(membrosCarregados);
+        aplicarPesquisaMembros();
 
       } catch (error) {
 
@@ -1342,6 +1249,8 @@
         listaMembros.innerHTML =
           '<p style="color:#A52C2C;">Ocorreu um erro inesperado ao carregar os membros.</p>';
 
+      } finally {
+        carregandoMembros = false;
       }
 
     }
@@ -1356,17 +1265,11 @@
       return String(valor ?? "").replace(/[&<>"']/g, function(caractere) {
 
         return {
-
           "&": "&amp;",
-
           "<": "&lt;",
-
           ">": "&gt;",
-
           '"': "&quot;",
-
           "'": "&#039;"
-
         }[caractere];
 
       });
@@ -1389,7 +1292,6 @@
         .replace(/[\u0300-\u036f]/g, "");
 
       return situacao === "ativo";
-
     }
 
 
@@ -1400,7 +1302,6 @@
     function atualizarResumoMembros(membros) {
 
       const ativos = membros.filter(membroEstaAtivo).length;
-
       const inativos = membros.length - ativos;
 
       document.getElementById("relatorioTotal").textContent =
@@ -1411,7 +1312,6 @@
 
       document.getElementById("relatorioInativos").textContent =
         inativos;
-
     }
 
 
@@ -1432,7 +1332,6 @@
         `;
 
         return;
-
       }
 
       listaMembros.innerHTML = membros.map(function(membro) {
@@ -1445,7 +1344,6 @@
         ].filter(Boolean).join(" - ");
 
         return `
-
           <div class="membro-item">
 
             <div class="membro-topo">
@@ -1497,7 +1395,6 @@
             </div>
 
           </div>
-
         `;
 
       }).join("");
@@ -1506,19 +1403,19 @@
 
 
     // ==========================================
-    // PESQUISAR MEMBROS
+    // APLICAR PESQUISA ATUAL
     // ==========================================
 
-    pesquisarMembro.addEventListener("input", function() {
+    function aplicarPesquisaMembros() {
 
-      const pesquisa = this.value.trim().toLowerCase();
+      const pesquisa = pesquisarMembro.value
+        .trim()
+        .toLowerCase();
 
       const filtrados = membrosCarregados.filter(function(membro) {
 
         const nome = String(membro.nome || "").toLowerCase();
-
         const telefone = String(membro.telefone || "").toLowerCase();
-
         const cidade = String(membro.cidade || "").toLowerCase();
 
         return (
@@ -1530,7 +1427,15 @@
       });
 
       exibirMembros(filtrados);
+    }
 
+
+    // ==========================================
+    // PESQUISAR MEMBROS
+    // ==========================================
+
+    pesquisarMembro.addEventListener("input", function() {
+      aplicarPesquisaMembros();
     });
 
 
@@ -1545,21 +1450,15 @@
       if (!botao || botao.disabled) return;
 
       const id = botao.dataset.id;
-
       const acao = botao.dataset.acao;
 
       const membro = membrosCarregados.find(function(item) {
-
         return String(item.id) === String(id);
-
       });
 
       if (!membro) {
-
         alert("Não foi possível localizar este membro.");
-
         return;
-
       }
 
       const novaSituacao =
@@ -1572,7 +1471,6 @@
       if (!confirmado) return;
 
       botao.disabled = true;
-
       botao.textContent = "AGUARDE...";
 
       try {
@@ -1583,9 +1481,7 @@
         if (erroAdmin || autorizado !== true) {
 
           alert("Ação não autorizada.");
-
           return;
-
         }
 
         const { error } = await supabaseClient
@@ -1604,20 +1500,22 @@
           );
 
           return;
-
         }
+
+        // Atualiza a situação local imediatamente.
+        membro["situação"] = novaSituacao;
+
+        // Atualiza a lista mantendo o texto pesquisado.
+        aplicarPesquisaMembros();
+
+        // Atualiza novamente os dados vindos do Supabase.
+        await carregarListaMembros();
+
+        await carregarTotalMembros();
 
         alert(
           `Membro ${acao === "ativar" ? "ativado" : "desativado"} com sucesso!`
         );
-
-        await carregarListaMembros();
-
-        pesquisarMembro.dispatchEvent(
-          new Event("input")
-        );
-
-        await carregarTotalMembros();
 
       } catch (error) {
 
@@ -1628,9 +1526,7 @@
       } finally {
 
         if (document.body.contains(botao)) {
-
           botao.disabled = false;
-
         }
 
       }
@@ -1657,11 +1553,9 @@
         );
 
         return;
-
       }
 
       await verificarAdministrador(data.session);
-
     }
 
 
@@ -1674,9 +1568,7 @@
       if (event === "SIGNED_OUT") {
 
         mostrarLogin();
-
         loginForm.reset();
-
         membrosCarregados = [];
 
       }
