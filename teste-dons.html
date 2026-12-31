@@ -123,6 +123,35 @@ body {
   margin-top: 10px;
 }
 
+.campo-nome {
+  margin-top: 22px;
+  margin-bottom: 18px;
+}
+
+.campo-nome label {
+  display: block;
+  color: var(--dourado-claro);
+  font-weight: bold;
+  margin-bottom: 9px;
+}
+
+.campo-nome input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 15px;
+  border: 1px solid var(--dourado);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--azul);
+  font-size: 16px;
+  outline: none;
+}
+
+.campo-nome input:focus {
+  border-color: var(--dourado-claro);
+  box-shadow: 0 0 0 2px rgba(209, 177, 107, 0.2);
+}
+  
 .botao-iniciar:hover,
 .botao-proximo:hover,
 .botao-finalizar:hover {
@@ -500,7 +529,18 @@ button:focus-visible {
       </div>
     </div>
 
-    <div class="aviso-retomada" id="avisoRetomada" role="status"></div>
+  <div class="aviso-retomada" id="avisoRetomada" role="status"></div>
+
+<div class="campo-nome">
+  <label for="nomeCompleto">NOME COMPLETO</label>
+  <input
+    type="text"
+    id="nomeCompleto"
+    placeholder="Digite seu nome e sobrenome"
+    autocomplete="name"
+    required
+  >
+</div>
 
     <button class="botao-iniciar" id="iniciar" type="button">
       INICIAR TESTE
@@ -603,6 +643,10 @@ button:focus-visible {
         Imprimir / Salvar PDF
       </button>
 
+      <button class="botao" type="button" id="enviarWhatsApp">
+  ENVIAR MEU TESTE PELO WHATSAPP
+</button>
+      
       <button class="botao botao-refazer" type="button" id="refazer">
         Refazer teste
       </button>
@@ -611,7 +655,7 @@ button:focus-visible {
   </section>
 
 </div>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 <script>
 "use strict";
 
@@ -714,8 +758,11 @@ const botaoIniciar = document.getElementById("iniciar");
 const botaoVoltar = document.getElementById("voltar");
 const botaoProximo = document.getElementById("proximo");
 const botaoFinalizar = document.getElementById("finalizar");
+const botaoWhatsApp = document.getElementById("enviarWhatsApp");
 const avisoRetomada = document.getElementById("avisoRetomada");
-
+const campoNome = document.getElementById("nomeCompleto");
+let nomeCompleto = "";
+  
 /* QUANTIDADE DE RESPOSTAS VÁLIDAS */
 
 function quantidadeRespondida() {
@@ -746,6 +793,8 @@ function salvarRespostas() {
 
 function recuperarRespostas() {
   try {
+    nomeCompleto = localStorage.getItem("nome_teste_ministerial") || "";
+campoNome.value = nomeCompleto;
     const salvo = localStorage.getItem(CHAVE_SALVAMENTO);
 
     if (!salvo) return;
@@ -815,7 +864,7 @@ function recuperarRespostas() {
 
     try {
       localStorage.removeItem(CHAVE_SALVAMENTO);
-    } catch (erroRemocao) {
+            } catch (erroRemocao) {
       console.warn("Não foi possível limpar os dados inválidos.", erroRemocao);
     }
   }
@@ -843,6 +892,16 @@ function atualizarProgresso() {
 /* INICIAR OU CONTINUAR TESTE */
 
 botaoIniciar.addEventListener("click", () => {
+  nomeCompleto = campoNome.value.trim();
+
+  if (nomeCompleto.split(/\s+/).filter(Boolean).length < 2) {
+    alert("Por favor, informe seu nome e sobrenome para iniciar o teste.");
+    campoNome.focus();
+    return;
+  }
+
+  localStorage.setItem("nome_teste_ministerial", nomeCompleto);
+
   inicio.style.display = "none";
 
   if (testeFinalizado && todasRespondidas()) {
@@ -857,7 +916,6 @@ botaoIniciar.addEventListener("click", () => {
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
-
 /* MOSTRAR UMA AFIRMAÇÃO POR VEZ */
 
 function exibirPergunta() {
@@ -1048,7 +1106,119 @@ botaoFinalizar.addEventListener("click", () => {
 document.getElementById("imprimir").addEventListener("click", () => {
   window.print();
 });
+async function gerarPDFTeste() {
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF();
 
+  pdf.setFontSize(16);
+  pdf.text("TESTE DE DONS MINISTERIAIS", 105, 20, { align: "center" });
+
+  pdf.setFontSize(12);
+  pdf.text("Nome: " + nomeCompleto, 15, 35);
+  pdf.text("Data: " + new Date().toLocaleDateString("pt-BR"), 15, 43);
+
+  let y = 55;
+
+  pdf.setFontSize(10);
+  pdf.text("RESPOSTAS DO PARTICIPANTE", 15, y);
+  y += 8;
+
+  PERGUNTAS.forEach(pergunta => {
+    const resposta = respostas[pergunta.numero];
+
+    const linhas = pdf.splitTextToSize(
+      pergunta.numero + ". " + pergunta.texto + " (Resposta: " + resposta + ")",
+      180
+    );
+
+    if (y + linhas.length * 6 > 280) {
+      pdf.addPage();
+      y = 20;
+    }
+
+    pdf.text(linhas, 15, y);
+    y += linhas.length * 6 + 2;
+  });
+
+  pdf.addPage();
+  pdf.setFontSize(14);
+  pdf.text("TABELA DE PONTUACOES", 105, 20, { align: "center" });
+
+  const categorias = Object.keys(TABELA_DONS);
+  const totais = categorias.map(categoria =>
+    TABELA_DONS[categoria].reduce(
+      (soma, numero) => soma + respostas[numero],
+      0
+    )
+  );
+
+  let x = 15;
+  y = 35;
+
+  pdf.setFontSize(10);
+  pdf.text("Categoria", x, y);
+  pdf.text("Respostas", 55, y);
+  pdf.text("Total", 150, y);
+
+  y += 8;
+
+  categorias.forEach((categoria, indice) => {
+    const valores = TABELA_DONS[categoria]
+      .map(numero => respostas[numero])
+      .join("   ");
+
+    pdf.text(categoria, x, y);
+    pdf.text(valores, 55, y);
+    pdf.text(String(totais[indice]), 150, y);
+
+    y += 9;
+  });
+
+  return pdf;
+}
+
+botaoWhatsApp.addEventListener("click", async () => {
+  try {
+    const pdf = await gerarPDFTeste();
+    const arquivo = pdf.output("blob");
+
+    const nomeArquivo = "teste-ministerial-" +
+      nomeCompleto.trim().replace(/\s+/g, "-") + ".pdf";
+
+    const documento = new File(
+      [arquivo],
+      nomeArquivo,
+      { type: "application/pdf" }
+    );
+
+    if (
+      navigator.canShare &&
+      navigator.canShare({ files: [documento] })
+    ) {
+      await navigator.share({
+        files: [documento],
+        title: "Teste ministerial",
+        text: "Teste ministerial de " + nomeCompleto
+      });
+    } else {
+      pdf.save(nomeArquivo);
+
+      window.open(
+        "https://wa.me/5585985141830?text=" +
+        encodeURIComponent(
+          "Olá! Estou enviando meu teste ministerial. O PDF foi baixado e precisa ser anexado nesta conversa."
+        ),
+        "_blank"
+      );
+
+      alert("O PDF foi baixado. Anexe o arquivo à conversa do WhatsApp para enviar.");
+    }
+  } catch (erro) {
+    console.error("Erro ao gerar ou compartilhar o PDF:", erro);
+    alert("Não foi possível preparar o PDF. Tente novamente.");
+  }
+});
+  
 /* REFAZER TESTE */
 
 document.getElementById("refazer").addEventListener("click", () => {
@@ -1064,6 +1234,9 @@ document.getElementById("refazer").addEventListener("click", () => {
 
   try {
     localStorage.removeItem(CHAVE_SALVAMENTO);
+    localStorage.removeItem("nome_teste_ministerial");
+campoNome.value = "";
+nomeCompleto = "";
   } catch (erro) {
     console.warn("Não foi possível apagar o progresso salvo.", erro);
   }
