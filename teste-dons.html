@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -501,26 +502,13 @@ button:focus-visible {
 
     <div class="aviso-retomada" id="avisoRetomada" role="status"></div>
 
-    <div style="margin-bottom: 15px;">
-      <label for="nomeParticipante" style="display: block; margin-bottom: 8px; font-weight: bold; color: var(--dourado-claro);">
-        Nome completo de quem fará o teste:
-      </label>
-      <input
-        type="text"
-        id="nomeParticipante"
-        autocomplete="name"
-        placeholder="Digite seu nome completo"
-        style="width: 100%; padding: 14px; border: 1px solid var(--dourado); border-radius: 8px; font-size: 16px;"
-      >
-    </div>
-
     <button class="botao-iniciar" id="iniciar" type="button">
       INICIAR TESTE
     </button>
 
   </section>
 
-    <section id="questionario">
+  <section id="questionario">
 
     <div class="progresso-info">
       <span id="contador">Afirmação 1 de 45</span>
@@ -577,8 +565,6 @@ button:focus-visible {
   <section id="resultado">
 
     <h2 class="resultado-titulo">Tabela de Respostas</h2>
-
-    <p id="nomeResultado" style="text-align: center; font-weight: bold; margin: 8px 0 18px;"></p>
 
     <p class="resultado-aviso">
       Confira a tabela com as respostas registradas no teste.
@@ -714,10 +700,7 @@ const CHAVE_SALVAMENTO = "teste_dons_ministeriais_v1";
 let indiceAtual = 0;
 let respostas = {};
 let testeFinalizado = false;
-let nomeParticipante = "";
 
-const campoNome = document.getElementById("nomeParticipante");
-const nomeResultado = document.getElementById("nomeResultado");
 const inicio = document.getElementById("inicio");
 const questionario = document.getElementById("questionario");
 const resultado = document.getElementById("resultado");
@@ -748,8 +731,7 @@ function salvarRespostas() {
       JSON.stringify({
         respostas,
         indiceAtual,
-        testeFinalizado,
-        nomeParticipante
+        testeFinalizado
       })
     );
 
@@ -796,12 +778,7 @@ function recuperarRespostas() {
       }
     });
 
-        respostas = respostasValidas;
-    nomeParticipante =
-      typeof dados.nomeParticipante === "string"
-        ? dados.nomeParticipante
-        : "";
-    campoNome.value = nomeParticipante;
+    respostas = respostasValidas;
 
     if (
       Number.isInteger(dados.indiceAtual) &&
@@ -866,15 +843,6 @@ function atualizarProgresso() {
 /* INICIAR OU CONTINUAR TESTE */
 
 botaoIniciar.addEventListener("click", () => {
-  nomeParticipante = campoNome.value.trim();
-
-  if (!nomeParticipante) {
-    alert("Digite seu nome completo antes de iniciar o teste.");
-    campoNome.focus();
-    return;
-  }
-
-  salvarRespostas();
   inicio.style.display = "none";
 
   if (testeFinalizado && todasRespondidas()) {
@@ -1004,7 +972,6 @@ function todasRespondidas() {
 function montarTabela() {
   const corpoTabela = document.getElementById("corpoTabela");
   corpoTabela.innerHTML = "";
-  nomeResultado.textContent = "Nome: " + nomeParticipante;
 
   const totais = {};
 
@@ -1094,9 +1061,6 @@ document.getElementById("refazer").addEventListener("click", () => {
   respostas = {};
   indiceAtual = 0;
   testeFinalizado = false;
-  nomeParticipante = "";
-  campoNome.value = "";
-  nomeResultado.textContent = "";
 
   try {
     localStorage.removeItem(CHAVE_SALVAMENTO);
