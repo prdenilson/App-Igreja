@@ -519,3 +519,635 @@ button:focus-visible {
     </button>
 
   </section>
+
+    <section id="questionario">
+
+    <div class="progresso-info">
+      <span id="contador">Afirmação 1 de 45</span>
+      <span id="percentual">0% respondido</span>
+    </div>
+
+    <div
+      class="progresso-fundo"
+      role="progressbar"
+      aria-label="Progresso do teste"
+      aria-valuemin="0"
+      aria-valuemax="45"
+      aria-valuenow="0"
+      id="progresso"
+    >
+      <div class="progresso-barra" id="barra"></div>
+    </div>
+
+    <div class="pergunta-numero" id="numeroPergunta"></div>
+
+    <h2 class="pergunta-texto" id="textoPergunta"></h2>
+
+    <div class="opcoes" role="group" aria-label="Escolha sua resposta">
+      <button class="opcao" data-valor="0" type="button" aria-pressed="false" aria-label="0 - Nunca ou quase nunca">0</button>
+      <button class="opcao" data-valor="1" type="button" aria-pressed="false" aria-label="1 - Poucas vezes">1</button>
+      <button class="opcao" data-valor="2" type="button" aria-pressed="false" aria-label="2 - Algumas vezes">2</button>
+      <button class="opcao" data-valor="3" type="button" aria-pressed="false" aria-label="3 - Frequentemente ou quase sempre">3</button>
+    </div>
+
+    <div class="legenda">
+      <strong>Escolha uma opção:</strong><br>
+      0 – Nunca ou quase nunca<br>
+      1 – Poucas vezes<br>
+      2 – Algumas vezes<br>
+      3 – Frequentemente ou quase sempre
+    </div>
+
+    <div class="navegacao">
+      <button class="botao botao-voltar" id="voltar" type="button">
+        Voltar
+      </button>
+
+      <button class="botao botao-proximo" id="proximo" type="button" disabled>
+        Próxima
+      </button>
+
+      <button class="botao botao-finalizar" id="finalizar" type="button" hidden disabled>
+        Finalizar teste
+      </button>
+    </div>
+
+  </section>
+
+  <section id="resultado">
+
+    <h2 class="resultado-titulo">Tabela de Respostas</h2>
+
+    <p id="nomeResultado" style="text-align: center; font-weight: bold; margin: 8px 0 18px;"></p>
+
+    <p class="resultado-aviso">
+      Confira a tabela com as respostas registradas no teste.
+    </p>
+
+    <div class="tabela-wrapper">
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Categoria</th>
+            <th>Resposta 1</th>
+            <th>Resposta 2</th>
+            <th>Resposta 3</th>
+            <th>Resposta 4</th>
+            <th>Resposta 5</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody id="corpoTabela"></tbody>
+      </table>
+    </div>
+
+    <div class="legenda-destaques">
+      <span>
+        <span class="indicador indicador-verde"></span>
+        Maior pontuação
+      </span>
+      <span>
+        <span class="indicador indicador-amarelo"></span>
+        Segunda maior pontuação
+      </span>
+    </div>
+
+    <div class="acoes-resultado">
+      <button class="botao botao-imprimir" type="button" id="imprimir">
+        Imprimir / Salvar PDF
+      </button>
+
+      <button class="botao botao-refazer" type="button" id="refazer">
+        Refazer teste
+      </button>
+    </div>
+
+  </section>
+
+</div>
+
+<script>
+"use strict";
+
+/* DISTRIBUIÇÃO ORIGINAL DOS 45 ITENS */
+
+const TABELA_DONS = {
+  A: [1, 10, 19, 28, 37],
+  B: [2, 11, 20, 29, 38],
+  C: [3, 12, 21, 30, 39],
+  D: [4, 13, 22, 31, 40],
+  E: [5, 14, 23, 32, 41],
+  F: [6, 15, 24, 33, 42],
+  G: [7, 16, 25, 34, 43],
+  H: [8, 17, 26, 35, 44],
+  I: [9, 18, 27, 36, 45]
+};
+
+/* NOMES DAS CATEGORIAS */
+
+const NOMES_DONS = {
+  A: "Categoria A",
+  B: "Categoria B",
+  C: "Categoria C",
+  D: "Categoria D",
+  E: "Categoria E",
+  F: "Categoria F",
+  G: "Categoria G",
+  H: "Categoria H",
+  T: "Categoria T"
+};
+
+/* 45 AFIRMAÇÕES ORIGINAIS */
+
+const PERGUNTAS = [
+  { numero: 1, texto: "Gosto de apresentar a verdade de Deus numa forma interessante e entusiasta." },
+  { numero: 2, texto: "Estou sempre pronto para colocar em posição secundária meu conforto pessoal a fim de que as necessidades alheias sejam satisfeitas." },
+  { numero: 3, texto: "Tenho facilidade para explorar a verdade de um texto dentro do seu contexto." },
+  { numero: 4, texto: "Procuro incentivar individualmente os que vacilam e tem problemas espirituais." },
+  { numero: 5, texto: "Administro meu dinheiro, mesmo quando pouco, de modo a separar uma quantia generosa para o trabalho de Deus." },
+  { numero: 6, texto: "Acho fácil delegar responsabilidades e preparar outras pessoas para realizações no campo espiritual." },
+  { numero: 7, texto: "Sou muito sensível às necessidades dos outros." },
+  { numero: 8, texto: "Acho fácil falar de Jesus para não crentes." },
+  { numero: 9, texto: "Gosto de acompanhar cristãos para ajudá-los no seu crescimento espiritual." },
+  { numero: 10, texto: "Quando tento persuadir pessoas a respeito de suas reais motivações, faço-o de modo muito convincente." },
+  { numero: 11, texto: "Consigo levar pessoas a se sentirem à vontade na minha presença." },
+  { numero: 12, texto: "Sinto grande impulso para descobrir conceitos bíblicos e repassá-los a outros." },
+  { numero: 13, texto: "Sempre estou interessado e procuro ajudar o crescimento espiritual das pessoas e levá-las a serem ativas na obra de Deus." },
+  { numero: 14, texto: "Alegro-me em dar recursos materiais, de sorte que a obra do Senhor possa ser promovida." },
+  { numero: 15, texto: "Sou eficiente em supervisionar as atividades dos outros." },
+  { numero: 16, texto: "Gosto de visitar pessoas hospitalizadas ou que não podem sair de casa." },
+  { numero: 17, texto: "Já tive experiências de levar outros à fé em Jesus." },
+  { numero: 18, texto: "Tenho experiência de levar cristãos a permanecerem firmes na fé devido ao meu acompanhamento." },
+  { numero: 19, texto: "Posso apresentar a Palavra de Deus a uma congregação de pessoas com clareza a ponto de serem trazidas à luz verdades escondidas." },
+  { numero: 20, texto: "Sinto-me feliz quando solicitado a dar assistência a outros na obra do Senhor sem necessariamente ser indicado para um posto de liderança." },
+  { numero: 21, texto: "Sou muito interessado em apresentar conceitos bíblicos de modo bem claro, dando especial atenção a definição de palavras importantes no texto." },
+  { numero: 22, texto: "Sinto-me feliz por poder tratar as pessoas feridas espiritualmente." },
+  { numero: 23, texto: "Não tenho nenhum problema em confiar os meus recursos a outros para a obra do ministério." },
+  { numero: 24, texto: "Posso planejar as ações de outras pessoas, com calma, e dar-lhes os detalhes que as capacitem a trabalhar com eficiência." },
+  { numero: 25, texto: "Tenho grande interesse pelos que se acham envolvidos em dificuldades." },
+  { numero: 26, texto: "Considero um grande problema o fato de muitos cristãos não falarem aos outros da sua fé em Jesus." },
+  { numero: 27, texto: "Preocupo-me com o fato de que muitos cristãos não receberem um acompanhamento na sua vida pessoal e espiritual." },
+  { numero: 28, texto: "Esforço-me grandemente para obter resultados, sempre que apresento as verdades da Palavra de Deus." },
+  { numero: 29, texto: "Sinto-me bem quando proporciono um agradável acolhimento aos hóspedes." },
+  { numero: 30, texto: "Sou diligente em meu estudo da Bíblia e dispenso cuidadosa atenção à necessária pesquisa, não apenas para mostrar sabedoria, mas porque eu gosto." },
+  { numero: 31, texto: "Julgo poder ajudar os que têm necessidades de aconselhamento sobre problemas pessoais." },
+  { numero: 32, texto: "Preocupo-me em saber que o trabalho de assistência social está sendo suprido de recursos." },
+  { numero: 33, texto: "Procuro estar ciente dos recursos disponíveis para a execução das tarefas que tenho que realizar." },
+  { numero: 34, texto: "Sinto-me feliz quando consigo atingir pessoas geralmente esquecidas pelos outros." },
+  { numero: 35, texto: "Para mim é fácil perceber quando uma pessoa está aberta a aceitar o evangelho." },
+  { numero: 36, texto: "É fácil, para mim, acompanhar pessoalmente um grupo de cristãos e me empenhar pela sua unidade." },
+  { numero: 37, texto: "Verifico que minha pregação leva pessoas a um ponto de decisão definido." },
+  { numero: 38, texto: "Gosto de aliviar a carga das pessoas que ocupam uma posição-chave, de sorte que possam esforçar-se mais em tarefas a elas concernentes." },
+  { numero: 39, texto: "Posso explicar bem como a Bíblia mantém sua unidade." },
+  { numero: 40, texto: "Sou agudamente consciente das coisas que impedem as pessoas em seu desenvolvimento espiritual e anseio por ajudá-las a vencer seus problemas." },
+  { numero: 41, texto: "Sou cuidadoso com a questão de dinheiro e oro continuamente acerca de sua distribuição adequada na obra do Senhor." },
+  { numero: 42, texto: "Tenho objetivos bem definidos e consigo levar outros a assumirem meus objetivos." },
+  { numero: 43, texto: "Posso relacionar-me com outras pessoas emocionalmente e me disponho a ajudá-las quando for necessário." },
+  { numero: 44, texto: "Estou disposto a freqüentar um curso preparatório para o evangelismo." },
+  { numero: 45, texto: "Estou disposto a assumir a responsabilidade por um grupo de irmãos." }
+];
+
+/* ELEMENTOS E ESTADO */
+
+const CHAVE_SALVAMENTO = "teste_dons_ministeriais_v1";
+
+let indiceAtual = 0;
+let respostas = {};
+let testeFinalizado = false;
+let nomeParticipante = "";
+
+const campoNome = document.getElementById("nomeParticipante");
+const nomeResultado = document.getElementById("nomeResultado");
+const inicio = document.getElementById("inicio");
+const questionario = document.getElementById("questionario");
+const resultado = document.getElementById("resultado");
+const numeroPergunta = document.getElementById("numeroPergunta");
+const textoPergunta = document.getElementById("textoPergunta");
+const contador = document.getElementById("contador");
+const percentual = document.getElementById("percentual");
+const barra = document.getElementById("barra");
+const progresso = document.getElementById("progresso");
+const botaoIniciar = document.getElementById("iniciar");
+const botaoVoltar = document.getElementById("voltar");
+const botaoProximo = document.getElementById("proximo");
+const botaoFinalizar = document.getElementById("finalizar");
+const avisoRetomada = document.getElementById("avisoRetomada");
+
+/* QUANTIDADE DE RESPOSTAS VÁLIDAS */
+
+function quantidadeRespondida() {
+  return Object.keys(respostas).length;
+}
+
+/* SALVAR PROGRESSO NO NAVEGADOR */
+
+function salvarRespostas() {
+  try {
+    localStorage.setItem(
+      CHAVE_SALVAMENTO,
+      JSON.stringify({
+        respostas,
+        indiceAtual,
+        testeFinalizado,
+        nomeParticipante
+      })
+    );
+
+    return true;
+  } catch (erro) {
+    console.warn("Não foi possível salvar o progresso.", erro);
+    return false;
+  }
+}
+
+/* RECUPERAR E VALIDAR RESPOSTAS */
+
+function recuperarRespostas() {
+  try {
+    const salvo = localStorage.getItem(CHAVE_SALVAMENTO);
+
+    if (!salvo) return;
+
+    const dados = JSON.parse(salvo);
+
+    if (!dados || typeof dados !== "object") {
+      throw new Error("Dados salvos inválidos.");
+    }
+
+    const respostasSalvas =
+      dados.respostas && typeof dados.respostas === "object"
+        ? dados.respostas
+        : {};
+
+    const respostasValidas = {};
+
+    Object.entries(respostasSalvas).forEach(([numero, valor]) => {
+      const numeroPergunta = Number(numero);
+
+      if (
+        Number.isInteger(numeroPergunta) &&
+        numeroPergunta >= 1 &&
+        numeroPergunta <= PERGUNTAS.length &&
+        Number.isInteger(valor) &&
+        valor >= 0 &&
+        valor <= 3
+      ) {
+        respostasValidas[numeroPergunta] = valor;
+      }
+    });
+
+    respostas = respostasValidas;
+
+        respostas = respostasValidas;
+    nomeParticipante =
+      typeof dados.nomeParticipante === "string"
+        ? dados.nomeParticipante
+        : "";
+    campoNome.value = nomeParticipante;
+
+    if (
+      Number.isInteger(dados.indiceAtual) &&
+      dados.indiceAtual >= 0 &&
+      dados.indiceAtual < PERGUNTAS.length
+    ) {
+      indiceAtual = dados.indiceAtual;
+    }
+
+    testeFinalizado =
+      dados.testeFinalizado === true &&
+      todasRespondidas();
+
+    if (testeFinalizado) {
+      botaoIniciar.textContent = "VER RESULTADO SALVO";
+      avisoRetomada.textContent =
+        "Encontramos um teste já concluído neste navegador. Você pode consultar o resultado salvo.";
+      avisoRetomada.style.display = "block";
+    } else if (quantidadeRespondida() > 0) {
+      botaoIniciar.textContent = "CONTINUAR TESTE";
+      avisoRetomada.textContent =
+        "Encontramos respostas salvas neste navegador. Você poderá continuar de onde parou.";
+      avisoRetomada.style.display = "block";
+    }
+
+    salvarRespostas();
+
+  } catch (erro) {
+    console.warn("Não foi possível recuperar o teste salvo.", erro);
+
+    respostas = {};
+    indiceAtual = 0;
+    testeFinalizado = false;
+
+    try {
+      localStorage.removeItem(CHAVE_SALVAMENTO);
+    } catch (erroRemocao) {
+      console.warn("Não foi possível limpar os dados inválidos.", erroRemocao);
+    }
+  }
+}
+
+/* ATUALIZAR A BARRA DE PROGRESSO */
+
+function atualizarProgresso() {
+  const quantidade = quantidadeRespondida();
+
+  const porcentagem = Math.round(
+    (quantidade / PERGUNTAS.length) * 100
+  );
+
+  percentual.textContent = porcentagem + "% respondido";
+  barra.style.width = porcentagem + "%";
+
+  progresso.setAttribute("aria-valuenow", quantidade);
+  progresso.setAttribute(
+    "aria-valuetext",
+    quantidade + " de " + PERGUNTAS.length + " afirmações respondidas"
+  );
+}
+
+/* INICIAR OU CONTINUAR TESTE */
+
+botaoIniciar.addEventListener("click", () => {
+  nomeParticipante = campoNome.value.trim();
+
+  if (!nomeParticipante) {
+    alert("Digite seu nome completo antes de iniciar o teste.");
+    campoNome.focus();
+    return;
+  }
+
+  salvarRespostas();
+  inicio.style.display = "none";
+
+  if (testeFinalizado && todasRespondidas()) {
+    montarTabela();
+    resultado.style.display = "block";
+    questionario.style.display = "none";
+  } else {
+    questionario.style.display = "block";
+    resultado.style.display = "none";
+    exibirPergunta();
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* MOSTRAR UMA AFIRMAÇÃO POR VEZ */
+
+function exibirPergunta() {
+  const pergunta = PERGUNTAS[indiceAtual];
+
+  numeroPergunta.textContent = "AFIRMAÇÃO " + pergunta.numero;
+  textoPergunta.textContent = pergunta.texto;
+
+  contador.textContent =
+    "Afirmação " + (indiceAtual + 1) + " de " + PERGUNTAS.length;
+
+  atualizarProgresso();
+
+  botaoVoltar.disabled = indiceAtual === 0;
+
+  const respondida =
+    Object.prototype.hasOwnProperty.call(respostas, pergunta.numero);
+
+  document.querySelectorAll(".opcao").forEach(botao => {
+    const valor = Number(botao.dataset.valor);
+    const selecionada =
+      respondida && respostas[pergunta.numero] === valor;
+
+    botao.classList.toggle("selecionada", selecionada);
+    botao.setAttribute("aria-pressed", String(selecionada));
+  });
+
+  const ultima = indiceAtual === PERGUNTAS.length - 1;
+
+  botaoProximo.hidden = ultima;
+  botaoFinalizar.hidden = !ultima;
+
+  botaoProximo.disabled = !respondida;
+  botaoFinalizar.disabled = !respondida;
+
+  salvarRespostas();
+}
+
+/* REGISTRAR RESPOSTA */
+
+document.querySelectorAll(".opcao").forEach(botao => {
+  botao.addEventListener("click", () => {
+    const pergunta = PERGUNTAS[indiceAtual];
+    const valor = Number(botao.dataset.valor);
+
+    if (!Number.isInteger(valor) || valor < 0 || valor > 3) {
+      return;
+    }
+
+    respostas[pergunta.numero] = valor;
+
+    document.querySelectorAll(".opcao").forEach(item => {
+      const selecionada = item === botao;
+
+      item.classList.toggle("selecionada", selecionada);
+      item.setAttribute("aria-pressed", String(selecionada));
+    });
+
+    botaoProximo.disabled = false;
+    botaoFinalizar.disabled = false;
+
+    atualizarProgresso();
+    salvarRespostas();
+  });
+});
+
+/* AVANÇAR */
+
+botaoProximo.addEventListener("click", () => {
+  if (
+    !Object.prototype.hasOwnProperty.call(
+      respostas,
+      PERGUNTAS[indiceAtual].numero
+    )
+  ) {
+    return;
+  }
+
+  if (indiceAtual < PERGUNTAS.length - 1) {
+    indiceAtual++;
+    exibirPergunta();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+});
+
+/* VOLTAR */
+
+botaoVoltar.addEventListener("click", () => {
+  if (indiceAtual > 0) {
+    indiceAtual--;
+    exibirPergunta();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+});
+
+/* CONFERIR SE TODAS FORAM RESPONDIDAS */
+
+function todasRespondidas() {
+  return PERGUNTAS.every(pergunta =>
+    Object.prototype.hasOwnProperty.call(
+      respostas,
+      pergunta.numero
+    ) &&
+    Number.isInteger(respostas[pergunta.numero]) &&
+    respostas[pergunta.numero] >= 0 &&
+    respostas[pergunta.numero] <= 3
+  );
+}
+
+/* MONTAR TABELA FINAL */
+
+function montarTabela() {
+  const corpoTabela = document.getElementById("corpoTabela");
+  corpoTabela.innerHTML = "";
+  nomeResultado.textContent = "Nome: " + nomeParticipante;
+
+  const totais = {};
+
+  Object.keys(TABELA_DONS).forEach(categoria => {
+    totais[categoria] = TABELA_DONS[categoria].reduce(
+      (soma, numero) => soma + respostas[numero],
+      0
+    );
+  });
+
+  const valoresOrdenados = [...new Set(
+    Object.values(totais)
+  )].sort((a, b) => b - a);
+
+  const maiorPontuacao = valoresOrdenados[0];
+  const segundaPontuacao = valoresOrdenados[1];
+
+  Object.keys(TABELA_DONS).forEach(categoria => {
+    const numeros = TABELA_DONS[categoria];
+    const valores = numeros.map(numero => respostas[numero]);
+    const total = totais[categoria];
+
+    const linha = document.createElement("tr");
+
+    if (total === maiorPontuacao) {
+      linha.classList.add("destaque-verde");
+    } else if (
+      segundaPontuacao !== undefined &&
+      total === segundaPontuacao
+    ) {
+      linha.classList.add("destaque-amarelo");
+    }
+
+    const celulaCategoria = document.createElement("td");
+    celulaCategoria.textContent = categoria;
+    linha.appendChild(celulaCategoria);
+
+    valores.forEach(valor => {
+      const celula = document.createElement("td");
+      celula.textContent = valor;
+      linha.appendChild(celula);
+    });
+
+    const celulaTotal = document.createElement("td");
+    celulaTotal.textContent = total;
+    celulaTotal.classList.add("total");
+    linha.appendChild(celulaTotal);
+
+    corpoTabela.appendChild(linha);
+  });
+}
+
+/* FINALIZAR TESTE */
+
+botaoFinalizar.addEventListener("click", () => {
+  if (!todasRespondidas()) {
+    alert("Responda todas as 45 afirmações antes de finalizar.");
+    return;
+  }
+
+  montarTabela();
+
+  testeFinalizado = true;
+  salvarRespostas();
+
+  questionario.style.display = "none";
+  resultado.style.display = "block";
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* IMPRIMIR OU SALVAR PDF */
+
+document.getElementById("imprimir").addEventListener("click", () => {
+  window.print();
+});
+
+/* REFAZER TESTE */
+
+document.getElementById("refazer").addEventListener("click", () => {
+  const confirmar = confirm(
+    "Deseja realmente refazer o teste? As respostas atuais serão apagadas."
+  );
+
+  if (!confirmar) return;
+
+  respostas = {};
+  indiceAtual = 0;
+  testeFinalizado = false;
+  nomeParticipante = "";
+  campoNome.value = "";
+  nomeResultado.textContent = "";
+
+  try {
+    localStorage.removeItem(CHAVE_SALVAMENTO);
+  } catch (erro) {
+    console.warn("Não foi possível apagar o progresso salvo.", erro);
+  }
+
+  botaoIniciar.textContent = "INICIAR TESTE";
+  avisoRetomada.textContent = "";
+  avisoRetomada.style.display = "none";
+
+  resultado.style.display = "none";
+  questionario.style.display = "none";
+  inicio.style.display = "block";
+
+  atualizarProgresso();
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* CONFERÊNCIA DA TABELA DE CORRESPONDÊNCIA */
+
+function verificarTabela() {
+  const todos = Object.values(TABELA_DONS).flat();
+
+  const correto =
+    todos.length === 45 &&
+    new Set(todos).size === 45 &&
+    Array.from({ length: 45 }, (_, i) => i + 1)
+      .every(numero => todos.includes(numero));
+
+  if (!correto) {
+    console.error("Erro na tabela de correspondência.");
+  } else {
+    console.log(
+      "Tabela verificada: os 45 números aparecem uma única vez."
+    );
+  }
+
+  return correto;
+}
+
+/* PREPARAR A PÁGINA */
+
+recuperarRespostas();
+verificarTabela();
+atualizarProgresso();
+
+</script>
+
+</body>
+</html>
