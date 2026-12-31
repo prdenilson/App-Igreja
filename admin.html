@@ -1210,7 +1210,7 @@
 
         const { data, error } = await supabaseClient
           .from("membros")
-          .select("id, nome, telefone, situação, cidade, estado")
+          .select('id, nome, telefone, "situação", cidade, estado')
           .order("nome", {
             ascending: true
           });
