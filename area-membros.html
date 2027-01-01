@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10243D">
+<title>Área do Membro | Casa de Deus</title>
+
+<style>
+:root {
+  --azul: #10243D;
+  --azul-claro: #193653;
+  --dourado: #D1B16B;
+  --dourado-claro: #E5CB91;
+  --fundo: #F4F5F7;
+  --branco: #FFFFFF;
+  --texto: #263445;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: Arial, sans-serif;
+}
+
+.cabecalho {
+  background: var(--azul);
+  color: white;
+  text-align: center;
+  padding: 28px 18px;
+  border-bottom: 4px solid var(--dourado);
+}
+
+.cabecalho img {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  margin-bottom: 10px;
+}
+
+.cabecalho h1 {
+  font-size: 20px;
+  letter-spacing: 1px;
+  margin: 0;
+}
+
+.cabecalho p {
+  color: var(--dourado-claro);
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin: 9px 0 0;
+}
+
+.container {
+  width: 100%;
+  max-width: 1050px;
+  margin: auto;
+  padding: 35px 20px 50px;
+}
+
+.apresentacao {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.apresentacao h2 {
+  color: var(--azul);
+  font-size: 25px;
+  margin: 0 0 10px;
+}
+
+.apresentacao p {
+  color: #6F7A86;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 205px;
+  padding: 25px 20px;
+  background: white;
+  border: 1px solid #E1E4E8;
+  border-radius: 13px;
+  box-shadow: 0 5px 18px rgba(16,36,61,.06);
+  text-align: center;
+  text-decoration: none;
+  color: var(--azul);
+  transition: transform .2s, box-shadow .2s;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 24px rgba(16,36,61,.12);
+}
+
+.icone {
+  width: 65px;
+  height: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 17px;
+  border-radius: 50%;
+  background: var(--azul);
+  color: var(--dourado-claro);
+  font-size: 29px;
+}
+
+.card h3 {
+  font-size: 17px;
+  margin: 0 0 9px;
+}
+
+.card p {
+  color: #77818D;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.card.trilho {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 175px;
+  gap: 24px;
+}
+
+.card.trilho img {
+  width: 145px;
+  height: 115px;
+  object-fit: cover;
+  border-radius: 9px;
+  flex-shrink: 0;
+}
+
+.trilho-conteudo {
+  flex: 1;
+}
+
+.trilho-conteudo h3 {
+  color: var(--azul);
+}
+
+.rodape {
+  text-align: center;
+  color: #87909A;
+  font-size: 11px;
+  line-height: 1.7;
+  padding: 20px;
+}
+
+.botao-sair {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  margin: 30px auto 0;
+  padding: 13px;
+  background: white;
+  color: var(--azul);
+  border: 1px solid var(--azul);
+  border-radius: 7px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+@media(max-width: 600px) {
+  .grade {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .card {
+    min-height: 165px;
+  }
+
+  .card.trilho {
+    grid-column: auto;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .card.trilho img {
+    width: 100%;
+    height: 155px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="cabecalho">
+  <img src="logoigreja.jpeg" alt="Casa de Deus">
+  <h1>MINISTÉRIO CASA DE DEUS</h1>
+  <p>ÁREA DO MEMBRO</p>
+</header>
+
+<main class="container">
+
+  <section class="apresentacao">
+    <h2>Bem-vindo à sua área de membro!</h2>
+    <p>
+      Este é o seu espaço de participação, aprendizado e serviço
+      no Ministério Casa de Deus.
+    </p>
+  </section>
+
+  <section class="grade">
+
+    <a class="card" href="#" data-futuro="quiz">
+      <div class="icone">✦</div>
+      <h3>Quiz Bíblico</h3>
+      <p>Teste seus conhecimentos da Palavra de Deus.</p>
+    </a>
+
+    <a class="card" href="#" data-futuro="escala">
+      <div class="icone">☷</div>
+      <h3>Escala de Serviço</h3>
+      <p>Consulte suas escalas e compromissos ministeriais.</p>
+    </a>
+
+    <a class="card" href="#" data-futuro="programacao">
+      <div class="icone">▦</div>
+      <h3>Programação</h3>
+      <p>Acompanhe os cultos, encontros e atividades da igreja.</p>
+    </a>
+
+    <a class="card" href="#" data-futuro="teste">
+      <div class="icone">✓</div>
+      <h3>Teste Ministerial</h3>
+      <p>Conheça seus dons e possibilidades de serviço.</p>
+    </a>
+
+    <a class="card trilho" href="#" data-futuro="trilho">
+      <img src="galeria/trilhodecrescimento.jpg"
+           alt="Trilho de Crescimento Ministerial">
+      <div class="trilho-conteudo">
+        <h3>Conheça o Trilho Ministerial</h3>
+        <p>
+          Conheça o caminho de crescimento, formação e
+          desenvolvimento ministerial da Casa de Deus.
+        </p>
+      </div>
+    </a>
+
+  </section>
+
+  <button type="button" class="botao-sair" id="botaoSair">
+    SAIR DA CONTA
+  </button>
+
+</main>
+
+<footer class="rodape">
+  MINISTÉRIO CASA DE DEUS<br>
+  Há lugar para você aqui.
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+
+const SUPABASE_URL =
+  "https://dwzjxwolohvlwadyrzgd.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_SN1RQcGYvF34DG0MO-_A6A_r6iFTQJw";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+document.querySelectorAll("[data-futuro]").forEach(card => {
+  card.addEventListener("click", event => {
+    event.preventDefault();
+    alert("Esta funcionalidade será disponibilizada em breve.");
+  });
+});
+
+document.getElementById("botaoSair").addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("Não foi possível encerrar sua sessão.");
+    return;
+  }
+
+  window.location.href = "acesso-membro.html";
+});
+
+// Impede a visualização da página sem uma sessão autenticada.
+// A conferência das permissões individuais será feita também
+// no login e nas políticas do banco de dados.
+(async function verificarSessao() {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error || !data.session) {
+    window.location.replace("acesso-membro.html");
+  }
+})();
+</script>
+
+</body>
+</html>
