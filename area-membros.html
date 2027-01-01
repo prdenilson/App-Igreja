@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -71,6 +72,86 @@ body {
   font-size: 14px;
   line-height: 1.6;
   margin: 0;
+}
+
+/* PROGRESSO DO TRILHO */
+
+.progresso-trilho {
+  background: white;
+  border: 1px solid #E1E4E8;
+  border-radius: 13px;
+  padding: 25px 22px;
+  margin-bottom: 30px;
+  box-shadow: 0 5px 18px rgba(16,36,61,.06);
+  text-align: center;
+}
+
+.progresso-trilho h3 {
+  color: var(--azul);
+  font-size: 19px;
+  margin: 0 0 9px;
+}
+
+.progresso-descricao {
+  color: #77818D;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 20px;
+}
+
+.progresso-contador {
+  color: var(--azul);
+  font-size: 27px;
+  font-weight: bold;
+  margin-bottom: 18px;
+}
+
+.progresso-contador small {
+  color: #87909A;
+  font-size: 14px;
+  font-weight: normal;
+}
+
+.bolinhas-trilho {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 13px;
+  padding: 5px 0;
+}
+
+.bolinha-etapa {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 50%;
+  border: 2px solid #C8CDD3;
+  background: transparent;
+  transition: background .25s, border-color .25s, transform .25s;
+}
+
+.bolinha-etapa.concluida {
+  border-color: var(--cor-etapa);
+  background: var(--cor-etapa);
+  box-shadow: 0 2px 7px rgba(0,0,0,.15);
+}
+
+.bolinha-etapa.concluida:hover {
+  transform: scale(1.12);
+}
+
+.mensagem-progresso {
+  color: #77818D;
+  font-size: 12px;
+  margin: 17px 0 0;
+  line-height: 1.5;
+}
+
+.erro-progresso {
+  color: #A52C2C;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 /* CARDS */
@@ -256,6 +337,19 @@ body {
     height: 155px;
   }
 
+  .progresso-trilho {
+    padding: 22px 15px;
+  }
+
+  .bolinhas-trilho {
+    gap: 11px;
+  }
+
+  .bolinha-etapa {
+    width: 27px;
+    height: 27px;
+    flex-basis: 27px;
+  }
 }
 </style>
 </head>
@@ -266,7 +360,7 @@ body {
 
 <header class="cabecalho">
   <img
-     src="galeria/trilhodecrescimento.jpg"
+    src="galeria/trilhodecrescimento.jpg"
     alt="Trilho de Crescimento Ministerial da Casa de Deus"
     class="banner-imagem"
   >
@@ -282,6 +376,35 @@ body {
       Este é o seu espaço de participação, aprendizado e serviço
       no Ministério Casa de Deus.
     </p>
+  </section>
+
+  <!-- MEU PROGRESSO NO TRILHO -->
+
+  <section class="progresso-trilho" id="secaoProgresso">
+
+    <h3>Meu Progresso no Trilho Ministerial</h3>
+
+    <p class="progresso-descricao">
+      Cada etapa concluída representa mais um passo na sua
+      caminhada de crescimento ministerial.
+    </p>
+
+    <div id="contadorProgresso" class="progresso-contador">
+      -- <small>etapas concluídas</small>
+    </div>
+
+    <div
+      id="bolinhasTrilho"
+      class="bolinhas-trilho"
+      aria-label="Progresso das etapas ministeriais"
+    >
+      <p class="mensagem-progresso">Carregando seu progresso...</p>
+    </div>
+
+    <p class="mensagem-progresso" id="mensagemMotivacional">
+      Sua meta é completar todas as etapas!
+    </p>
+
   </section>
 
   <section class="grade">
@@ -378,7 +501,183 @@ const conteudoPrincipal =
 const estadoAcesso =
   document.getElementById("estadoAcesso");
 
+/* CORES INDIVIDUAIS DAS DEZ ETAPAS */
+
+const coresTrilho = [
+  "#D1B16B",
+  "#4A9D78",
+  "#568BC4",
+  "#A477C8",
+  "#D47B65",
+  "#429FA0",
+  "#C18B45",
+  "#7187B8",
+  "#A66D91",
+  "#739B55"
+];
+
+/* CARREGAR PROGRESSO DO MEMBRO */
+
+async function carregarProgressoTrilho(membroId) {
+
+  const bolinhas =
+    document.getElementById("bolinhasTrilho");
+
+  const contador =
+    document.getElementById("contadorProgresso");
+
+  const mensagem =
+    document.getElementById("mensagemMotivacional");
+
+  if (!bolinhas || !contador || !membroId) return;
+
+  bolinhas.innerHTML = "";
+
+  const carregando = document.createElement("p");
+  carregando.className = "mensagem-progresso";
+  carregando.textContent = "Carregando seu progresso...";
+  bolinhas.appendChild(carregando);
+
+  try {
+
+    const [etapasResultado, progressoResultado] =
+      await Promise.all([
+
+        supabaseClient
+          .from("trilho_etapas")
+          .select("id, numero, titulo, ativo")
+          .eq("ativo", true)
+          .order("numero", { ascending: true }),
+
+        supabaseClient
+          .from("progresso_trilho")
+          .select("etapa_id, concluida")
+          .eq("membro_id", membroId)
+
+      ]);
+
+    if (etapasResultado.error) {
+      throw etapasResultado.error;
+    }
+
+    if (progressoResultado.error) {
+      throw progressoResultado.error;
+    }
+
+    const etapas = etapasResultado.data || [];
+    const progressos = progressoResultado.data || [];
+
+    bolinhas.innerHTML = "";
+
+    if (!etapas.length) {
+
+      contador.textContent = "0";
+
+      const aviso = document.createElement("p");
+      aviso.className = "mensagem-progresso";
+      aviso.textContent =
+        "As etapas do Trilho ainda não foram cadastradas.";
+
+      bolinhas.appendChild(aviso);
+      mensagem.textContent = "";
+      return;
+    }
+
+    const etapasConcluidas = new Set(
+      progressos
+        .filter(item => item.concluida === true)
+        .map(item => String(item.etapa_id))
+    );
+
+    const totalConcluidas = etapas.filter(etapa =>
+      etapasConcluidas.has(String(etapa.id))
+    ).length;
+
+    contador.innerHTML = "";
+
+    const numero = document.createElement("span");
+    numero.textContent = totalConcluidas;
+
+    const separador = document.createTextNode(
+      " / " + etapas.length + " "
+    );
+
+    const legenda = document.createElement("small");
+    legenda.textContent = "etapas concluídas";
+
+    contador.appendChild(numero);
+    contador.appendChild(separador);
+    contador.appendChild(legenda);
+
+    etapas.forEach((etapa, indice) => {
+
+      const concluida =
+        etapasConcluidas.has(String(etapa.id));
+
+      const bolinha = document.createElement("span");
+
+      bolinha.className = "bolinha-etapa";
+
+      if (concluida) {
+        bolinha.classList.add("concluida");
+        bolinha.style.setProperty(
+          "--cor-etapa",
+          coresTrilho[indice % coresTrilho.length]
+        );
+      }
+
+      const descricao =
+        "Etapa " + etapa.numero + ": " + etapa.titulo +
+        (concluida ? " — concluída" : " — não concluída");
+
+      bolinha.title = descricao;
+      bolinha.setAttribute("role", "img");
+      bolinha.setAttribute("aria-label", descricao);
+
+      bolinhas.appendChild(bolinha);
+    });
+
+    if (totalConcluidas === etapas.length) {
+
+      mensagem.textContent =
+        "Parabéns! Você completou todas as etapas do Trilho!";
+
+    } else if (totalConcluidas === 0) {
+
+      mensagem.textContent =
+        "Sua caminhada está começando. Sua meta é completar todas as etapas!";
+
+    } else {
+
+      mensagem.textContent =
+        "Continue avançando! Faltam " +
+        (etapas.length - totalConcluidas) +
+        " etapas para completar seu Trilho.";
+
+    }
+
+  } catch (erro) {
+
+    console.error(
+      "Erro ao carregar progresso do Trilho:",
+      erro
+    );
+
+    contador.textContent = "--";
+    bolinhas.innerHTML = "";
+
+    const aviso = document.createElement("p");
+    aviso.className = "erro-progresso";
+    aviso.textContent =
+      "Não foi possível carregar seu progresso. Verifique sua conexão ou as permissões de consulta no Supabase.";
+
+    bolinhas.appendChild(aviso);
+    mensagem.textContent = "";
+  }
+}
+
 function mostrarBloqueio(titulo, mensagem) {
+
   conteudoPrincipal.style.display = "none";
   estadoAcesso.style.display = "block";
 
@@ -386,7 +685,10 @@ function mostrarBloqueio(titulo, mensagem) {
   document.getElementById("mensagemEstado").textContent = mensagem;
 }
 
+/* VERIFICAR ACESSO DO MEMBRO */
+
 async function verificarAcesso() {
+
   try {
 
     const { data, error } =
@@ -405,42 +707,50 @@ async function verificarAcesso() {
         .maybeSingle();
 
     if (erroMembro) {
+
       console.error("Erro ao verificar membro:", erroMembro);
 
       mostrarBloqueio(
         "Não foi possível verificar seu acesso",
         "O sistema não conseguiu consultar suas permissões. Verifique sua conexão e tente novamente."
       );
+
       return;
     }
 
     if (!membro) {
+
       await supabaseClient.auth.signOut();
 
       mostrarBloqueio(
         "Cadastro não encontrado",
         "Não encontramos um cadastro de membro vinculado à sua conta. Procure a administração da igreja."
       );
+
       return;
     }
 
     if (membro.situacao !== "Ativo") {
+
       await supabaseClient.auth.signOut();
 
       mostrarBloqueio(
         "Cadastro inativo",
         "Seu cadastro não está ativo. Procure a administração da igreja."
       );
+
       return;
     }
 
     if (membro.acesso_liberado !== true) {
+
       await supabaseClient.auth.signOut();
 
       mostrarBloqueio(
         "Acesso não liberado",
         "O administrador ainda não liberou seu acesso à área de membros."
       );
+
       return;
     }
 
@@ -448,6 +758,10 @@ async function verificarAcesso() {
       "Bem-vindo, " + membro.nome + "!";
 
     conteudoPrincipal.style.display = "block";
+
+    /* CADA MEMBRO CONSULTA SOMENTE SEU PRÓPRIO PROGRESSO */
+
+    await carregarProgressoTrilho(membro.id);
 
   } catch (erro) {
 
@@ -460,24 +774,35 @@ async function verificarAcesso() {
   }
 }
 
-// Cards que ainda serão disponibilizados.
+/* CARDS QUE AINDA SERÃO DISPONIBILIZADOS */
+
 document.querySelectorAll("[data-futuro]").forEach(card => {
+
   card.addEventListener("click", event => {
+
     event.preventDefault();
+
     alert("Esta funcionalidade será disponibilizada em breve.");
+
   });
+
 });
 
-// Encerrar a sessão.
+/* ENCERRAR A SESSÃO */
+
 document.getElementById("botaoSair").addEventListener("click", async () => {
+
   const { error } = await supabaseClient.auth.signOut();
 
   if (error) {
+
     alert("Não foi possível encerrar sua sessão.");
     return;
+
   }
 
   window.location.replace("acesso-membro.html");
+
 });
 
 verificarAcesso();
