@@ -317,9 +317,8 @@ input:focus {
         <h2>Bem-vindo!</h2>
 
         <p>
-          Seu acesso foi autenticado com sucesso.
-          A área de conteúdos dos membros será apresentada
-          após a configuração das permissões individuais.
+          Seu acesso foi autorizado.
+          Estamos direcionando você para a área de membros.
         </p>
 
         <button type="button" class="sair" id="botaoSair">
@@ -382,6 +381,81 @@ function mostrarFormulario() {
   areaLogada.style.display = "none";
 }
 
+// Confere se o membro existe, está ativo e possui acesso liberado.
+async function verificarPermissao(session) {
+
+  if (!session || !session.user) {
+    return {
+      autorizado: false,
+      motivo: "Sessão não encontrada."
+    };
+  }
+
+  const { data: membro, error } = await supabaseClient
+    .from("membros")
+    .select("id, nome, situacao, acesso_liberado")
+    .eq("auth_user_id", session.user.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Erro ao consultar membro:", error);
+
+    return {
+      autorizado: false,
+      motivo: "Não foi possível verificar suas permissões. Tente novamente."
+    };
+  }
+
+  if (!membro) {
+    return {
+      autorizado: false,
+      motivo: "Não encontramos seu cadastro de membro. Procure a administração."
+    };
+  }
+
+  if (membro.situacao !== "Ativo") {
+    return {
+      autorizado: false,
+      motivo: "Seu cadastro não está ativo. Procure a administração da igreja."
+    };
+  }
+
+  if (membro.acesso_liberado !== true) {
+    return {
+      autorizado: false,
+      motivo: "Seu acesso ainda não foi liberado pela administração da igreja."
+    };
+  }
+
+  return {
+    autorizado: true,
+    membro
+  };
+}
+
+// Verifica também as sessões que já estavam abertas.
+async function verificarSessao() {
+
+  const { data, error } =
+    await supabaseClient.auth.getSession();
+
+  if (error || !data.session) {
+    return;
+  }
+
+  const resultado = await verificarPermissao(data.session);
+
+  if (resultado.autorizado) {
+    window.location.replace("area-membros.html");
+    return;
+  }
+
+  await supabaseClient.auth.signOut();
+
+  mostrarFormulario();
+  mostrarMensagem(resultado.motivo, "erro");
+}
+
 document.getElementById("mostrarSenha")
   .addEventListener("click", function() {
 
@@ -392,6 +466,7 @@ document.getElementById("mostrarSenha")
   });
 
 loginForm.addEventListener("submit", async function(event) {
+
   event.preventDefault();
 
   const loginDigitado = usuarioInput.value.trim().toLowerCase();
@@ -402,8 +477,7 @@ loginForm.addEventListener("submit", async function(event) {
     return;
   }
 
-  // Os logins criados pela função são compostos por
-  // números (telefone) ou letras (nome de usuário).
+  // Mantém a normalização dos usuários criados pela função.
   const usuario = loginDigitado.replace(/[^a-z0-9]/g, "");
 
   if (!usuario) {
@@ -427,8 +501,9 @@ loginForm.addEventListener("submit", async function(event) {
         password: senha
       });
 
-    if (error) {
+    if (error || !data.session) {
       console.error("Erro no login:", error);
+
       mostrarMensagem(
         "Login ou senha incorretos. Confira os dados e tente novamente.",
         "erro"
@@ -436,15 +511,24 @@ loginForm.addEventListener("submit", async function(event) {
       return;
     }
 
-    if (!data.session) {
-      mostrarMensagem(
-        "Não foi possível iniciar sua sessão. Tente novamente.",
-        "erro"
-      );
+    const resultado = await verificarPermissao(data.session);
+
+    if (!resultado.autorizado) {
+
+      await supabaseClient.auth.signOut();
+
+      mostrarMensagem(resultado.motivo, "erro");
       return;
     }
 
     mostrarAreaLogada();
+
+    mostrarMensagem(
+      "Acesso autorizado. Entrando...",
+      "sucesso"
+    );
+
+    window.location.replace("area-membros.html");
 
   } catch (erro) {
 
@@ -477,17 +561,6 @@ document.getElementById("botaoSair")
     mostrarFormulario();
     mostrarMensagem("Você saiu da sua conta.", "sucesso");
   });
-
-// Se já houver uma sessão ativa, apresenta o estado autenticado.
-async function verificarSessao() {
-
-  const { data, error } =
-    await supabaseClient.auth.getSession();
-
-  if (!error && data.session) {
-    mostrarAreaLogada();
-  }
-}
 
 verificarSessao();
 </script>
