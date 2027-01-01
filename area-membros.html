@@ -454,79 +454,60 @@ body {
 
   </section>
 
+  <!-- ALTERAÇÃO DE SENHA -->
 
-/* ALTERAR SENHA DO MEMBRO */
+  <section class="progresso-trilho" id="secaoAlterarSenha">
 
-document.getElementById("formAlterarSenha")
-  .addEventListener("submit", async function(event) {
+    <h3>Segurança da minha conta</h3>
 
-    event.preventDefault();
+    <p class="progresso-descricao">
+      Altere sua senha provisória e utilize uma senha pessoal
+      para proteger seu acesso.
+    </p>
 
-    const novaSenha =
-      document.getElementById("novaSenha").value;
+    <form id="formAlterarSenha">
 
-    const confirmarSenha =
-      document.getElementById("confirmarNovaSenha").value;
+      <input
+        type="password"
+        id="novaSenha"
+        placeholder="Digite sua nova senha"
+        minlength="8"
+        autocomplete="new-password"
+        required
+        style="width:100%;max-width:400px;padding:13px;margin-bottom:12px;border:1px solid #D5DAE0;border-radius:7px;font-size:14px;"
+      >
 
-    const mensagem =
-      document.getElementById("mensagemAlterarSenha");
+      <input
+        type="password"
+        id="confirmarNovaSenha"
+        placeholder="Confirme sua nova senha"
+        minlength="8"
+        autocomplete="new-password"
+        required
+        style="width:100%;max-width:400px;padding:13px;margin-bottom:15px;border:1px solid #D5DAE0;border-radius:7px;font-size:14px;"
+      >
 
-    const botao =
-      document.getElementById("botaoAlterarSenha");
+      <p
+        id="mensagemAlterarSenha"
+        style="font-size:13px;line-height:1.5;margin:0 0 12px;"
+        role="status"
+        aria-live="polite"
+      ></p>
 
-    mensagem.style.color = "#A52C2C";
-    mensagem.textContent = "";
+      <button
+        type="submit"
+        id="botaoAlterarSenha"
+        style="display:block;width:100%;max-width:400px;margin:auto;padding:13px;background:#10243D;color:#E5CB91;border:0;border-radius:7px;font-weight:bold;cursor:pointer;"
+      >
+        SALVAR NOVA SENHA
+      </button>
 
-    if (novaSenha.length < 8) {
-      mensagem.textContent =
-        "A senha precisa ter pelo menos 8 caracteres.";
-      return;
-    }
+    </form>
 
-    if (novaSenha !== confirmarSenha) {
-      mensagem.textContent =
-        "As senhas digitadas não são iguais.";
-      return;
-    }
+  </section>
 
-    botao.disabled = true;
-    botao.textContent = "SALVANDO...";
+  <!-- SAIR DA CONTA -->
 
-    try {
-
-      const { data, error } =
-        await supabaseClient.auth.updateUser({
-          password: novaSenha
-        });
-
-      if (error) throw error;
-
-      document.getElementById("novaSenha").value = "";
-      document.getElementById("confirmarNovaSenha").value = "";
-
-      mensagem.style.color = "#27834A";
-      mensagem.textContent =
-        "Sua senha foi alterada com sucesso! Utilize a nova senha nos próximos acessos.";
-
-    } catch (erro) {
-
-      console.error("Erro ao alterar senha:", erro);
-
-      mensagem.style.color = "#A52C2C";
-      mensagem.textContent =
-        "Não foi possível alterar sua senha: " +
-        (erro.message || "Tente novamente.");
-
-    } finally {
-
-      botao.disabled = false;
-      botao.textContent = "SALVAR NOVA SENHA";
-
-    }
-
-  });
-
-  
   <button type="button" class="botao-sair" id="botaoSair">
     SAIR DA CONTA
   </button>
@@ -885,21 +866,30 @@ document.getElementById("formAlterarSenha")
 
     event.preventDefault();
 
-    const novaSenha = document.getElementById("novaSenha").value;
-    const confirmarSenha = document.getElementById("confirmarNovaSenha").value;
-    const mensagem = document.getElementById("mensagemAlterarSenha");
-    const botao = document.getElementById("botaoAlterarSenha");
+    const novaSenha =
+      document.getElementById("novaSenha").value;
+
+    const confirmarSenha =
+      document.getElementById("confirmarNovaSenha").value;
+
+    const mensagem =
+      document.getElementById("mensagemAlterarSenha");
+
+    const botao =
+      document.getElementById("botaoAlterarSenha");
 
     mensagem.style.color = "#A52C2C";
     mensagem.textContent = "";
 
     if (novaSenha.length < 8) {
-      mensagem.textContent = "A senha precisa ter pelo menos 8 caracteres.";
+      mensagem.textContent =
+        "A senha precisa ter pelo menos 8 caracteres.";
       return;
     }
 
     if (novaSenha !== confirmarSenha) {
-      mensagem.textContent = "As senhas digitadas não são iguais.";
+      mensagem.textContent =
+        "As senhas digitadas não são iguais.";
       return;
     }
 
@@ -907,9 +897,11 @@ document.getElementById("formAlterarSenha")
     botao.textContent = "SALVANDO...";
 
     try {
-      const { error } = await supabaseClient.auth.updateUser({
-        password: novaSenha
-      });
+
+      const { error } =
+        await supabaseClient.auth.updateUser({
+          password: novaSenha
+        });
 
       if (error) throw error;
 
@@ -917,21 +909,27 @@ document.getElementById("formAlterarSenha")
       document.getElementById("confirmarNovaSenha").value = "";
 
       mensagem.style.color = "#27834A";
-      mensagem.textContent = "Sua senha foi alterada com sucesso! Utilize a nova senha nos próximos acessos.";
+      mensagem.textContent =
+        "Sua senha foi alterada com sucesso! Utilize a nova senha nos próximos acessos.";
 
     } catch (erro) {
+
       console.error("Erro ao alterar senha:", erro);
 
       mensagem.style.color = "#A52C2C";
-      mensagem.textContent = "Não foi possível alterar sua senha: " + (erro.message || "Tente novamente.");
+      mensagem.textContent =
+        "Não foi possível alterar sua senha: " +
+        (erro.message || "Tente novamente.");
 
     } finally {
+
       botao.disabled = false;
       botao.textContent = "SALVAR NOVA SENHA";
+
     }
 
   });
-  
+
 verificarAcesso();
 </script>
 
