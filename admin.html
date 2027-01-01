@@ -1,0 +1,2188 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10243D">
+  <title>Administração | Casa de Deus</title>
+
+  <style>
+    :root {
+      --azul: #10243D;
+      --azul-claro: #193653;
+      --dourado: #D1B16B;
+      --branco: #FFFFFF;
+      --fundo: #F4F5F7;
+      --texto: #263445;
+      --cinza: #77818C;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--fundo);
+      color: var(--texto);
+      min-height: 100vh;
+    }
+
+    .header {
+      background: var(--azul);
+      color: var(--branco);
+      padding: 25px 20px;
+      border-bottom: 4px solid var(--dourado);
+    }
+
+    .header-content {
+      width: 100%;
+      max-width: 1100px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand img {
+      width: 65px;
+      height: 65px;
+      object-fit: contain;
+    }
+
+    .brand h1 {
+      font-family: Georgia, serif;
+      color: var(--dourado);
+      font-size: 22px;
+      letter-spacing: 1px;
+    }
+
+    .brand p {
+      font-size: 11px;
+      margin-top: 5px;
+      color: #D9E0E8;
+      letter-spacing: 1px;
+    }
+
+    .admin-label {
+      background: var(--azul-claro);
+      border: 1px solid var(--dourado);
+      color: var(--dourado);
+      padding: 9px 13px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 30px 20px 50px;
+    }
+
+    .login-area {
+      max-width: 430px;
+      margin: 45px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 14px;
+      border: 1px solid #E2E6EA;
+      border-top: 4px solid var(--dourado);
+      box-shadow: 0 8px 25px rgba(16,36,61,0.06);
+    }
+
+    .login-area h2 {
+      font-family: Georgia, serif;
+      color: var(--azul);
+      font-size: 25px;
+      margin-bottom: 10px;
+    }
+
+    .login-area p {
+      color: var(--cinza);
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    .login-area label {
+      display: block;
+      color: var(--azul);
+      font-size: 13px;
+      font-weight: bold;
+      margin: 15px 0 7px;
+    }
+
+    .login-area input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #D9DEE4;
+      border-radius: 7px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .login-area input:focus {
+      border-color: var(--dourado);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      margin-top: 20px;
+      background: var(--azul);
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background: var(--azul-claro);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .message {
+      display: none;
+      padding: 12px;
+      margin-top: 15px;
+      border-radius: 7px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .message.error {
+      display: block;
+      background: #FCEAEA;
+      color: #9B2525;
+    }
+
+    .message.success {
+      display: block;
+      background: #E8F5EB;
+      color: #246B37;
+    }
+
+    #dashboard {
+      display: none;
+    }
+
+    .welcome {
+      margin-bottom: 30px;
+    }
+
+    .welcome h2 {
+      color: var(--azul);
+      font-family: Georgia, serif;
+      font-size: 27px;
+      margin-bottom: 8px;
+    }
+
+    .welcome p {
+      color: var(--cinza);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .user-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 25px;
+      padding: 14px 17px;
+      background: white;
+      border: 1px solid #E2E6EA;
+      border-radius: 9px;
+    }
+
+    .user-info span {
+      font-size: 12px;
+      color: var(--cinza);
+    }
+
+    .logout {
+      background: white;
+      color: var(--azul);
+      border: 1px solid var(--azul);
+      padding: 9px 15px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+      margin-bottom: 35px;
+    }
+
+    .summary-card {
+      background: var(--branco);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #E2E6EA;
+      border-top: 4px solid var(--dourado);
+      min-width: 0;
+    }
+
+    .summary-card > span:first-child {
+      font-size: 25px;
+    }
+
+    .summary-card h3 {
+      font-size: 13px;
+      color: var(--cinza);
+      margin-top: 12px;
+    }
+
+    .summary-card strong {
+      display: block;
+      color: var(--azul);
+      font-size: 24px;
+      margin-top: 7px;
+    }
+
+   .summary-card-link {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  font-family: Arial, sans-serif;
+  text-align: left;
+  color: var(--texto);
+  text-decoration: none;
+  cursor: pointer !important;
+  position: relative;
+  z-index: 10;
+  transition: 0.2s;
+}
+
+.summary-card-link:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(16,36,61,0.10);
+  border-color: var(--dourado);
+}
+
+.summary-card-link:focus-visible {
+  outline: 3px solid var(--dourado);
+  outline-offset: 3px;
+}
+
+.summary-card-link:active {
+  transform: scale(0.98);
+}
+    .card-icon {
+      font-size: 25px;
+      flex-shrink: 0;
+    }
+
+    .card-content {
+      display: block;
+      min-width: 0;
+    }
+
+    .card-title {
+      display: block;
+      font-size: 13px;
+      color: var(--cinza);
+      font-weight: bold;
+    }
+
+    .card-value {
+      display: block;
+      color: var(--azul);
+      font-size: 24px;
+      font-weight: bold;
+      margin-top: 7px;
+    }
+
+    .card-hint {
+      display: block;
+      color: var(--cinza);
+      font-size: 11px;
+      margin-top: 5px;
+    }
+
+    .section-title {
+      font-family: Georgia, serif;
+      font-size: 21px;
+      color: var(--azul);
+      margin-bottom: 18px;
+    }
+
+    .modules {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .module {
+      display: block;
+      text-decoration: none;
+      background: var(--branco);
+      padding: 23px 18px;
+      border-radius: 12px;
+      border: 1px solid #E2E6EA;
+      border-bottom: 3px solid var(--dourado);
+      transition: 0.2s;
+    }
+
+    .module:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(16,36,61,0.08);
+    }
+
+    .module .icon {
+      font-size: 29px;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .module h3 {
+      font-size: 16px;
+      color: var(--azul);
+      margin-bottom: 7px;
+    }
+
+    .module p {
+      color: var(--cinza);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    #janelaMembros {
+      display: none;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      border: 1px solid #E2E6EA;
+      margin-bottom: 30px;
+      scroll-margin-top: 20px;
+    }
+
+    .membros-cabecalho {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .membros-cabecalho h2 {
+      color: var(--azul);
+      font-family: Georgia, serif;
+    }
+
+    .btn-fechar {
+      background: var(--azul);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    #pesquisarMembro {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #D9DEE4;
+      border-radius: 7px;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+
+    .membros-resumo {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding: 14px;
+      background: #F4F5F7;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .membros-resumo strong {
+      color: var(--azul);
+    }
+
+    .membro-item {
+      background: #F7F8FA;
+      border: 1px solid #E2E6EA;
+      border-radius: 9px;
+      padding: 17px;
+      margin-bottom: 12px;
+    }
+
+    .membro-topo {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .membro-nome {
+      color: var(--azul);
+      font-size: 15px;
+    }
+
+    .membro-detalhe {
+      font-size: 12px;
+      color: var(--cinza);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .status-membro {
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .status-ativo {
+      color: #246B37;
+    }
+
+    .status-inativo {
+      color: #A52C2C;
+    }
+
+    .membro-acoes {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    .btn-acao {
+      color: white;
+      border: 0;
+      padding: 9px 13px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .btn-acao:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-ativar {
+      background: #246B37;
+    }
+
+    .btn-desativar {
+      background: #A56A16;
+    }
+
+    .estado-lista {
+      color: var(--cinza);
+      font-size: 13px;
+      padding: 15px 0;
+      line-height: 1.5;
+    }
+
+    .btn-ficha {
+      background: var(--azul);
+      color: white;
+    }
+
+    .membro-ficha-link {
+      border: 0;
+      background: transparent;
+      color: var(--azul);
+      font-size: 15px;
+      font-weight: bold;
+      text-align: left;
+      cursor: pointer;
+      text-decoration: underline;
+      text-decoration-color: var(--dourado);
+      text-underline-offset: 4px;
+    }
+
+    #fichaMembro {
+      display: none;
+      margin-top: 22px;
+      padding: 22px;
+      border: 1px solid #D9DEE4;
+      border-top: 4px solid var(--dourado);
+      border-radius: 10px;
+      background: #FFFFFF;
+    }
+
+    .ficha-cabecalho {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .ficha-cabecalho h3 {
+      color: var(--azul);
+      font-family: Georgia, serif;
+      font-size: 21px;
+    }
+
+    .ficha-grade {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .ficha-campo {
+      min-width: 0;
+      padding: 12px;
+      background: #F7F8FA;
+      border: 1px solid #E8EBEF;
+      border-radius: 7px;
+    }
+
+    .ficha-campo label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--cinza);
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .ficha-campo input,
+    .ficha-campo textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #D9DEE4;
+      border-radius: 6px;
+      color: var(--texto);
+      font: inherit;
+      font-size: 13px;
+      background: white;
+    }
+
+    .ficha-campo input[readonly],
+    .ficha-campo textarea[readonly] {
+      background: #EEF0F3;
+      color: #66717D;
+    }
+
+    .ficha-campo textarea {
+      min-height: 75px;
+      resize: vertical;
+    }
+
+    .ficha-acoes {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .ficha-acoes button {
+      border: 0;
+      border-radius: 6px;
+      padding: 11px 15px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #salvarFichaMembro { background: #246B37; }
+    #cancelarEdicaoMembro { background: #77818C; }
+    #editarFichaMembro { background: var(--azul); }
+
+    .ficha-aviso {
+      color: var(--cinza);
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 12px;
+    }
+
+    /* TRILHO DE CRESCIMENTO MINISTERIAL */
+    .trilho-admin {
+      margin-top: 25px;
+      padding: 20px;
+      background: #F7F8FA;
+      border: 1px solid #E2E6EA;
+      border-top: 4px solid var(--dourado);
+      border-radius: 10px;
+    }
+
+    .trilho-admin h3 {
+      color: var(--azul);
+      font-family: Georgia, serif;
+      font-size: 19px;
+      margin-bottom: 8px;
+    }
+
+    .trilho-admin-intro {
+      color: var(--cinza);
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .trilho-etapa-admin {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px;
+      margin-bottom: 9px;
+      background: white;
+      border: 1px solid #E2E6EA;
+      border-radius: 8px;
+    }
+
+    .trilho-etapa-simbolo {
+      font-size: 23px;
+      min-width: 32px;
+      text-align: center;
+    }
+
+    .trilho-etapa-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .trilho-etapa-info strong {
+      display: block;
+      color: var(--azul);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .trilho-etapa-info small {
+      display: block;
+      color: var(--cinza);
+      font-size: 11px;
+      margin-top: 4px;
+    }
+
+    .trilho-selo {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 8px;
+      color: #246B37;
+      background: #E8F5EB;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .trilho-controle {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--azul);
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .trilho-controle input {
+      width: 17px;
+      height: 17px;
+      accent-color: #246B37;
+      cursor: pointer;
+    }
+
+    @media (max-width: 650px) {
+      .ficha-grade { grid-template-columns: 1fr; }
+      #fichaMembro { padding: 15px; }
+    }
+
+    .footer {
+      text-align: center;
+      padding: 25px 15px;
+      color: var(--cinza);
+      font-size: 11px;
+      border-top: 1px solid #E0E4E8;
+      margin-top: 45px;
+    }
+
+    .footer strong {
+      color: var(--azul);
+    }
+
+    @media (max-width: 650px) {
+      .header-content {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .brand img {
+        width: 55px;
+        height: 55px;
+      }
+
+      .brand h1 {
+        font-size: 19px;
+      }
+
+      .summary {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-card {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .summary-card h3 {
+        margin-top: 0;
+      }
+
+      .summary-card strong {
+        margin-top: 4px;
+      }
+
+      .modules {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 11px;
+      }
+
+      .module {
+        padding: 18px 13px;
+      }
+
+      .welcome h2 {
+        font-size: 23px;
+      }
+
+      #janelaMembros {
+        padding: 17px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .modules {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="header">
+    <div class="header-content">
+      <div class="brand">
+        <img src="logoigreja.jpeg" alt="Logo Casa de Deus">
+        <div>
+          <h1>CASA DE DEUS</h1>
+          <p>MINISTÉRIO</p>
+        </div>
+      </div>
+
+      <div class="admin-label">ÁREA ADMINISTRATIVA</div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="login-area" id="loginArea">
+      <h2>Acesso administrativo</h2>
+
+      <p>
+        Entre com seu e-mail e senha para acessar a gestão
+        do Ministério Casa de Deus.
+      </p>
+
+      <form id="loginForm">
+        <label for="email">E-mail</label>
+
+        <input
+          type="email"
+          id="email"
+          placeholder="Seu e-mail"
+          autocomplete="username"
+          required
+        >
+
+        <label for="password">Senha</label>
+
+        <input
+          type="password"
+          id="password"
+          placeholder="Sua senha"
+          autocomplete="current-password"
+          required
+        >
+
+        <button type="submit" class="btn" id="loginButton">
+          ENTRAR NO PAINEL
+        </button>
+
+        <button
+          type="button"
+          id="forgotPasswordButton"
+          class="btn"
+          style="background:transparent;color:#10243D;border:1px solid #D1B16B;margin-top:10px;"
+        >
+          ESQUECI MINHA SENHA
+        </button>
+      </form>
+
+      <div id="loginMessage" class="message"></div>
+    </section>
+
+
+    <section id="dashboard">
+
+      <div class="user-info">
+        <div>
+          <span>Administrador conectado</span>
+          <p
+            id="userEmail"
+            style="color:#10243D;font-weight:bold;margin-top:5px;"
+          ></p>
+        </div>
+
+        <button class="logout" id="logoutButton">
+          Sair da conta
+        </button>
+      </div>
+
+      <section class="welcome">
+        <h2>Painel Administrativo</h2>
+
+        <p>
+          Bem-vindo à área de gestão do Ministério Casa de Deus.
+          Aqui você encontrará as ferramentas para organizar
+          e administrar a vida da igreja.
+        </p>
+      </section>
+
+
+      <section class="summary">
+
+       <a
+  href="#janelaMembros"
+  class="summary-card summary-card-link"
+  id="abrirListaMembros"
+  aria-controls="janelaMembros"
+  aria-expanded="false"
+  onclick="window.abrirRelatorioMembros(); return false;"
+>
+  <span class="card-icon">👥</span>
+
+  <span class="card-content">
+    <span class="card-title">Membros cadastrados</span>
+    <span class="card-value" id="totalMembros">...</span>
+
+    <span class="card-hint">
+      Clique para consultar e gerenciar
+    </span>
+  </span>
+</a>
+
+
+        <div class="summary-card">
+          <span>🙋</span>
+
+          <div>
+            <h3>Visitantes</h3>
+            <strong id="totalVisitantes">...</strong>
+          </div>
+        </div>
+
+
+        <div class="summary-card">
+          <span>📅</span>
+
+          <div>
+            <h3>Próximos eventos</h3>
+            <strong>--</strong>
+          </div>
+        </div>
+
+      </section>
+
+
+      <section id="janelaMembros" aria-label="Relatório de membros">
+
+        <div class="membros-cabecalho">
+          <h2>Membros cadastrados</h2>
+
+          <button
+            type="button"
+            id="fecharListaMembros"
+            class="btn-fechar"
+          >
+            FECHAR
+          </button>
+        </div>
+
+        <div class="membros-resumo">
+          <span>Total: <strong id="relatorioTotal">0</strong></span>
+          <span>Ativos: <strong id="relatorioAtivos">0</strong></span>
+          <span>Inativos: <strong id="relatorioInativos">0</strong></span>
+        </div>
+
+        <input
+          type="search"
+          id="pesquisarMembro"
+          placeholder="Pesquisar por nome, telefone ou cidade..."
+        >
+
+        <div id="listaMembros">
+          <p class="estado-lista">
+            Clique no cartão de membros para carregar o relatório.
+          </p>
+        </div>
+
+        <section id="fichaMembro" aria-label="Ficha completa do membro">
+          <div class="ficha-cabecalho">
+            <h3 id="tituloFichaMembro">Ficha do membro</h3>
+            <button type="button" class="btn-fechar" id="fecharFichaMembro">FECHAR FICHA</button>
+          </div>
+          <div id="conteudoFichaMembro"></div>
+
+          <section class="trilho-admin" aria-label="Trilho de Crescimento Ministerial">
+            <h3>TRILHO DE CRESCIMENTO MINISTERIAL</h3>
+            <p class="trilho-admin-intro">
+              Marque cada etapa somente quando ela estiver concluída. O membro verá o selo verde correspondente em sua área.
+            </p>
+            <div id="listaTrilhoAdmin">
+              <p class="estado-lista">Carregando etapas do trilho...</p>
+            </div>
+          </section>
+
+          <p class="ficha-aviso">
+            Os campos de identificação e controle do sistema são exibidos apenas para consulta.
+            As alterações feitas aqui serão salvas diretamente no cadastro do membro.
+          </p>
+        </section>
+
+      </section>
+
+
+      <h2 class="section-title">Gestão da igreja</h2>
+
+      <section class="modules">
+
+        <a href="admin-membros.html" class="module">
+          <span class="icon">👥</span>
+          <h3>Membros</h3>
+          <p>Cadastrar, consultar e gerenciar membros.</p>
+        </a>
+
+        <a href="admin-visitantes.html" class="module">
+          <span class="icon">🙋</span>
+          <h3>Visitantes</h3>
+          <p>Consultar e organizar os cadastros de visitantes.</p>
+        </a>
+
+        <a href="admin-agenda.html" class="module">
+          <span class="icon">📅</span>
+          <h3>Agenda</h3>
+          <p>Organizar cultos, reuniões e eventos.</p>
+        </a>
+
+        <a href="admin-financeiro.html" class="module">
+          <span class="icon">💰</span>
+          <h3>Tesouraria</h3>
+          <p>Gestão de dízimos, ofertas e despesas.</p>
+        </a>
+
+        <a href="admin-ministerios.html" class="module">
+          <span class="icon">🤝</span>
+          <h3>Ministérios</h3>
+          <p>Organizar equipes e áreas de serviço.</p>
+        </a>
+
+        <a href="admin-avisos.html" class="module">
+          <span class="icon">📢</span>
+          <h3>Comunicados</h3>
+          <p>Publicar avisos para a comunidade.</p>
+        </a>
+
+        <a href="admin-estudos.html" class="module">
+          <span class="icon">📖</span>
+          <h3>Estudos</h3>
+          <p>Gerenciar conteúdos bíblicos.</p>
+        </a>
+
+        <a href="admin-oracao.html" class="module">
+          <span class="icon">🙏</span>
+          <h3>Pedidos de oração</h3>
+          <p>Consultar pedidos enviados pela igreja.</p>
+        </a>
+
+        <a href="index.html" class="module">
+          <span class="icon">🏠</span>
+          <h3>Voltar ao início</h3>
+          <p>Retornar à entrada do aplicativo.</p>
+        </a>
+
+      </section>
+    </section>
+
+  </main>
+
+
+  <footer class="footer">
+    <strong>MINISTÉRIO CASA DE DEUS</strong>
+    <p>Gestão e organização da igreja</p>
+  </footer>
+
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+
+    // ==========================================
+    // CONEXÃO SUPABASE
+    // ==========================================
+
+    const SUPABASE_URL =
+      "https://dwzjxwolohvlwadyrzgd.supabase.co";
+
+    const SUPABASE_ANON_KEY =
+      "sb_publishable_SN1RQcGYvF34DG0MO-_A6A_r6iFTQJw";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
+
+
+    // ==========================================
+    // ELEMENTOS PRINCIPAIS
+    // ==========================================
+
+    const loginArea = document.getElementById("loginArea");
+    const dashboard = document.getElementById("dashboard");
+    const loginForm = document.getElementById("loginForm");
+    const loginButton = document.getElementById("loginButton");
+    const loginMessage = document.getElementById("loginMessage");
+
+    const abrirListaMembros =
+      document.getElementById("abrirListaMembros");
+
+    const fecharListaMembros =
+      document.getElementById("fecharListaMembros");
+
+    const janelaMembros =
+      document.getElementById("janelaMembros");
+
+    const listaMembros =
+      document.getElementById("listaMembros");
+
+    const pesquisarMembro =
+      document.getElementById("pesquisarMembro");
+
+    const fichaMembro = document.getElementById("fichaMembro");
+    const conteudoFichaMembro = document.getElementById("conteudoFichaMembro");
+    const tituloFichaMembro = document.getElementById("tituloFichaMembro");
+    const fecharFichaMembro = document.getElementById("fecharFichaMembro");
+
+    let membroEmEdicao = null;
+    let modoEdicaoFicha = false;
+
+
+    // ==========================================
+    // MENSAGENS
+    // ==========================================
+
+    function mostrarMensagem(texto, tipo) {
+      loginMessage.textContent = texto;
+      loginMessage.className = "message " + tipo;
+    }
+
+
+    // ==========================================
+    // LOGIN E PAINEL
+    // ==========================================
+
+    function mostrarLogin() {
+      loginArea.style.display = "block";
+      dashboard.style.display = "none";
+      janelaMembros.style.display = "none";
+      fichaMembro.style.display = "none";
+
+      abrirListaMembros.setAttribute(
+        "aria-expanded",
+        "false"
+      );
+    }
+
+
+    function mostrarPainel(email) {
+      loginArea.style.display = "none";
+      dashboard.style.display = "block";
+
+      document.getElementById("userEmail").textContent = email;
+    }
+
+
+    // ==========================================
+    // VERIFICAR ADMINISTRADOR
+    // ==========================================
+
+    async function verificarAdministrador(session) {
+
+      if (!session) {
+        mostrarLogin();
+        return;
+      }
+
+      const { data, error } =
+        await supabaseClient.rpc("eh_administrador");
+
+      if (error || data !== true) {
+
+        await supabaseClient.auth.signOut();
+
+        mostrarLogin();
+
+        mostrarMensagem(
+          "Esta conta não possui autorização administrativa.",
+          "error"
+        );
+
+        return;
+      }
+
+      mostrarPainel(session.user.email || "Administrador");
+
+      await Promise.all([
+        carregarTotalMembros(),
+        carregarTotalVisitantes()
+      ]);
+    }
+
+
+    // ==========================================
+    // TOTAL DE MEMBROS
+    // ==========================================
+
+    async function carregarTotalMembros() {
+
+      const total = document.getElementById("totalMembros");
+
+      total.textContent = "...";
+
+      const { count, error } = await supabaseClient
+        .from("membros")
+        .select("*", {
+          count: "exact",
+          head: true
+        });
+
+      if (error) {
+        console.error("Erro ao consultar membros:", error);
+        total.textContent = "!";
+        return;
+      }
+
+      total.textContent = count ?? 0;
+    }
+
+
+    // ==========================================
+    // TOTAL DE VISITANTES
+    // ==========================================
+
+    async function carregarTotalVisitantes() {
+
+      const total = document.getElementById("totalVisitantes");
+
+      total.textContent = "...";
+
+      const { count, error } = await supabaseClient
+        .from("visitantes")
+        .select("*", {
+          count: "exact",
+          head: true
+        });
+
+      if (error) {
+        console.error("Erro ao consultar visitantes:", error);
+        total.textContent = "!";
+        return;
+      }
+
+      total.textContent = count ?? 0;
+    }
+
+
+    // ==========================================
+    // LOGIN
+    // ==========================================
+
+    loginForm.addEventListener("submit", async function(event) {
+
+      event.preventDefault();
+
+      loginButton.disabled = true;
+      loginButton.textContent = "VERIFICANDO...";
+      loginMessage.className = "message";
+
+      const email =
+        document.getElementById("email").value.trim();
+
+      const password =
+        document.getElementById("password").value;
+
+      try {
+
+        const { data, error } =
+          await supabaseClient.auth.signInWithPassword({
+            email: email,
+            password: password
+          });
+
+        if (error) {
+          mostrarMensagem(
+            "Não foi possível entrar. Confira seu e-mail e sua senha.",
+            "error"
+          );
+          return;
+        }
+
+        await verificarAdministrador(data.session);
+
+      } catch (error) {
+
+        console.error("Erro no login:", error);
+
+        mostrarMensagem(
+          "Ocorreu um erro ao tentar entrar no painel.",
+          "error"
+        );
+
+      } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "ENTRAR NO PAINEL";
+      }
+
+    });
+
+
+    // ==========================================
+    // RECUPERAÇÃO DE SENHA
+    // ==========================================
+
+    document
+      .getElementById("forgotPasswordButton")
+      .addEventListener("click", async function() {
+
+        const email =
+          document.getElementById("email").value.trim();
+
+        const button = this;
+
+        if (!email) {
+          mostrarMensagem(
+            "Digite seu e-mail antes de solicitar a recuperação.",
+            "error"
+          );
+
+          document.getElementById("email").focus();
+          return;
+        }
+
+        button.disabled = true;
+        button.textContent = "ENVIANDO...";
+
+        try {
+
+          const { error } =
+            await supabaseClient.auth.resetPasswordForEmail(email, {
+              redirectTo:
+                "https://prdenilson.github.io/App-Igreja/redefinir-senha.html"
+            });
+
+          if (error) {
+
+            console.error("Erro na recuperação:", error);
+
+            mostrarMensagem(
+              "Erro do Supabase: " + error.message,
+              "error"
+            );
+
+            return;
+          }
+
+          mostrarMensagem(
+            "Solicitação enviada! Verifique sua caixa de entrada e também o spam.",
+            "success"
+          );
+
+        } catch (error) {
+
+          console.error(error);
+
+          mostrarMensagem(
+            "Não foi possível solicitar a recuperação de senha.",
+            "error"
+          );
+
+        } finally {
+          button.disabled = false;
+          button.textContent = "ESQUECI MINHA SENHA";
+        }
+
+      });
+
+
+    // ==========================================
+    // SAIR DA CONTA
+    // ==========================================
+
+    document
+      .getElementById("logoutButton")
+      .addEventListener("click", async function() {
+
+        const { error } = await supabaseClient.auth.signOut();
+
+        if (error) {
+
+          console.error("Erro ao sair:", error);
+
+          alert("Não foi possível encerrar a sessão.");
+          return;
+        }
+
+        mostrarLogin();
+        loginForm.reset();
+
+        mostrarMensagem(
+          "Você saiu da área administrativa.",
+          "success"
+        );
+
+      });
+
+
+    // ==========================================
+    // GERENCIAMENTO DE MEMBROS
+    // ==========================================
+
+    let membrosCarregados = [];
+    let carregandoMembros = false;
+
+
+    // ==========================================
+    // ABRIR RELATÓRIO DE MEMBROS
+    // ==========================================
+
+    window.abrirRelatorioMembros = async function() {
+
+    
+      janelaMembros.style.display = "block";
+
+      abrirListaMembros.setAttribute(
+        "aria-expanded",
+        "true"
+      );
+
+      pesquisarMembro.value = "";
+
+      listaMembros.innerHTML =
+        '<p class="estado-lista">Carregando membros...</p>';
+
+      janelaMembros.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+
+      await carregarListaMembros();
+    };
+
+
+    // ==========================================
+    // FECHAR RELATÓRIO
+    // ==========================================
+
+    fecharListaMembros.addEventListener("click", function() {
+
+      janelaMembros.style.display = "none";
+
+      abrirListaMembros.setAttribute(
+        "aria-expanded",
+        "false"
+      );
+
+    });
+
+
+    // ==========================================
+    // CARREGAR MEMBROS DO SUPABASE
+    // ==========================================
+
+    async function carregarListaMembros() {
+
+      if (carregandoMembros) return;
+
+      carregandoMembros = true;
+
+      listaMembros.innerHTML =
+        '<p class="estado-lista">Consultando o banco de dados...</p>';
+
+      try {
+
+        const { data, error } = await supabaseClient
+  .from("membros")
+  .select("*")
+  .order("nome", {
+    ascending: true
+  });
+
+        if (error) {
+
+          console.error("Erro ao carregar membros:", error);
+
+          listaMembros.innerHTML = `
+            <p style="color:#A52C2C;font-size:13px;line-height:1.6;">
+              Não foi possível carregar o relatório de membros.
+              <br>
+              Detalhes: ${escaparHTML(error.message)}
+            </p>
+          `;
+
+          return;
+        }
+
+        membrosCarregados = data || [];
+
+        document.getElementById("totalMembros").textContent =
+          membrosCarregados.length;
+
+        aplicarPesquisaMembros();
+
+      } catch (error) {
+
+        console.error("Erro inesperado:", error);
+
+        listaMembros.innerHTML =
+          '<p style="color:#A52C2C;">Ocorreu um erro inesperado ao carregar os membros.</p>';
+
+      } finally {
+        carregandoMembros = false;
+      }
+
+    }
+
+
+    // ==========================================
+    // ESCAPAR HTML
+    // ==========================================
+
+    function escaparHTML(valor) {
+
+      return String(valor ?? "").replace(/[&<>"']/g, function(caractere) {
+
+        return {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;"
+        }[caractere];
+
+      });
+
+    }
+
+
+    // ==========================================
+    // IDENTIFICAR SITUAÇÃO DO MEMBRO
+    // ==========================================
+
+    function membroEstaAtivo(membro) {
+
+      const situacao = String(
+        membro["situação"] ?? ""
+      )
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+
+      return situacao === "ativo";
+    }
+
+
+    // ==========================================
+    // ATUALIZAR RESUMO DO RELATÓRIO
+    // ==========================================
+
+    function atualizarResumoMembros(membros) {
+
+      const ativos = membros.filter(membroEstaAtivo).length;
+      const inativos = membros.length - ativos;
+
+      document.getElementById("relatorioTotal").textContent =
+        membros.length;
+
+      document.getElementById("relatorioAtivos").textContent =
+        ativos;
+
+      document.getElementById("relatorioInativos").textContent =
+        inativos;
+    }
+
+
+    // ==========================================
+    // EXIBIR MEMBROS
+    // ==========================================
+
+    function exibirMembros(membros) {
+
+      atualizarResumoMembros(membros);
+
+      if (!membros.length) {
+
+        listaMembros.innerHTML = `
+          <p class="estado-lista">
+            Nenhum membro encontrado.
+          </p>
+        `;
+
+        return;
+      }
+
+      listaMembros.innerHTML = membros.map(function(membro) {
+
+        const ativo = membroEstaAtivo(membro);
+
+        const cidade = [
+          membro.cidade,
+          membro.estado
+        ].filter(Boolean).join(" - ");
+
+        return `
+          <div class="membro-item">
+
+            <div class="membro-topo">
+
+              <div>
+
+                <button type="button" class="membro-ficha-link"
+                  data-acao="ver-ficha" data-id="${escaparHTML(membro.id)}">
+                  ${escaparHTML(membro.nome)}
+                </button>
+
+                <p class="membro-detalhe">
+                  Localidade: ${escaparHTML(cidade || "Não informada")}
+                </p>
+
+                <p class="membro-detalhe">
+                  Telefone: ${escaparHTML(membro.telefone || "Não informado")}
+                </p>
+
+              </div>
+
+              <strong class="status-membro ${ativo ? "status-ativo" : "status-inativo"}">
+                ${ativo ? "ATIVO" : "INATIVO"}
+              </strong>
+
+            </div>
+
+            <div class="membro-acoes">
+
+              <button
+                type="button"
+                class="btn-acao btn-ficha"
+                data-acao="ver-ficha"
+                data-id="${escaparHTML(membro.id)}"
+              >
+                VER FICHA COMPLETA
+              </button>
+
+              <button
+                type="button"
+                class="btn-acao btn-ativar"
+                data-acao="ativar"
+                data-id="${escaparHTML(membro.id)}"
+                ${ativo ? "disabled" : ""}
+              >
+                ATIVAR
+              </button>
+
+              <button
+                type="button"
+                class="btn-acao btn-desativar"
+                data-acao="desativar"
+                data-id="${escaparHTML(membro.id)}"
+                ${!ativo ? "disabled" : ""}
+              >
+                DESATIVAR
+              </button>
+
+            </div>
+
+          </div>
+        `;
+
+      }).join("");
+
+    }
+
+
+    // ==========================================
+    // FICHA COMPLETA E EDIÇÃO DO MEMBRO
+    // ==========================================
+
+    const camposSomenteLeitura = new Set([
+      "id", "auth_user_id", "data_cadastro", "criado_em"
+    ]);
+
+    function nomeCampoMembro(chave) {
+      const nomes = {
+        nome: "Nome completo",
+        nascimento: "Data de nascimento",
+        telefone: "Telefone / WhatsApp",
+        email: "E-mail",
+        estado_civil: "Estado civil",
+        foto_url: "Foto (URL)",
+        rua: "Rua",
+        numero: "Número",
+        complemento: "Complemento",
+        bairro: "Bairro",
+        cidade: "Cidade",
+        estado: "Estado",
+        congregacao: "Congregação",
+        data_entrada: "Data de entrada",
+        data_batismo: "Data de batismo",
+        igreja_origem: "Igreja de origem",
+        cargo: "Cargo",
+        ministerios: "Ministérios",
+        ministerio: "Ministério",
+        pequeno_grupo: "Pequeno grupo",
+        "situação": "Situação",
+        situacao: "Situação",
+        data_cadastro: "Data do cadastro",
+        criado_em: "Criado em",
+        auth_user_id: "Identificação de acesso",
+        id: "Código do cadastro"
+      };
+      return nomes[chave] || chave.replace(/_/g, " ").replace(/^./, c => c.toUpperCase());
+    }
+
+    function valorParaExibicao(valor) {
+      if (valor === null || valor === undefined || valor === "") return "Não informado";
+      if (Array.isArray(valor)) return valor.join(", ");
+      if (typeof valor === "object") return JSON.stringify(valor, null, 2);
+      return String(valor);
+    }
+
+    function abrirFichaMembro(id) {
+      const membro = membrosCarregados.find(item => String(item.id) === String(id));
+      if (!membro) {
+        alert("Não foi possível localizar este membro.");
+        return;
+      }
+
+      membroEmEdicao = membro;
+      modoEdicaoFicha = false;
+      tituloFichaMembro.textContent = "Ficha: " + (membro.nome || "Membro");
+      renderizarFichaMembro();
+      fichaMembro.style.display = "block";
+      fichaMembro.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    const simbolosTrilho = {
+      1: "🧭",
+      2: "✝️",
+      3: "👥",
+      4: "💧",
+      5: "🤝",
+      6: "📖",
+      7: "🎓",
+      8: "🏛️",
+      9: "🙏",
+      10: "👑"
+    };
+
+    async function carregarTrilhoMembro(membroId) {
+      const lista = document.getElementById("listaTrilhoAdmin");
+      if (!lista || !membroId) return;
+
+      lista.innerHTML = '<p class="estado-lista">Carregando etapas do trilho...</p>';
+
+      try {
+        const [etapasResultado, progressoResultado] = await Promise.all([
+          supabaseClient
+            .from("trilho_etapas")
+            .select("id, numero, titulo, ativo")
+            .eq("ativo", true)
+            .order("numero", { ascending: true }),
+          supabaseClient
+            .from("progresso_trilho")
+            .select("id, membro_id, etapa_id, concluida")
+            .eq("membro_id", membroId)
+        ]);
+
+        if (etapasResultado.error) throw etapasResultado.error;
+        if (progressoResultado.error) throw progressoResultado.error;
+
+        const etapas = etapasResultado.data || [];
+        const progressoPorEtapa = new Map(
+          (progressoResultado.data || []).map(item => [String(item.etapa_id), item])
+        );
+
+        if (!etapas.length) {
+          lista.innerHTML = '<p class="estado-lista">Nenhuma etapa ativa foi encontrada.</p>';
+          return;
+        }
+
+        const concluidas = etapas.filter(etapa => {
+          const progresso = progressoPorEtapa.get(String(etapa.id));
+          return progresso && progresso.concluida === true;
+        }).length;
+
+        lista.innerHTML = `
+          <p style="color:var(--azul);font-size:12px;font-weight:bold;margin-bottom:12px;">
+            ${concluidas} de ${etapas.length} etapas concluídas
+          </p>
+          ${etapas.map(etapa => {
+            const progresso = progressoPorEtapa.get(String(etapa.id));
+            const concluida = !!(progresso && progresso.concluida === true);
+            const simbolo = simbolosTrilho[Number(etapa.numero)] || "◆";
+
+            if (!progresso) {
+              return `
+                <div class="trilho-etapa-admin">
+                  <span class="trilho-etapa-simbolo">${simbolo}</span>
+                  <div class="trilho-etapa-info">
+                    <strong>${escaparHTML(etapa.numero + ". " + etapa.titulo)}</strong>
+                    <small>Registro de progresso ainda não criado.</small>
+                  </div>
+                </div>`;
+            }
+
+            return `
+              <div class="trilho-etapa-admin">
+                <span class="trilho-etapa-simbolo">${simbolo}</span>
+                <div class="trilho-etapa-info">
+                  <strong>${escaparHTML(etapa.numero + ". " + etapa.titulo)}</strong>
+                  <small>${concluida ? "Etapa concluída" : "Ainda não concluída"}</small>
+                  ${concluida ? '<span class="trilho-selo">✓ Concluído</span>' : ""}
+                </div>
+                <label class="trilho-controle">
+                  <input
+                    type="checkbox"
+                    data-progresso-id="${escaparHTML(progresso.id)}"
+                    data-membro-id="${escaparHTML(membroId)}"
+                    ${concluida ? "checked" : ""}
+                    onchange="atualizarConclusaoTrilho(event)"
+                  >
+                  Concluída
+                </label>
+              </div>`;
+          }).join("")}
+        `;
+      } catch (error) {
+        console.error("Erro ao carregar Trilho de Crescimento Ministerial:", error);
+        lista.innerHTML = '<p style="color:#A52C2C;font-size:12px;">Não foi possível carregar o Trilho. Verifique a conexão e as permissões no Supabase.</p>';
+      }
+    }
+
+    async function atualizarConclusaoTrilho(event) {
+      const checkbox = event.target;
+      const progressoId = checkbox.dataset.progressoId;
+      const membroId = checkbox.dataset.membroId;
+      const concluida = checkbox.checked;
+
+      checkbox.disabled = true;
+
+      try {
+        const { data: ehAdmin, error: erroAdmin } = await supabaseClient.rpc("eh_administrador");
+        if (erroAdmin) throw erroAdmin;
+        if (!ehAdmin) throw new Error("Apenas administradores podem alterar o Trilho.");
+
+        const agora = new Date().toISOString();
+        const { error } = await supabaseClient
+          .from("progresso_trilho")
+          .update({
+            concluida,
+            concluida_em: concluida ? agora : null,
+            atualizado_em: agora
+          })
+          .eq("id", progressoId)
+          .eq("membro_id", membroId);
+
+        if (error) throw error;
+
+        await carregarTrilhoMembro(membroId);
+      } catch (error) {
+        console.error("Erro ao atualizar etapa do Trilho:", error);
+        checkbox.checked = !concluida;
+        checkbox.disabled = false;
+        alert("Não foi possível atualizar esta etapa. " + (error.message || "Verifique as permissões no Supabase."));
+      }
+    }
+
+    window.atualizarConclusaoTrilho = atualizarConclusaoTrilho;
+
+    function renderizarFichaMembro() {
+      if (!membroEmEdicao) return;
+
+      const entradas = Object.entries(membroEmEdicao)
+        .sort((a, b) => {
+          const prioridade = ["nome", "nascimento", "telefone", "email"];
+          const ia = prioridade.indexOf(a[0]);
+          const ib = prioridade.indexOf(b[0]);
+          if (ia !== -1 || ib !== -1) return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+          return a[0].localeCompare(b[0], "pt-BR");
+        });
+
+      const campos = entradas.map(([chave, valor]) => {
+        const somenteLeitura = camposSomenteLeitura.has(chave);
+        const idCampo = "campoFicha_" + chave.replace(/[^a-zA-Z0-9_-]/g, "_");
+        const texto = valor === null || valor === undefined ? "" :
+          (typeof valor === "object" ? JSON.stringify(valor, null, 2) : String(valor));
+
+        if (!modoEdicaoFicha) {
+          return `
+            <div class="ficha-campo">
+              <label>${escaparHTML(nomeCampoMembro(chave))}</label>
+              <div style="font-size:13px;line-height:1.5;overflow-wrap:anywhere;">
+                ${escaparHTML(valorParaExibicao(valor))}
+              </div>
+            </div>`;
+        }
+
+        let tipo = "text";
+        if (/email/i.test(chave)) tipo = "email";
+        else if (/telefone|celular|whatsapp/i.test(chave)) tipo = "tel";
+        else if (/^(nascimento|data_entrada|data_batismo)$/i.test(chave)) tipo = "date";
+
+        const ehEstruturado = Array.isArray(valor) || (valor && typeof valor === "object");
+        const controle = ehEstruturado
+          ? `<textarea id="${escaparHTML(idCampo)}" data-campo="${escaparHTML(chave)}" ${somenteLeitura ? "readonly" : ""}>${escaparHTML(texto)}</textarea>`
+          : `<input id="${escaparHTML(idCampo)}" data-campo="${escaparHTML(chave)}" type="${tipo}" value="${escaparHTML(texto)}" ${somenteLeitura ? "readonly" : ""}>`;
+
+        return `
+          <div class="ficha-campo">
+            <label for="${escaparHTML(idCampo)}">${escaparHTML(nomeCampoMembro(chave))}${somenteLeitura ? " (somente leitura)" : ""}</label>
+            ${controle}
+          </div>`;
+      }).join("");
+
+      conteudoFichaMembro.innerHTML = `
+        <div class="ficha-grade">${campos}</div>
+        <div class="ficha-acoes">
+          ${modoEdicaoFicha
+            ? `<button type="button" id="salvarFichaMembro">SALVAR ALTERAÇÕES</button>
+               <button type="button" id="cancelarEdicaoMembro">CANCELAR</button>`
+            : `<button type="button" id="editarFichaMembro">EDITAR DADOS</button>`}
+        </div>`;
+
+      carregarTrilhoMembro(membroEmEdicao.id);
+
+      const editar = document.getElementById("editarFichaMembro");
+      if (editar) editar.addEventListener("click", () => {
+        modoEdicaoFicha = true;
+        renderizarFichaMembro();
+      });
+
+      const cancelar = document.getElementById("cancelarEdicaoMembro");
+      if (cancelar) cancelar.addEventListener("click", () => {
+        modoEdicaoFicha = false;
+        renderizarFichaMembro();
+      });
+
+      const salvar = document.getElementById("salvarFichaMembro");
+      if (salvar) salvar.addEventListener("click", salvarEdicaoFichaMembro);
+    }
+
+    async function salvarEdicaoFichaMembro() {
+      if (!membroEmEdicao) return;
+
+      const autorizado = await supabaseClient.rpc("eh_administrador");
+      if (autorizado.error || autorizado.data !== true) {
+        alert("Ação não autorizada.");
+        return;
+      }
+
+      const atualizacoes = {};
+      conteudoFichaMembro.querySelectorAll("[data-campo]").forEach(campo => {
+        const chave = campo.dataset.campo;
+        if (camposSomenteLeitura.has(chave)) return;
+
+        const original = membroEmEdicao[chave];
+        let valor = campo.value;
+
+        if (Array.isArray(original) || (original && typeof original === "object")) {
+          try {
+            valor = JSON.parse(valor || (Array.isArray(original) ? "[]" : "{}"));
+          } catch {
+            alert(`O campo "${nomeCampoMembro(chave)}" precisa conter um JSON válido.`);
+            campo.focus();
+            throw new Error("JSON inválido");
+          }
+        } else if (typeof original === "number" && valor !== "") {
+          valor = Number(valor);
+          if (!Number.isFinite(valor)) {
+            alert(`Informe um número válido no campo "${nomeCampoMembro(chave)}".`);
+            campo.focus();
+            throw new Error("Número inválido");
+          }
+        } else if (typeof original === "boolean") {
+          valor = valor === "true";
+        } else if (valor === "" && original === null) {
+          valor = null;
+        }
+
+        atualizacoes[chave] = valor;
+      });
+
+      const botao = document.getElementById("salvarFichaMembro");
+      if (botao) {
+        botao.disabled = true;
+        botao.textContent = "SALVANDO...";
+      }
+
+      try {
+        const { error } = await supabaseClient
+          .from("membros")
+          .update(atualizacoes)
+          .eq("id", membroEmEdicao.id);
+
+        if (error) throw error;
+
+        Object.assign(membroEmEdicao, atualizacoes);
+        modoEdicaoFicha = false;
+        tituloFichaMembro.textContent = "Ficha: " + (membroEmEdicao.nome || "Membro");
+        renderizarFichaMembro();
+        aplicarPesquisaMembros();
+        alert("Cadastro do membro atualizado com sucesso!");
+      } catch (error) {
+        console.error("Erro ao salvar ficha:", error);
+        if (error.message !== "JSON inválido" && error.message !== "Número inválido") {
+          alert("Não foi possível salvar as alterações: " + error.message);
+        }
+        if (botao) {
+          botao.disabled = false;
+          botao.textContent = "SALVAR ALTERAÇÕES";
+        }
+      }
+    }
+
+    fecharFichaMembro.addEventListener("click", function() {
+      fichaMembro.style.display = "none";
+      membroEmEdicao = null;
+      modoEdicaoFicha = false;
+    });
+
+
+    // ==========================================
+    // APLICAR PESQUISA ATUAL
+    // ==========================================
+
+    function aplicarPesquisaMembros() {
+
+      const pesquisa = pesquisarMembro.value
+        .trim()
+        .toLowerCase();
+
+      const filtrados = membrosCarregados.filter(function(membro) {
+
+        const nome = String(membro.nome || "").toLowerCase();
+        const telefone = String(membro.telefone || "").toLowerCase();
+        const cidade = String(membro.cidade || "").toLowerCase();
+
+        return (
+          nome.includes(pesquisa) ||
+          telefone.includes(pesquisa) ||
+          cidade.includes(pesquisa)
+        );
+
+      });
+
+      exibirMembros(filtrados);
+    }
+
+
+    // ==========================================
+    // PESQUISAR MEMBROS
+    // ==========================================
+
+    pesquisarMembro.addEventListener("input", function() {
+      aplicarPesquisaMembros();
+    });
+
+
+    // ==========================================
+    // ATIVAR E DESATIVAR MEMBROS
+    // ==========================================
+
+    listaMembros.addEventListener("click", async function(event) {
+
+      const botao = event.target.closest("button[data-acao]");
+
+      if (!botao || botao.disabled) return;
+
+      const id = botao.dataset.id;
+      const acao = botao.dataset.acao;
+
+      if (acao === "ver-ficha") {
+        abrirFichaMembro(id);
+        return;
+      }
+
+      const membro = membrosCarregados.find(function(item) {
+        return String(item.id) === String(id);
+      });
+
+      if (!membro) {
+        alert("Não foi possível localizar este membro.");
+        return;
+      }
+
+      const novaSituacao =
+        acao === "ativar" ? "Ativo" : "Inativo";
+
+      const confirmado = confirm(
+        `Deseja realmente ${acao} o membro ${membro.nome}?`
+      );
+
+      if (!confirmado) return;
+
+      botao.disabled = true;
+      botao.textContent = "AGUARDE...";
+
+      try {
+
+        const { data: autorizado, error: erroAdmin } =
+          await supabaseClient.rpc("eh_administrador");
+
+        if (erroAdmin || autorizado !== true) {
+
+          alert("Ação não autorizada.");
+          return;
+        }
+
+        const { error } = await supabaseClient
+          .from("membros")
+          .update({
+            "situação": novaSituacao
+          })
+          .eq("id", id);
+
+        if (error) {
+
+          console.error("Erro ao atualizar membro:", error);
+
+          alert(
+            "Não foi possível atualizar o membro: " + error.message
+          );
+
+          return;
+        }
+
+        // Atualiza a situação local imediatamente.
+        membro["situação"] = novaSituacao;
+
+        // Atualiza a lista mantendo o texto pesquisado.
+        aplicarPesquisaMembros();
+
+        // Atualiza novamente os dados vindos do Supabase.
+        await carregarListaMembros();
+
+        await carregarTotalMembros();
+
+        alert(
+          `Membro ${acao === "ativar" ? "ativado" : "desativado"} com sucesso!`
+        );
+
+      } catch (error) {
+
+        console.error("Erro na operação:", error);
+
+        alert("Ocorreu um erro ao atualizar o membro.");
+
+      } finally {
+
+        if (document.body.contains(botao)) {
+          botao.disabled = false;
+        }
+
+      }
+
+    });
+
+
+    // ==========================================
+    // INICIAR PAINEL
+    // ==========================================
+
+    async function iniciarPainel() {
+
+      mostrarLogin();
+
+      const { data, error } =
+        await supabaseClient.auth.getSession();
+
+      if (error) {
+
+        mostrarMensagem(
+          "Não foi possível verificar sua sessão.",
+          "error"
+        );
+
+        return;
+      }
+
+      await verificarAdministrador(data.session);
+    }
+
+
+    // ==========================================
+    // OBSERVAR ALTERAÇÕES DE SESSÃO
+    // ==========================================
+
+    supabaseClient.auth.onAuthStateChange(function(event, session) {
+
+      if (event === "SIGNED_OUT") {
+
+        mostrarLogin();
+        loginForm.reset();
+        membrosCarregados = [];
+
+      }
+
+    });
+
+
+    // ==========================================
+    // EXECUTAR
+    // ==========================================
+
+    iniciarPainel();
+
+  </script>
+
+</body>
+</html>
