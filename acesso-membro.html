@@ -1,0 +1,496 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10243D">
+<title>Acesso do Membro | Casa de Deus</title>
+
+<style>
+:root {
+  --azul: #10243D;
+  --azul-claro: #193653;
+  --dourado: #D1B16B;
+  --dourado-claro: #E5CB91;
+  --fundo: #F4F5F7;
+  --branco: #FFFFFF;
+  --texto: #263445;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 25px 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  width: 100%;
+  max-width: 430px;
+}
+
+.card {
+  background: var(--branco);
+  border-radius: 15px;
+  overflow: hidden;
+  border: 1px solid #E1E4E8;
+  box-shadow: 0 8px 30px rgba(16,36,61,.09);
+}
+
+.cabecalho {
+  background: var(--azul);
+  color: white;
+  text-align: center;
+  padding: 32px 20px 27px;
+  border-bottom: 4px solid var(--dourado);
+}
+
+.cabecalho img {
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+  margin-bottom: 12px;
+}
+
+.cabecalho h1 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: 1px;
+}
+
+.cabecalho p {
+  color: var(--dourado-claro);
+  font-size: 12px;
+  margin: 9px 0 0;
+  letter-spacing: 2px;
+}
+
+.conteudo {
+  padding: 30px 25px;
+}
+
+.conteudo h2 {
+  color: var(--azul);
+  text-align: center;
+  font-size: 23px;
+  margin: 0 0 9px;
+}
+
+.descricao {
+  color: #77818D;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 27px;
+}
+
+.campo {
+  margin-bottom: 19px;
+}
+
+label {
+  display: block;
+  color: var(--azul);
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #DCE1E7;
+  border-radius: 7px;
+  font-size: 15px;
+  outline: none;
+}
+
+input:focus {
+  border-color: var(--dourado);
+  box-shadow: 0 0 0 3px rgba(209,177,107,.15);
+}
+
+.senha-area {
+  position: relative;
+}
+
+.senha-area input {
+  padding-right: 75px;
+}
+
+.mostrar-senha {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 0;
+  color: #8A713E;
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.entrar {
+  width: 100%;
+  padding: 15px;
+  background: var(--azul);
+  color: var(--dourado-claro);
+  border: 0;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  cursor: pointer;
+  margin-top: 7px;
+}
+
+.entrar:hover {
+  background: var(--azul-claro);
+}
+
+.entrar:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.mensagem {
+  display: none;
+  padding: 13px;
+  border-radius: 7px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+
+.mensagem.erro {
+  display: block;
+  color: #A52C2C;
+  background: #FCEAEA;
+  border: 1px solid #E8BABA;
+}
+
+.mensagem.sucesso {
+  display: block;
+  color: #216B36;
+  background: #EAF6ED;
+  border: 1px solid #B8DEC2;
+}
+
+.mensagem.info {
+  display: block;
+  color: #193653;
+  background: #EAF1F8;
+  border: 1px solid #C6D6E6;
+}
+
+.area-logada {
+  display: none;
+  text-align: center;
+}
+
+.area-logada h2 {
+  margin-bottom: 12px;
+}
+
+.area-logada p {
+  color: #65717D;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.sair {
+  width: 100%;
+  padding: 13px;
+  margin-top: 18px;
+  background: white;
+  color: var(--azul);
+  border: 1px solid var(--azul);
+  border-radius: 7px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.voltar {
+  display: block;
+  text-align: center;
+  margin-top: 22px;
+  color: #92743B;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.rodape {
+  text-align: center;
+  color: #87909A;
+  font-size: 11px;
+  margin-top: 22px;
+  line-height: 1.7;
+}
+
+@media(max-width: 480px) {
+  .conteudo {
+    padding: 25px 20px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="card">
+
+    <header class="cabecalho">
+      <img src="logoigreja.jpeg" alt="Casa de Deus">
+      <h1>MINISTÉRIO CASA DE DEUS</h1>
+      <p>ÁREA DO MEMBRO</p>
+    </header>
+
+    <main class="conteudo">
+
+      <div id="formularioLogin">
+
+        <h2>Acesso do membro</h2>
+
+        <p class="descricao">
+          Entre com seu telefone ou usuário e sua senha de acesso.
+        </p>
+
+        <div id="mensagem" class="mensagem"
+             role="alert" aria-live="polite"></div>
+
+        <form id="loginForm">
+
+          <div class="campo">
+            <label for="usuario">Telefone ou usuário</label>
+            <input
+              type="text"
+              id="usuario"
+              autocomplete="username"
+              placeholder="Digite seu telefone ou usuário"
+              required
+            >
+          </div>
+
+          <div class="campo">
+            <label for="senha">Senha</label>
+
+            <div class="senha-area">
+              <input
+                type="password"
+                id="senha"
+                autocomplete="current-password"
+                placeholder="Digite sua senha"
+                required
+              >
+
+              <button
+                type="button"
+                class="mostrar-senha"
+                id="mostrarSenha"
+              >MOSTRAR</button>
+            </div>
+          </div>
+
+          <button type="submit" class="entrar" id="botaoEntrar">
+            ENTRAR
+          </button>
+
+        </form>
+
+      </div>
+
+      <div class="area-logada" id="areaLogada">
+
+        <h2>Bem-vindo!</h2>
+
+        <p>
+          Seu acesso foi autenticado com sucesso.
+          A área de conteúdos dos membros será apresentada
+          após a configuração das permissões individuais.
+        </p>
+
+        <button type="button" class="sair" id="botaoSair">
+          SAIR DA CONTA
+        </button>
+
+      </div>
+
+      <a href="index.html" class="voltar">
+        ← Voltar ao site da igreja
+      </a>
+
+    </main>
+
+  </div>
+
+  <footer class="rodape">
+    MINISTÉRIO CASA DE DEUS<br>
+    Há lugar para você aqui.
+  </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+"use strict";
+
+const SUPABASE_URL =
+  "https://dwzjxwolohvlwadyrzgd.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_SN1RQcGYvF34DG0MO-_A6A_r6iFTQJw";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+const loginForm = document.getElementById("loginForm");
+const usuarioInput = document.getElementById("usuario");
+const senhaInput = document.getElementById("senha");
+const botaoEntrar = document.getElementById("botaoEntrar");
+const mensagem = document.getElementById("mensagem");
+const formularioLogin = document.getElementById("formularioLogin");
+const areaLogada = document.getElementById("areaLogada");
+
+function mostrarMensagem(texto, tipo) {
+  mensagem.textContent = texto;
+  mensagem.className = "mensagem " + tipo;
+}
+
+function mostrarAreaLogada() {
+  formularioLogin.style.display = "none";
+  areaLogada.style.display = "block";
+}
+
+function mostrarFormulario() {
+  formularioLogin.style.display = "block";
+  areaLogada.style.display = "none";
+}
+
+document.getElementById("mostrarSenha")
+  .addEventListener("click", function() {
+
+    const estaOculta = senhaInput.type === "password";
+
+    senhaInput.type = estaOculta ? "text" : "password";
+    this.textContent = estaOculta ? "OCULTAR" : "MOSTRAR";
+  });
+
+loginForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const loginDigitado = usuarioInput.value.trim().toLowerCase();
+  const senha = senhaInput.value;
+
+  if (!loginDigitado || !senha) {
+    mostrarMensagem("Preencha o login e a senha.", "erro");
+    return;
+  }
+
+  // Os logins criados pela função são compostos por
+  // números (telefone) ou letras (nome de usuário).
+  const usuario = loginDigitado.replace(/[^a-z0-9]/g, "");
+
+  if (!usuario) {
+    mostrarMensagem("Informe um telefone ou usuário válido.", "erro");
+    return;
+  }
+
+  const emailInterno =
+    usuario + "@membros.casadeus.invalid";
+
+  botaoEntrar.disabled = true;
+  botaoEntrar.textContent = "VERIFICANDO...";
+  mensagem.className = "mensagem";
+  mensagem.textContent = "";
+
+  try {
+
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email: emailInterno,
+        password: senha
+      });
+
+    if (error) {
+      console.error("Erro no login:", error);
+      mostrarMensagem(
+        "Login ou senha incorretos. Confira os dados e tente novamente.",
+        "erro"
+      );
+      return;
+    }
+
+    if (!data.session) {
+      mostrarMensagem(
+        "Não foi possível iniciar sua sessão. Tente novamente.",
+        "erro"
+      );
+      return;
+    }
+
+    mostrarAreaLogada();
+
+  } catch (erro) {
+
+    console.error("Erro inesperado no login:", erro);
+
+    mostrarMensagem(
+      "Não foi possível conectar ao sistema. Verifique sua internet e tente novamente.",
+      "erro"
+    );
+
+  } finally {
+
+    botaoEntrar.disabled = false;
+    botaoEntrar.textContent = "ENTRAR";
+
+  }
+});
+
+document.getElementById("botaoSair")
+  .addEventListener("click", async function() {
+
+    const { error } = await supabaseClient.auth.signOut();
+
+    if (error) {
+      mostrarMensagem("Não foi possível encerrar a sessão.", "erro");
+      return;
+    }
+
+    loginForm.reset();
+    mostrarFormulario();
+    mostrarMensagem("Você saiu da sua conta.", "sucesso");
+  });
+
+// Se já houver uma sessão ativa, apresenta o estado autenticado.
+async function verificarSessao() {
+
+  const { data, error } =
+    await supabaseClient.auth.getSession();
+
+  if (!error && data.session) {
+    mostrarAreaLogada();
+  }
+}
+
+verificarSessao();
+</script>
+
+</body>
+</html>
