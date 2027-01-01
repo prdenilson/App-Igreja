@@ -1518,18 +1518,18 @@
     // IDENTIFICAR SITUAÇÃO DO MEMBRO
     // ==========================================
 
-    function membroEstaAtivo(membro) {
+   function membroEstaAtivo(membro) {
 
-      const situacao = String(
-        membro["situação"] ?? ""
-      )
-        .trim()
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "");
+  const situacao = String(
+    membro.situacao ?? ""
+  )
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
 
-      return situacao === "ativo";
-    }
+  return situacao === "ativo";
+}
 
 
     // ==========================================
@@ -1679,7 +1679,6 @@
         ministerios: "Ministérios",
         ministerio: "Ministério",
         pequeno_grupo: "Pequeno grupo",
-        "situação": "Situação",
         situacao: "Situação",
         data_cadastro: "Data do cadastro",
         criado_em: "Criado em",
@@ -2083,11 +2082,10 @@
           alert("Ação não autorizada.");
           return;
         }
-
         const { error } = await supabaseClient
           .from("membros")
           .update({
-            "situação": novaSituacao
+            situacao: novaSituacao
           })
           .eq("id", id);
 
@@ -2102,8 +2100,8 @@
           return;
         }
 
-        // Atualiza a situação local imediatamente.
-        membro["situação"] = novaSituacao;
+             // Atualiza a situação local imediatamente.
+        membro.situacao = novaSituacao;
 
         // Atualiza a lista mantendo o texto pesquisado.
         aplicarPesquisaMembros();
