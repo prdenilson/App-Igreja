@@ -1,1 +1,1815 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Bíblico – Ministério Casa de Deus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --navy: #10243D;
+      --navy-light: #193653;
+      --gold: #D1B16B;
+      --gold-light: #E5CB91;
+      --bg-light: #F5F2EA;
+      --surface: #FFFFFF;
+      --text-main: #1A2433;
+      --text-muted: #5C6776;
+      --border: #E2DAC8;
+      --success: #1E7A4C;
+      --success-bg: #E8F6EE;
+      --danger: #B42318;
+      --danger-bg: #FDECEB;
+      --warning: #9A6700;
+      --warning-bg: #FFF8E6;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 10px 28px rgba(16, 36, 61, 0.08);
+      --shadow-hover: 0 14px 32px rgba(16, 36, 61, 0.14);
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-light);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Cabeçalho */
+    .header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: #FFFFFF;
+      border-bottom: 3px solid var(--gold);
+      padding: 1rem 1.25rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 20px rgba(16, 36, 61, 0.25);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      text-decoration: none;
+      color: #FFFFFF;
+    }
+
+    .brand-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--gold);
+      background-color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-church {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      color: var(--gold-light);
+      text-transform: uppercase;
+    }
+
+    .brand-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.28rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .user-greeting {
+      font-size: 0.88rem;
+      color: var(--gold-light);
+      font-weight: 500;
+      display: none;
+    }
+
+    /* Botões */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 0.65rem 1.25rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+      color: var(--navy);
+      box-shadow: 0 4px 12px rgba(209, 177, 107, 0.35);
+    }
+
+    .btn-gold:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    .btn-navy {
+      background-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .btn-navy:hover:not(:disabled) {
+      background-color: var(--navy-light);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline-light {
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      border-color: rgba(229, 203, 145, 0.45);
+      padding: 0.5rem 0.95rem;
+      font-size: 0.85rem;
+    }
+
+    .btn-outline-light:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: var(--gold-light);
+    }
+
+    .btn-outline-navy {
+      background: transparent;
+      color: var(--navy);
+      border-color: var(--navy);
+    }
+
+    .btn-outline-navy:hover:not(:disabled) {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+
+    /* Container Principal */
+    .container {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.75rem 1.25rem 3rem;
+      flex: 1;
+    }
+
+    /* Telas */
+    .view {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards Base */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+    }
+
+    /* Estados de Carregamento / Erro / Não Autenticado */
+    .state-card {
+      max-width: 580px;
+      margin: 2.5rem auto;
+      text-align: center;
+      padding: 2.5rem 2rem;
+    }
+
+    .state-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(209, 177, 107, 0.16);
+      color: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      margin-bottom: 1.2rem;
+      border: 2px solid var(--gold);
+    }
+
+    .state-card h2 {
+      font-family: 'Cinzel', Georgia, serif;
+      color: var(--navy);
+      font-size: 1.45rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .state-card p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      font-size: 0.98rem;
+    }
+
+    .spinner {
+      width: 42px;
+      height: 42px;
+      border: 4px solid var(--border);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+      margin: 0 auto 1rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Alertas Inline */
+    .alert {
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      margin-bottom: 1.25rem;
+      font-size: 0.93rem;
+      border: 1px solid transparent;
+      display: none;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert-warning {
+      background: var(--warning-bg);
+      border-color: #F2D388;
+      color: var(--warning);
+    }
+
+    .alert-danger {
+      background: var(--danger-bg);
+      border-color: #F5C2C0;
+      color: var(--danger);
+    }
+
+    .alert-success {
+      background: var(--success-bg);
+      border-color: #B6E3CA;
+      color: var(--success);
+    }
+
+    /* Painel de Progresso Individual */
+    .progress-panel {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: #FFFFFF;
+      border-radius: var(--radius-lg);
+      padding: 1.6rem;
+      margin-bottom: 2rem;
+      border: 1px solid rgba(209, 177, 107, 0.45);
+      box-shadow: var(--shadow);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    .progress-header h2 {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.2rem;
+      color: var(--gold-light);
+    }
+
+    .progress-subtitle {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.9rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(229, 203, 145, 0.25);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1rem;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.75);
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+
+    .stat-value small {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .progress-bar-wrap {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 100%);
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    /* Seções dos Testamentos */
+    .testament-section {
+      margin-bottom: 2.25rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 2px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .section-header h3 {
+      font-family: 'Cinzel', Georgia, serif;
+      color: var(--navy);
+      font-size: 1.25rem;
+    }
+
+    .section-count {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      background: #EAE3D2;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 0.95rem;
+    }
+
+    .book-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.05rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .book-card.available {
+      border-color: var(--gold);
+      box-shadow: 0 6px 18px rgba(16, 36, 61, 0.08);
+    }
+
+    .book-card.available::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--navy) 0%, var(--gold) 100%);
+    }
+
+    .book-card.available:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .book-card.disabled {
+      background: #EFECE3;
+      opacity: 0.78;
+    }
+
+    .book-card.conquered {
+      border-color: var(--success);
+    }
+
+    .book-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .book-number {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .book-name {
+      font-weight: 700;
+      color: var(--navy);
+      font-size: 1.02rem;
+      margin-top: 0.15rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .badge-available {
+      background: rgba(209, 177, 107, 0.22);
+      color: var(--navy);
+      border: 1px solid var(--gold);
+    }
+
+    .badge-prep {
+      background: #E2DDD0;
+      color: #636B78;
+    }
+
+    .badge-conquered {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #B6E3CA;
+    }
+
+    .book-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .book-meta strong {
+      color: var(--navy);
+    }
+
+    /* Tela do Quiz */
+    .quiz-wrapper {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .quiz-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .quiz-book-badge {
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .quiz-score-pill {
+      background: var(--navy);
+      color: var(--gold-light);
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: 1px solid var(--gold);
+    }
+
+    .question-progress-wrap {
+      margin-bottom: 1.25rem;
+    }
+
+    .question-progress-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .question-progress-bar {
+      height: 10px;
+      background: #E2DAC8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .question-progress-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, var(--navy) 0%, var(--gold) 100%);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .question-card {
+      padding: 1.75rem;
+    }
+
+    .question-ref {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--navy);
+      background: rgba(209, 177, 107, 0.2);
+      border: 1px solid rgba(209, 177, 107, 0.55);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    .question-text {
+      font-size: 1.18rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 1.4rem;
+      line-height: 1.5;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-light);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.9rem;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.97rem;
+      color: var(--text-main);
+      transition: all 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: #FFFDF8;
+      transform: translateX(2px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+
+    .option-text {
+      padding-top: 0.2rem;
+      line-height: 1.45;
+    }
+
+    .option-btn.selected {
+      border-color: var(--navy);
+      background: #EEF2F7;
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--success);
+    }
+
+    .option-btn.incorrect {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .option-btn.incorrect .option-letter {
+      background: var(--danger);
+    }
+
+    /* Feedback pós-resposta */
+    .feedback-box {
+      margin-top: 1.4rem;
+      border-radius: var(--radius-md);
+      padding: 1.2rem 1.25rem;
+      display: none;
+      border: 1px solid transparent;
+    }
+
+    .feedback-box.show {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .feedback-box.is-correct {
+      background: var(--success-bg);
+      border-color: #B6E3CA;
+    }
+
+    .feedback-box.is-incorrect {
+      background: var(--danger-bg);
+      border-color: #F5C2C0;
+    }
+
+    .feedback-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .feedback-box.is-correct .feedback-title {
+      color: var(--success);
+    }
+
+    .feedback-box.is-incorrect .feedback-title {
+      color: var(--danger);
+    }
+
+    .feedback-explanation {
+      font-size: 0.94rem;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .feedback-ref {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .quiz-footer-actions {
+      margin-top: 1.25rem;
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* Tela de Resultado */
+    .result-card {
+      max-width: 640px;
+      margin: 1rem auto;
+      text-align: center;
+      padding: 2.25rem 1.75rem;
+    }
+
+    .result-badge {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      margin: 0 auto 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.3rem;
+      border: 3px solid var(--gold);
+      background: rgba(209, 177, 107, 0.18);
+    }
+
+    .result-title {
+      font-family: 'Cinzel', Georgia, serif;
+      color: var(--navy);
+      font-size: 1.65rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .result-book {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 1.4rem;
+      font-weight: 600;
+    }
+
+    .result-message {
+      padding: 0.95rem 1.15rem;
+      border-radius: var(--radius-md);
+      font-size: 0.96rem;
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+    }
+
+    .result-message.win {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #B6E3CA;
+    }
+
+    .result-message.retry {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid #F2D388;
+    }
+
+    .result-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .result-stat {
+      background: var(--bg-light);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 0.5rem;
+    }
+
+    .result-stat .label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .result-stat .value {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-top: 0.2rem;
+    }
+
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* Rodapé */
+    .footer {
+      background: var(--navy);
+      color: rgba(255, 255, 255, 0.72);
+      text-align: center;
+      padding: 1.1rem 1rem;
+      font-size: 0.84rem;
+      border-top: 2px solid var(--gold);
+    }
+
+    .footer strong {
+      color: var(--gold-light);
+    }
+
+    /* Responsividade */
+    @media (max-width: 768px) {
+      .stats-grid,
+      .result-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .brand-title {
+        font-size: 1.1rem;
+      }
+
+      .question-card {
+        padding: 1.25rem;
+      }
+
+      .question-text {
+        font-size: 1.05rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .books-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Cabeçalho -->
+  <header class="header">
+    <div class="header-inner">
+      <a href="quiz.html" class="brand" aria-label="Quiz Bíblico - Ministério Casa de Deus">
+        <img src="logoigreja.jpeg" alt="Logo Ministério Casa de Deus" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-church">MINISTÉRIO CASA DE DEUS</span>
+          <span class="brand-title">QUIZ BÍBLICO</span>
+        </div>
+      </a>
+      <div class="header-actions">
+        <span id="userGreeting" class="user-greeting"></span>
+        <a href="acesso-membro.html" class="btn btn-outline-light">Área do Membro</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Alerta Global -->
+    <div id="globalAlert" class="alert" role="alert"></div>
+
+    <!-- Tela de Carregamento -->
+    <section id="viewLoading" class="view active">
+      <div class="card state-card">
+        <div class="spinner" aria-hidden="true"></div>
+        <h2>Carregando Quiz Bíblico</h2>
+        <p>Verificando sua sessão na Área do Membro e carregando os livros e o seu progresso...</p>
+      </div>
+    </section>
+
+    <!-- Tela de Não Autenticado -->
+    <section id="viewUnauth" class="view">
+      <div class="card state-card">
+        <div class="state-icon" aria-hidden="true">🔒</div>
+        <h2>Acesso Restrito aos Membros</h2>
+        <p>Para participar do Quiz Bíblico, acompanhar sua pontuação e registrar seu progresso individual nos 66 livros da Bíblia, entre primeiro na Área do Membro.</p>
+        <a href="acesso-membro.html" class="btn btn-gold">Ir para a Área do Membro</a>
+      </div>
+    </section>
+
+    <!-- Tela Principal: Progresso + 66 Livros -->
+    <section id="viewHome" class="view">
+      <!-- Painel de Progresso Individual -->
+      <div class="progress-panel">
+        <div class="progress-header">
+          <div>
+            <h2>Seu Progresso na Bíblia</h2>
+            <p class="progress-subtitle">Conquiste um livro alcançando pelo menos 70 pontos em uma tentativa (10 perguntas).</p>
+          </div>
+          <span class="badge badge-available" id="progressPercentBadge">0% concluído</span>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Livros Conquistados</div>
+            <div class="stat-value"><span id="statLivrosConquistados">0</span> <small>/ 66</small></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Pontuação Total</div>
+            <div class="stat-value" id="statPontuacaoTotal">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Progresso Geral</div>
+            <div class="stat-value"><span id="statPercentualProgresso">0</span><small>%</small></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Tentativas Realizadas</div>
+            <div class="stat-value" id="statTotalTentativas">0</div>
+          </div>
+        </div>
+
+        <div class="progress-bar-wrap" aria-label="Barra de progresso nos 66 livros">
+          <div class="progress-bar-fill" id="overallProgressBar"></div>
+        </div>
+      </div>
+
+      <!-- Antigo Testamento -->
+      <div class="testament-section">
+        <div class="section-header">
+          <h3>Antigo Testamento</h3>
+          <span class="section-count">39 livros</span>
+        </div>
+        <div id="gridAT" class="books-grid"></div>
+      </div>
+
+      <!-- Novo Testamento -->
+      <div class="testament-section">
+        <div class="section-header">
+          <h3>Novo Testamento</h3>
+          <span class="section-count">27 livros</span>
+        </div>
+        <div id="gridNT" class="books-grid"></div>
+      </div>
+    </section>
+
+    <!-- Tela do Quiz em Andamento -->
+    <section id="viewQuiz" class="view">
+      <div class="quiz-wrapper">
+        <div class="quiz-topbar">
+          <div>
+            <button type="button" id="btnExitQuiz" class="btn btn-outline-navy" style="padding: 0.45rem 0.85rem; font-size: 0.82rem; margin-bottom: 0.4rem;">
+              ← Voltar aos Livros
+            </button>
+            <div id="quizBookTitle" class="quiz-book-badge">Livro</div>
+          </div>
+          <div class="quiz-score-pill">
+            Pontuação: <span id="quizCurrentScore">0</span> pts
+          </div>
+        </div>
+
+        <div class="question-progress-wrap">
+          <div class="question-progress-text">
+            <span id="questionCounterText">Pergunta 1 de 10</span>
+            <span id="questionHitsText">Acertos: 0 | Erros: 0</span>
+          </div>
+          <div class="question-progress-bar">
+            <div id="questionProgressBar" class="question-progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="card question-card">
+          <div id="questionRefTop" class="question-ref" style="display:none;"></div>
+          <div id="questionStatement" class="question-text">Carregando pergunta...</div>
+
+          <div id="optionsContainer" class="options-list"></div>
+
+          <div id="feedbackBox" class="feedback-box" role="status" aria-live="polite">
+            <div id="feedbackTitle" class="feedback-title"></div>
+            <p id="feedbackExplanation" class="feedback-explanation"></p>
+            <div id="feedbackRef" class="feedback-ref"></div>
+          </div>
+
+          <div class="quiz-footer-actions">
+            <button type="button" id="btnNextQuestion" class="btn btn-gold" style="display:none;">
+              Próxima Pergunta →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tela de Resultado Final -->
+    <section id="viewResult" class="view">
+      <div class="card result-card">
+        <div id="resultIcon" class="result-badge" aria-hidden="true">🏆</div>
+        <h2 id="resultHeading" class="result-title">Tentativa Concluída!</h2>
+        <div id="resultBookName" class="result-book"></div>
+
+        <div id="resultMessage" class="result-message win"></div>
+
+        <div class="result-stats">
+          <div class="result-stat">
+            <div class="label">Pontuação</div>
+            <div class="value" id="resPontuacao">0</div>
+          </div>
+          <div class="result-stat">
+            <div class="label">Acertos</div>
+            <div class="value" id="resAcertos">0</div>
+          </div>
+          <div class="result-stat">
+            <div class="label">Erros</div>
+            <div class="value" id="resErros">0</div>
+          </div>
+          <div class="result-stat">
+            <div class="label">Aproveitamento</div>
+            <div class="value" id="resPercentual">0%</div>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" id="btnRetryBook" class="btn btn-gold">Tentar Novamente</button>
+          <button type="button" id="btnBackToBooks" class="btn btn-navy">Escolher Outro Livro</button>
+          <a href="acesso-membro.html" class="btn btn-outline-navy">Área do Membro</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <strong>MINISTÉRIO CASA DE DEUS</strong> • Quiz Bíblico • Todos os direitos reservados
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * CONFIGURAÇÃO DO SUPABASE
+       * Utilize SOMENTE a URL do projeto e a chave pública anon/publishable.
+       * NUNCA coloque service_role key ou chaves secretas neste arquivo.
+       * ===================================================================== */
+      const SUPABASE_URL = 'COLE_AQUI_SUA_SUPABASE_URL';
+      const SUPABASE_ANON_KEY = 'COLE_AQUI_SUA_SUPABASE_ANON_KEY';
+
+      /* =====================================================================
+       * LISTA OFICIAL DOS 66 LIVROS DA BÍBLIA (ORDEM BÍBLICA TRADICIONAL)
+       * Usada para garantir a ordem canônica e a divisão AT / NT.
+       * Os dados de disponibilidade são sincronizados com a tabela quiz_livros.
+       * ===================================================================== */
+      const CANONICAL_BOOKS = [
+        // Antigo Testamento (39)
+        { ordem: 1, nome: 'Gênesis', testamento: 'AT' },
+        { ordem: 2, nome: 'Êxodo', testamento: 'AT' },
+        { ordem: 3, nome: 'Levítico', testamento: 'AT' },
+        { ordem: 4, nome: 'Números', testamento: 'AT' },
+        { ordem: 5, nome: 'Deuteronômio', testamento: 'AT' },
+        { ordem: 6, nome: 'Josué', testamento: 'AT' },
+        { ordem: 7, nome: 'Juízes', testamento: 'AT' },
+        { ordem: 8, nome: 'Rute', testamento: 'AT' },
+        { ordem: 9, nome: '1 Samuel', testamento: 'AT' },
+        { ordem: 10, nome: '2 Samuel', testamento: 'AT' },
+        { ordem: 11, nome: '1 Reis', testamento: 'AT' },
+        { ordem: 12, nome: '2 Reis', testamento: 'AT' },
+        { ordem: 13, nome: '1 Crônicas', testamento: 'AT' },
+        { ordem: 14, nome: '2 Crônicas', testamento: 'AT' },
+        { ordem: 15, nome: 'Esdras', testamento: 'AT' },
+        { ordem: 16, nome: 'Neemias', testamento: 'AT' },
+        { ordem: 17, nome: 'Ester', testamento: 'AT' },
+        { ordem: 18, nome: 'Jó', testamento: 'AT' },
+        { ordem: 19, nome: 'Salmos', testamento: 'AT' },
+        { ordem: 20, nome: 'Provérbios', testamento: 'AT' },
+        { ordem: 21, nome: 'Eclesiastes', testamento: 'AT' },
+        { ordem: 22, nome: 'Cânticos', testamento: 'AT' },
+        { ordem: 23, nome: 'Isaías', testamento: 'AT' },
+        { ordem: 24, nome: 'Jeremias', testamento: 'AT' },
+        { ordem: 25, nome: 'Lamentações', testamento: 'AT' },
+        { ordem: 26, nome: 'Ezequiel', testamento: 'AT' },
+        { ordem: 27, nome: 'Daniel', testamento: 'AT' },
+        { ordem: 28, nome: 'Oséias', testamento: 'AT' },
+        { ordem: 29, nome: 'Joel', testamento: 'AT' },
+        { ordem: 30, nome: 'Amós', testamento: 'AT' },
+        { ordem: 31, nome: 'Obadias', testamento: 'AT' },
+        { ordem: 32, nome: 'Jonas', testamento: 'AT' },
+        { ordem: 33, nome: 'Miquéias', testamento: 'AT' },
+        { ordem: 34, nome: 'Naum', testamento: 'AT' },
+        { ordem: 35, nome: 'Habacuque', testamento: 'AT' },
+        { ordem: 36, nome: 'Sofonias', testamento: 'AT' },
+        { ordem: 37, nome: 'Ageu', testamento: 'AT' },
+        { ordem: 38, nome: 'Zacarias', testamento: 'AT' },
+        { ordem: 39, nome: 'Malaquias', testamento: 'AT' },
+        // Novo Testamento (27)
+        { ordem: 40, nome: 'Mateus', testamento: 'NT' },
+        { ordem: 41, nome: 'Marcos', testamento: 'NT' },
+        { ordem: 42, nome: 'Lucas', testamento: 'NT' },
+        { ordem: 43, nome: 'João', testamento: 'NT' },
+        { ordem: 44, nome: 'Atos', testamento: 'NT' },
+        { ordem: 45, nome: 'Romanos', testamento: 'NT' },
+        { ordem: 46, nome: '1 Coríntios', testamento: 'NT' },
+        { ordem: 47, nome: '2 Coríntios', testamento: 'NT' },
+        { ordem: 48, nome: 'Gálatas', testamento: 'NT' },
+        { ordem: 49, nome: 'Efésios', testamento: 'NT' },
+        { ordem: 50, nome: 'Filipenses', testamento: 'NT' },
+        { ordem: 51, nome: 'Colossenses', testamento: 'NT' },
+        { ordem: 52, nome: '1 Tessalonicenses', testamento: 'NT' },
+        { ordem: 53, nome: '2 Tessalonicenses', testamento: 'NT' },
+        { ordem: 54, nome: '1 Timóteo', testamento: 'NT' },
+        { ordem: 55, nome: '2 Timóteo', testamento: 'NT' },
+        { ordem: 56, nome: 'Tito', testamento: 'NT' },
+        { ordem: 57, nome: 'Filemom', testamento: 'NT' },
+        { ordem: 58, nome: 'Hebreus', testamento: 'NT' },
+        { ordem: 59, nome: 'Tiago', testamento: 'NT' },
+        { ordem: 60, nome: '1 Pedro', testamento: 'NT' },
+        { ordem: 61, nome: '2 Pedro', testamento: 'NT' },
+        { ordem: 62, nome: '1 João', testamento: 'NT' },
+        { ordem: 63, nome: '2 João', testamento: 'NT' },
+        { ordem: 64, nome: '3 João', testamento: 'NT' },
+        { ordem: 65, nome: 'Judas', testamento: 'NT' },
+        { ordem: 66, nome: 'Apocalipse', testamento: 'NT' }
+      ];
+
+      // Estado em memória (nunca substitui o banco do Supabase)
+      let supabaseClient = null;
+      let currentUser = null;
+      let booksData = [];
+      let progressByBook = new Map();
+
+      let activeQuiz = {
+        livroId: null,
+        livroNome: '',
+        tentativaId: null,
+        perguntas: [],
+        indiceAtual: 0,
+        pontuacao: 0,
+        acertos: 0,
+        erros: 0,
+        respondida: false,
+        concluida: false,
+        enviando: false
+      };
+
+      // Referências DOM
+      const views = {
+        loading: document.getElementById('viewLoading'),
+        unauth: document.getElementById('viewUnauth'),
+        home: document.getElementById('viewHome'),
+        quiz: document.getElementById('viewQuiz'),
+        result: document.getElementById('viewResult')
+      };
+
+      const globalAlert = document.getElementById('globalAlert');
+      const userGreeting = document.getElementById('userGreeting');
+
+      function showView(viewKey) {
+        Object.values(views).forEach((el) => el.classList.remove('active'));
+        if (views[viewKey]) {
+          views[viewKey].classList.add('active');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function showAlert(message, type = 'warning') {
+        globalAlert.textContent = message;
+        globalAlert.className = `alert alert-${type} show`;
+      }
+
+      function clearAlert() {
+        globalAlert.textContent = '';
+        globalAlert.className = 'alert';
+      }
+
+      function normalizeName(value) {
+        return String(value || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .trim()
+          .toLowerCase();
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text == null ? '' : String(text);
+        return div.innerHTML;
+      }
+
+      function isConfigured() {
+        return (
+          SUPABASE_URL &&
+          SUPABASE_ANON_KEY &&
+          !SUPABASE_URL.includes('COLE_AQUI') &&
+          !SUPABASE_ANON_KEY.includes('COLE_AQUI')
+        );
+      }
+
+      function initSupabase() {
+        if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+          showAlert('Não foi possível carregar a biblioteca do Supabase. Verifique sua conexão e recarregue a página.', 'danger');
+          return null;
+        }
+        if (!isConfigured()) {
+          showAlert('Configure SUPABASE_URL e SUPABASE_ANON_KEY no arquivo quiz.html antes de publicar.', 'warning');
+          return null;
+        }
+        return window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+
+      function updateGreeting(user) {
+        if (!user) {
+          userGreeting.style.display = 'none';
+          return;
+        }
+        const meta = user.user_metadata || {};
+        const name = meta.nome || meta.full_name || meta.name || (user.email ? user.email.split('@')[0] : '');
+        if (name) {
+          userGreeting.textContent = `Olá, ${name}`;
+          userGreeting.style.display = 'inline-block';
+        }
+      }
+
+      /* =====================================================================
+       * CARREGAMENTO DE LIVROS (quiz_livros) E PROGRESSO (quiz_obter_progresso)
+       * ===================================================================== */
+      async function loadBooksAndProgress() {
+        clearAlert();
+
+        // 1. Buscar livros da tabela quiz_livros respeitando a coluna ativo
+        let dbBooks = [];
+        try {
+          const { data, error } = await supabaseClient
+            .from('quiz_livros')
+            .select('*');
+
+          if (error) {
+            throw error;
+          }
+          dbBooks = Array.isArray(data) ? data : [];
+        } catch (err) {
+          console.error('Erro ao carregar quiz_livros:', err);
+          showAlert('Não foi possível carregar a lista de livros do servidor. Tente novamente em instantes.', 'danger');
+        }
+
+        // Mesclar ordem canônica dos 66 livros com os registros de quiz_livros
+        booksData = CANONICAL_BOOKS.map((canonical) => {
+          const match = dbBooks.find((b) => normalizeName(b.nome) === normalizeName(canonical.nome));
+          const isActive = match ? Boolean(match.ativo) : false;
+
+          return {
+            ordem: canonical.ordem,
+            nome: canonical.nome,
+            testamento: canonical.testamento,
+            id: match ? match.id : null,
+            ativo: isActive
+          };
+        });
+
+        // 2. Buscar progresso individual via RPC quiz_obter_progresso
+        let progressoPayload = null;
+        try {
+          const { data, error } = await supabaseClient.rpc('quiz_obter_progresso');
+          if (error) {
+            throw error;
+          }
+          progressoPayload = data;
+        } catch (err) {
+          console.error('Erro ao chamar quiz_obter_progresso:', err);
+          showAlert('Não foi possível carregar seu progresso individual no momento.', 'warning');
+        }
+
+        renderProgress(progressoPayload);
+        renderBooks();
+      }
+
+      function renderProgress(payload) {
+        progressByBook.clear();
+
+        let livrosConquistados = 0;
+        let pontuacaoTotal = 0;
+        let percentualProgresso = 0;
+        let totalTentativas = 0;
+
+        if (payload) {
+          // Suporta tanto objeto consolidado quanto array de registros por livro
+          if (Array.isArray(payload)) {
+            payload.forEach((item) => {
+              registerBookProgress(item);
+              const conquistado = Boolean(item.conquistado || Number(item.melhor_pontuacao || 0) >= 70);
+              if (conquistado) livrosConquistados += 1;
+              pontuacaoTotal += Number(item.melhor_pontuacao || item.pontuacao_total || 0);
+              totalTentativas += Number(item.tentativas || item.quantidade_tentativas || 0);
+            });
+            percentualProgresso = Math.round((livrosConquistados / 66) * 100);
+          } else if (typeof payload === 'object') {
+            const listaLivros =
+              payload.livros ||
+              payload.progresso_por_livro ||
+              payload.detalhes_livros ||
+              payload.itens ||
+              [];
+
+            if (Array.isArray(listaLivros)) {
+              listaLivros.forEach((item) => registerBookProgress(item));
+            }
+
+            livrosConquistados = Number(
+              payload.livros_conquistados ??
+              payload.total_livros_conquistados ??
+              0
+            );
+            pontuacaoTotal = Number(
+              payload.pontuacao_total ??
+              payload.total_pontos ??
+              0
+            );
+            totalTentativas = Number(
+              payload.total_tentativas ??
+              payload.quantidade_tentativas ??
+              payload.tentativas ??
+              0
+            );
+            if (payload.percentual_progresso !== undefined && payload.percentual_progresso !== null) {
+              percentualProgresso = Math.round(Number(payload.percentual_progresso));
+            } else {
+              percentualProgresso = Math.round((livrosConquistados / 66) * 100);
+            }
+          }
+        }
+
+        document.getElementById('statLivrosConquistados').textContent = livrosConquistados;
+        document.getElementById('statPontuacaoTotal').textContent = pontuacaoTotal;
+        document.getElementById('statPercentualProgresso').textContent = percentualProgresso;
+        document.getElementById('statTotalTentativas').textContent = totalTentativas;
+        document.getElementById('progressPercentBadge').textContent = `${percentualProgresso}% concluído`;
+        document.getElementById('overallProgressBar').style.width = `${Math.min(100, Math.max(0, percentualProgresso))}%`;
+      }
+
+      function registerBookProgress(item) {
+        if (!item) return;
+        const livroId = item.livro_id ?? item.id ?? null;
+        const nome = item.livro_nome ?? item.nome ?? '';
+        const info = {
+          melhorPontuacao: Number(item.melhor_pontuacao ?? item.maior_pontuacao ?? item.pontuacao_maxima ?? 0),
+          tentativas: Number(item.tentativas ?? item.quantidade_tentativas ?? item.total_tentativas ?? 0),
+          conquistado: Boolean(item.conquistado || Number(item.melhor_pontuacao ?? item.maior_pontuacao ?? 0) >= 70)
+        };
+        if (livroId !== null) {
+          progressByBook.set(`id:${livroId}`, info);
+        }
+        if (nome) {
+          progressByBook.set(`nome:${normalizeName(nome)}`, info);
+        }
+      }
+
+      function getBookProgress(book) {
+        if (book.id !== null && progressByBook.has(`id:${book.id}`)) {
+          return progressByBook.get(`id:${book.id}`);
+        }
+        if (progressByBook.has(`nome:${normalizeName(book.nome)}`)) {
+          return progressByBook.get(`nome:${normalizeName(book.nome)}`);
+        }
+        return null;
+      }
+
+      function renderBooks() {
+        const gridAT = document.getElementById('gridAT');
+        const gridNT = document.getElementById('gridNT');
+        gridAT.innerHTML = '';
+        gridNT.innerHTML = '';
+
+        booksData.forEach((book) => {
+          const prog = getBookProgress(book);
+          const isConquered = Boolean(prog && prog.conquistado);
+          const isAvailable = Boolean(book.ativo && book.id !== null);
+
+          const card = document.createElement('div');
+          card.className = `book-card ${isAvailable ? 'available' : 'disabled'} ${isConquered ? 'conquered' : ''}`;
+
+          let badgeHtml = '';
+          if (isConquered) {
+            badgeHtml = '<span class="badge badge-conquered">Conquistado</span>';
+          } else if (isAvailable) {
+            badgeHtml = '<span class="badge badge-available">Disponível</span>';
+          } else {
+            badgeHtml = '<span class="badge badge-prep">Em preparação</span>';
+          }
+
+          let metaHtml = '';
+          if (prog && (prog.tentativas > 0 || prog.melhorPontuacao > 0)) {
+            metaHtml = `
+              <div class="book-meta">
+                <span>Melhor pontuação: <strong>${prog.melhorPontuacao} pts</strong></span>
+                <span>Tentativas: <strong>${prog.tentativas}</strong></span>
+              </div>
+            `;
+          } else if (isAvailable) {
+            metaHtml = `
+              <div class="book-meta">
+                <span>10 perguntas por tentativa</span>
+                <span>Meta para conquista: <strong>70 pts</strong></span>
+              </div>
+            `;
+          } else {
+            metaHtml = `
+              <div class="book-meta">
+                <span>Perguntas em preparação</span>
+              </div>
+            `;
+          }
+
+          const actionHtml = isAvailable
+            ? `<button type="button" class="btn btn-gold" data-start-book="${escapeHtml(book.id)}" data-book-name="${escapeHtml(book.nome)}" style="width:100%; padding:0.55rem 0.85rem; font-size:0.84rem;">COMEÇAR QUIZ</button>`
+            : `<button type="button" class="btn btn-outline-navy" disabled style="width:100%; padding:0.5rem 0.85rem; font-size:0.82rem; border-color:#CFC8B6; color:#777E88;">Em preparação</button>`;
+
+          card.innerHTML = `
+            <div>
+              <div class="book-top">
+                <span class="book-number">LIVRO ${book.ordem}</span>
+                ${badgeHtml}
+              </div>
+              <div class="book-name">${escapeHtml(book.nome)}</div>
+            </div>
+            ${metaHtml}
+            ${actionHtml}
+          `;
+
+          if (book.testamento === 'AT') {
+            gridAT.appendChild(card);
+          } else {
+            gridNT.appendChild(card);
+          }
+        });
+
+        document.querySelectorAll('[data-start-book]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const rawId = btn.getAttribute('data-start-book');
+            const parsedId = /^\d+$/.test(rawId) ? Number(rawId) : rawId;
+            const bookName = btn.getAttribute('data-book-name');
+            startQuiz(parsedId, bookName, btn);
+          });
+        });
+      }
+
+      /* =====================================================================
+       * INICIAR UMA TENTATIVA (RPC: quiz_iniciar_tentativa)
+       * ===================================================================== */
+      async function startQuiz(livroId, livroNome, triggerBtn) {
+        if (!currentUser) {
+          showView('unauth');
+          return;
+        }
+
+        clearAlert();
+        const originalLabel = triggerBtn ? triggerBtn.textContent : '';
+        if (triggerBtn) {
+          triggerBtn.disabled = true;
+          triggerBtn.textContent = 'Carregando...';
+        }
+
+        try {
+          const { data, error } = await supabaseClient.rpc('quiz_iniciar_tentativa', {
+            p_livro_id: livroId
+          });
+
+          if (error) {
+            throw error;
+          }
+
+          const perguntas = Array.isArray(data) ? data : [];
+          if (perguntas.length < 10) {
+            showAlert(
+              'Este livro ainda não possui perguntas inéditas suficientes para uma nova tentativa. Em breve teremos novas perguntas disponíveis.',
+              'warning'
+            );
+            return;
+          }
+
+          // Ordena pela coluna ordem retornada pela RPC
+          perguntas.sort((a, b) => Number(a.ordem || 0) - Number(b.ordem || 0));
+
+          activeQuiz = {
+            livroId,
+            livroNome,
+            tentativaId: perguntas[0].tentativa_id,
+            perguntas,
+            indiceAtual: 0,
+            pontuacao: 0,
+            acertos: 0,
+            erros: 0,
+            respondida: false,
+            concluida: false,
+            enviando: false
+          };
+
+          document.getElementById('quizBookTitle').textContent = livroNome;
+          renderCurrentQuestion();
+          showView('quiz');
+        } catch (err) {
+          console.error('Erro ao iniciar tentativa:', err);
+          const msg = String(err?.message || '').toLowerCase();
+          if (
+            msg.includes('insuficient') ||
+            msg.includes('inedit') ||
+            msg.includes('inédit') ||
+            msg.includes('pergunta') ||
+            msg.includes('10')
+          ) {
+            showAlert(
+              'Este livro ainda não possui perguntas inéditas suficientes para uma nova tentativa. Em breve teremos novas perguntas disponíveis.',
+              'warning'
+            );
+          } else {
+            showAlert('Não foi possível iniciar o quiz agora. Verifique sua conexão e tente novamente.', 'danger');
+          }
+        } finally {
+          if (triggerBtn) {
+            triggerBtn.disabled = false;
+            triggerBtn.textContent = originalLabel || 'COMEÇAR QUIZ';
+          }
+        }
+      }
+
+      /* =====================================================================
+       * RENDERIZAR PERGUNTA ATUAL (1 por vez, sem resposta antes do clique)
+       * ===================================================================== */
+      function normalizeOptions(rawAlternatives) {
+        const letters = ['A', 'B', 'C', 'D'];
+        if (!rawAlternatives) return [];
+
+        if (Array.isArray(rawAlternatives)) {
+          return rawAlternatives.slice(0, 4).map((text, idx) => ({
+            letter: letters[idx],
+            text: typeof text === 'object' && text !== null ? (text.texto || text.label || String(text)) : String(text)
+          }));
+        }
+
+        if (typeof rawAlternatives === 'object') {
+          return letters
+            .filter((l) => rawAlternatives[l] !== undefined || rawAlternatives[l.toLowerCase()] !== undefined)
+            .map((l) => ({
+              letter: l,
+              text: String(rawAlternatives[l] ?? rawAlternatives[l.toLowerCase()])
+            }));
+        }
+
+        return [];
+      }
+
+      function renderCurrentQuestion() {
+        const total = activeQuiz.perguntas.length;
+        const q = activeQuiz.perguntas[activeQuiz.indiceAtual];
+        if (!q) return;
+
+        activeQuiz.respondida = false;
+        activeQuiz.enviando = false;
+
+        document.getElementById('quizCurrentScore').textContent = activeQuiz.pontuacao;
+        document.getElementById('questionCounterText').textContent = `Pergunta ${activeQuiz.indiceAtual + 1} de ${total}`;
+        document.getElementById('questionHitsText').textContent = `Acertos: ${activeQuiz.acertos} | Erros: ${activeQuiz.erros}`;
+        document.getElementById('questionProgressBar').style.width = `${((activeQuiz.indiceAtual + 1) / total) * 100}%`;
+
+        const refTop = document.getElementById('questionRefTop');
+        if (q.referencia_biblica) {
+          refTop.textContent = q.referencia_biblica;
+          refTop.style.display = 'inline-block';
+        } else {
+          refTop.style.display = 'none';
+        }
+
+        document.getElementById('questionStatement').textContent = q.enunciado || '';
+
+        const feedbackBox = document.getElementById('feedbackBox');
+        feedbackBox.className = 'feedback-box';
+        const btnNext = document.getElementById('btnNextQuestion');
+        btnNext.style.display = 'none';
+
+        const container = document.getElementById('optionsContainer');
+        container.innerHTML = '';
+
+        const options = normalizeOptions(q.alternativas);
+        options.forEach((opt) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn';
+          btn.setAttribute('data-letter', opt.letter);
+          btn.innerHTML = `
+            <span class="option-letter">${escapeHtml(opt.letter)}</span>
+            <span class="option-text">${escapeHtml(opt.text)}</span>
+          `;
+          btn.addEventListener('click', () => handleAnswer(opt.letter, btn));
+          container.appendChild(btn);
+        });
+      }
+
+      /* =====================================================================
+       * RESPONDER PERGUNTA (RPC: quiz_responder_pergunta)
+       * ===================================================================== */
+      async function handleAnswer(selectedLetter, clickedBtn) {
+        if (activeQuiz.respondida || activeQuiz.enviando) return;
+        const q = activeQuiz.perguntas[activeQuiz.indiceAtual];
+        if (!q) return;
+
+        activeQuiz.enviando = true;
+        clearAlert();
+
+        const allButtons = Array.from(document.querySelectorAll('#optionsContainer .option-btn'));
+        allButtons.forEach((b) => {
+          b.disabled = true;
+        });
+        clickedBtn.classList.add('selected');
+
+        try {
+          const { data, error } = await supabaseClient.rpc('quiz_responder_pergunta', {
+            p_tentativa_id: activeQuiz.tentativaId,
+            p_pergunta_id: q.pergunta_id,
+            p_alternativa: selectedLetter
+          });
+
+          if (error) {
+            throw error;
+          }
+
+          const result = Array.isArray(data) ? data[0] : data;
+          if (!result) {
+            throw new Error('Resposta vazia do servidor.');
+          }
+
+          activeQuiz.respondida = true;
+          activeQuiz.pontuacao = Number(result.pontuacao ?? activeQuiz.pontuacao);
+          activeQuiz.acertos = Number(result.acertos ?? activeQuiz.acertos);
+          activeQuiz.erros = Number(result.erros ?? activeQuiz.erros);
+          activeQuiz.concluida = Boolean(result.tentativa_concluida);
+
+          const isCorrect = Boolean(result.correta);
+          const correctLetter = String(result.resposta_correta || '').toUpperCase();
+
+          allButtons.forEach((b) => {
+            const letter = b.getAttribute('data-letter');
+            if (letter === correctLetter) {
+              b.classList.add('correct');
+            } else if (letter === selectedLetter && !isCorrect) {
+              b.classList.add('incorrect');
+            }
+          });
+
+          // Atualiza placar no topo
+          document.getElementById('quizCurrentScore').textContent = activeQuiz.pontuacao;
+          document.getElementById('questionHitsText').textContent = `Acertos: ${activeQuiz.acertos} | Erros: ${activeQuiz.erros}`;
+
+          // Exibe feedback bíblico após o retorno da RPC
+          const feedbackBox = document.getElementById('feedbackBox');
+          feedbackBox.className = `feedback-box show ${isCorrect ? 'is-correct' : 'is-incorrect'}`;
+          document.getElementById('feedbackTitle').textContent = isCorrect
+            ? '✅ Resposta Correta! (+10 pontos)'
+            : `❌ Resposta Incorreta (Correta: ${correctLetter})`;
+          document.getElementById('feedbackExplanation').textContent = result.explicacao || '';
+          document.getElementById('feedbackRef').textContent = result.referencia_biblica
+            ? `Referência bíblica: ${result.referencia_biblica}`
+            : '';
+
+          const btnNext = document.getElementById('btnNextQuestion');
+          btnNext.textContent =
+            activeQuiz.concluida || activeQuiz.indiceAtual >= activeQuiz.perguntas.length - 1
+              ? 'Ver Resultado Final →'
+              : 'Próxima Pergunta →';
+          btnNext.style.display = 'inline-flex';
+        } catch (err) {
+          console.error('Erro ao registrar resposta:', err);
+          // Permite tentar enviar novamente caso tenha ocorrido falha de rede
+          allButtons.forEach((b) => {
+            b.disabled = false;
+            b.classList.remove('selected');
+          });
+          showAlert('Não foi possível registrar sua resposta. Verifique sua conexão e tente novamente.', 'danger');
+        } finally {
+          activeQuiz.enviando = false;
+        }
+      }
+
+      /* =====================================================================
+       * RESULTADO FINAL
+       * ===================================================================== */
+      async function showResultScreen() {
+        const total = activeQuiz.perguntas.length || 10;
+        const pct = Math.round((activeQuiz.acertos / total) * 100);
+        const conquered = activeQuiz.pontuacao >= 70;
+
+        document.getElementById('resultIcon').textContent = conquered ? '🏆' : '📖';
+        document.getElementById('resultHeading').textContent = conquered
+          ? 'Parabéns! Livro Conquistado!'
+          : 'Continue Estudando a Palavra!';
+        document.getElementById('resultBookName').textContent = activeQuiz.livroNome;
+
+        const msgEl = document.getElementById('resultMessage');
+        if (conquered) {
+          msgEl.className = 'result-message win';
+          msgEl.textContent = 'Você alcançou a pontuação mínima de 70 pontos e conquistou este livro no Quiz Bíblico do Ministério Casa de Deus!';
+        } else {
+          msgEl.className = 'result-message retry';
+          msgEl.textContent = 'Você ainda não atingiu os 70 pontos necessários para conquistar este livro. Continue meditando na Bíblia e tente novamente!';
+        }
+
+        document.getElementById('resPontuacao').textContent = `${activeQuiz.pontuacao}`;
+        document.getElementById('resAcertos').textContent = `${activeQuiz.acertos}`;
+        document.getElementById('resErros').textContent = `${activeQuiz.erros}`;
+        document.getElementById('resPercentual').textContent = `${pct}%`;
+
+        showView('result');
+
+        // Atualiza progresso do participante a partir do Supabase
+        await loadBooksAndProgress();
+      }
+
+      /* =====================================================================
+       * EVENTOS DE NAVEGAÇÃO
+       * ===================================================================== */
+      document.getElementById('btnNextQuestion').addEventListener('click', () => {
+        if (activeQuiz.concluida || activeQuiz.indiceAtual >= activeQuiz.perguntas.length - 1) {
+          showResultScreen();
+        } else {
+          activeQuiz.indiceAtual += 1;
+          renderCurrentQuestion();
+        }
+      });
+
+      document.getElementById('btnExitQuiz').addEventListener('click', async () => {
+        clearAlert();
+        showView('home');
+        await loadBooksAndProgress();
+      });
+
+      document.getElementById('btnBackToBooks').addEventListener('click', () => {
+        clearAlert();
+        showView('home');
+      });
+
+      document.getElementById('btnRetryBook').addEventListener('click', () => {
+        const btn = document.getElementById('btnRetryBook');
+        startQuiz(activeQuiz.livroId, activeQuiz.livroNome, btn);
+      });
+
+      /* =====================================================================
+       * INICIALIZAÇÃO DA APLICAÇÃO
+       * ===================================================================== */
+      async function boot() {
+        supabaseClient = initSupabase();
+        if (!supabaseClient) {
+          showView('unauth');
+          return;
+        }
+
+        try {
+          const { data, error } = await supabaseClient.auth.getSession();
+          if (error) {
+            throw error;
+          }
+
+          const session = data?.session || null;
+          if (!session || !session.user) {
+            currentUser = null;
+            updateGreeting(null);
+            showView('unauth');
+            return;
+          }
+
+          currentUser = session.user;
+          updateGreeting(currentUser);
+          await loadBooksAndProgress();
+          showView('home');
+        } catch (err) {
+          console.error('Erro ao verificar sessão:', err);
+          showAlert('Ocorreu uma falha de conexão ao verificar sua sessão. Tente recarregar a página.', 'danger');
+          showView('unauth');
+        }
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
